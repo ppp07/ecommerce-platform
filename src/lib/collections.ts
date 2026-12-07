@@ -1,4 +1,5 @@
-export type ArtKind = "headphones" | "keyboard" | "handheld" | "camera" | "powerbank";
+import type { ArtKind } from "@/lib/art-svg";
+export type { ArtKind };
 
 export type Collection = {
   slug: string;
