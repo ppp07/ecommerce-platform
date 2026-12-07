@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
+import { motion } from "motion/react";
 import { Menu, X } from "lucide-react";
 
 import { primaryNav } from "@/lib/navigation";
@@ -33,15 +34,22 @@ export function MobileNav() {
           </div>
           <Dialog.Description className="sr-only">Site navigation</Dialog.Description>
           <nav aria-label="Mobile" className="mt-10 flex flex-1 flex-col">
-            {primaryNav.map((item) => (
-              <Link
+            {primaryNav.map((item, i) => (
+              <motion.div
                 key={item.href}
-                href={item.href}
-                onClick={() => setOpen(false)}
-                className="border-b border-white/15 py-4 font-display text-4xl font-bold tracking-tight hover:text-lime"
+                initial={{ y: 28, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ duration: 0.5, delay: 0.08 + i * 0.06, ease: [0.16, 1, 0.3, 1] }}
+                className="border-b border-white/15"
               >
-                {item.label}
-              </Link>
+                <Link
+                  href={item.href}
+                  onClick={() => setOpen(false)}
+                  className="block py-4 font-display text-4xl font-bold tracking-tight hover:text-lime"
+                >
+                  {item.label}
+                </Link>
+              </motion.div>
             ))}
           </nav>
           <p className="spec pb-2 text-ivory/70">Never stop questioning the ordinary.</p>
