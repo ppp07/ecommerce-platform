@@ -43,6 +43,7 @@ export function SiteFooter() {
         <p className="spec mt-14 flex flex-wrap justify-between gap-2 text-ivory/70">
           <span>© 2026 APORIA. Name is provisional pending trademark and domain checks.</span>
           <span>Demonstration listings only. Not an authorised reseller of any brand.</span>
+          <span>Stand-in photos via Unsplash: Jason Leung, Ritupon Baishya, ObjectType RAW.</span>
         </p>
       </div>
     </footer>

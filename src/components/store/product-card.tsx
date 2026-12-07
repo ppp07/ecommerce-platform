@@ -29,6 +29,9 @@ export function ProductCard({ product }: { product: Product }) {
   const { addToCart, openQuickView } = useStoreUI();
   const detail = hovered || alt;
   const soldOut = product.stock === 0;
+  const photo = !!product.images?.[0]?.src;
+  const pad = photo ? "" : "p-9";
+  const shadow = photo ? "" : "drop-shadow-[0_16px_14px_rgba(23,23,23,0.2)]";
   const badges = badgesFor(product);
 
   return (
@@ -47,22 +50,22 @@ export function ProductCard({ product }: { product: Product }) {
         </div>
 
         <motion.div
-          className="absolute inset-0 p-9"
+          className={`absolute inset-0 ${pad}`}
           animate={detail ? { opacity: 0, scale: 0.88, y: -14 } : { opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 0.45, ease: EASE }}
         >
-          <div className="relative h-full w-full drop-shadow-[0_16px_14px_rgba(23,23,23,0.2)]">
+          <div className={`relative h-full w-full ${shadow}`}>
             <ProductVisual product={product} view={0} />
           </div>
         </motion.div>
         <motion.div
           data-testid="art-detail"
-          className="absolute inset-0 p-9"
+          className={`absolute inset-0 ${pad}`}
           initial={false}
           animate={detail ? { opacity: 1, scale: 1, y: 0 } : { opacity: 0, scale: 1.12, y: 16 }}
           transition={{ duration: 0.45, ease: EASE }}
         >
-          <div className="relative h-full w-full drop-shadow-[0_16px_14px_rgba(23,23,23,0.2)]">
+          <div className={`relative h-full w-full ${shadow}`}>
             <ProductVisual product={product} view={1} />
           </div>
         </motion.div>

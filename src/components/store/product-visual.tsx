@@ -25,10 +25,19 @@ export function ProductVisual({
   sizes?: string;
   priority?: boolean;
 }) {
-  const img = product.images?.[view];
+  const img = product.images?.[view] ?? (view === 1 ? product.images?.[0] : undefined);
   if (img?.src) {
+    // Photographs fill their frame. With a single photo, view 2 is a detail crop of it.
+    const detail = view === 1 && !product.images?.[1];
     return (
-      <Image src={img.src} alt={img.alt} fill sizes={sizes} priority={priority} className={cn("object-contain", className)} />
+      <Image
+        src={img.src}
+        alt={view === 1 && detail ? "" : img.alt}
+        fill
+        sizes={sizes}
+        priority={priority}
+        className={cn("object-cover", detail && "origin-[35%_60%] scale-[1.6]", className)}
+      />
     );
   }
   return <ProductArt kind={product.art.kind} variant={(view === 0 ? "a" : "b") as ArtVariant} accent={product.art.accent} tone={product.art.tone} className={className} />;
