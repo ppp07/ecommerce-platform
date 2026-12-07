@@ -83,3 +83,37 @@ test("admin product form validates and never saves", async ({ page }) => {
   await page.getByRole("button", { name: /Save product/ }).click();
   await expect(page.getByRole("status")).toContainText("nothing was saved");
 });
+
+test.describe("premium homepage composition", () => {
+  test("Gadget Match sits directly below the hero, before the showcase", async ({ page }) => {
+    await page.goto("/");
+    const order = await page.evaluate(() => {
+      const top = (sel: string) => document.querySelector(sel)?.getBoundingClientRect().top ?? Infinity;
+      return { hero: top("#hero-title"), match: top("#match-title"), showcase: top("[aria-labelledby=showcase-title]"), ways: top("#collections-title") };
+    });
+    expect(order.hero).toBeLessThan(order.match);
+    expect(order.match).toBeLessThan(order.showcase);
+    expect(order.showcase).toBeLessThan(order.ways);
+    await expect(page.getByRole("heading", { level: 2, name: /Tell us what you need\. We’ll question the options\./ })).toBeAttached();
+    await expect(page.getByRole("link", { name: "Open Gadget Match" })).toHaveAttribute("href", "/gadget-match");
+  });
+
+  test("hero photo is a real image with alt text, not clipped, and the product link works", async ({ page }) => {
+    await page.goto("/");
+    const stage = page.getByTestId("hero-stage");
+    const img = stage.getByRole("img", { name: /headphones/i });
+    await expect(img).toBeVisible();
+    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+    const s = await stage.boundingBox();
+    const vw = page.viewportSize()!.width;
+    expect(s!.x).toBeGreaterThanOrEqual(0);
+    expect(s!.x + s!.width).toBeLessThanOrEqual(vw);
+    await expect(stage.getByRole("link", { name: /Wireless ANC headphones/ })).toHaveAttribute("href", "/products/wireless-anc-headphones");
+  });
+
+  test("all headline lines reveal, including ones that wrap", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("#match-title").scrollIntoViewIfNeeded();
+    await expect.poll(() => page.locator("#match-title > span > span").evaluateAll((els) => els.every((e) => getComputedStyle(e).transform === "none" || new DOMMatrix(getComputedStyle(e).transform).m42 < 1))).toBe(true);
+  });
+});
