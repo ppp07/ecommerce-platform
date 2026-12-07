@@ -45,28 +45,29 @@ export function HeroStage() {
       onPointerLeave={leave}
       className="relative mx-auto aspect-[5/6] w-full max-w-[34rem] lg:max-w-none"
     >
-      {/* Lime panel: the hero's one big colour field. The headphones break out of its top edge. */}
+      {/* Deliberate mosaic, no overlaps: a lime field on top (headphones break its top edge),
+          two equal tiles below sharing the same gutters. */}
       <motion.div
         aria-hidden="true"
-        className="absolute inset-x-0 top-[12%] bottom-[16%] rounded-(--radius-tile) bg-lime"
+        className="absolute inset-x-0 top-[10%] bottom-[44%] rounded-(--radius-tile) bg-lime"
         initial={{ scaleY: 0.82, originY: 1 }}
         animate={{ scaleY: 1 }}
         transition={{ duration: 1, ease: EASE }}
       />
-      <Layer sx={sx} sy={sy} depth={46} delay={0.25} className="absolute inset-x-[14%] top-0 bottom-[28%]">
-        <ProductArt kind="headphones" variant="a" accent="#e56a4c" className="drop-shadow-[0_22px_18px_rgba(23,23,23,0.22)]" />
+      <Layer sx={sx} sy={sy} depth={30} delay={0.25} className="absolute inset-x-[16%] top-0 bottom-[42%]">
+        <ProductArt kind="headphones" variant="a" accent="#e56a4c" className="h-full w-full drop-shadow-[0_22px_18px_rgba(23,23,23,0.22)]" />
       </Layer>
-      <Layer sx={sx} sy={sy} depth={24} delay={0.4} className="absolute bottom-0 left-[-3%] w-[48%]">
-        <div className="aspect-square rounded-(--radius-tile) bg-coral p-3">
-          <ProductArt kind="keyboard" variant="a" accent="#e7f044" />
+      <Layer sx={sx} sy={sy} depth={14} delay={0.4} className="absolute bottom-0 left-0 h-[39%] w-[48.5%]">
+        <div className="h-full rounded-(--radius-tile) bg-coral p-[6%]">
+          <ProductArt kind="keyboard" variant="a" accent="#e7f044" className="h-full w-full" />
         </div>
       </Layer>
-      <Layer sx={sx} sy={sy} depth={32} delay={0.52} className="absolute right-[-2%] bottom-[4%] w-[40%]">
-        <div className="aspect-square rounded-(--radius-tile) bg-sand p-3">
-          <ProductArt kind="camera" variant="a" accent="#e56a4c" />
+      <Layer sx={sx} sy={sy} depth={14} delay={0.52} className="absolute right-0 bottom-0 h-[39%] w-[48.5%]">
+        <div className="h-full rounded-(--radius-tile) bg-sand p-[6%]">
+          <ProductArt kind="camera" variant="a" accent="#e56a4c" className="h-full w-full" />
         </div>
       </Layer>
-      <Layer sx={sx} sy={sy} depth={64} delay={0.7} className="absolute top-[26%] right-[4%]">
+      <Layer sx={sx} sy={sy} depth={40} delay={0.7} className="absolute right-[4%] bottom-[48%]">
         <span className="spec inline-block rounded-full bg-ink px-3 py-1.5 text-ivory">40 mm drivers · ₹8,999</span>
       </Layer>
     </div>

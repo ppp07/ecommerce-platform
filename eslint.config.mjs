@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored third-party code (React Bits), kept unmodified. See THIRD-PARTY-NOTICES.md.
+    "src/vendor/**",
   ]),
 ]);
 
