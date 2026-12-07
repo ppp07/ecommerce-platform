@@ -1,0 +1,172 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/*
+ * APORIA design tokens.
+ * Palette contrast (WCAG 2.2, verified):
+ *   ink on ivory 16.0:1 · ink on lime 14.5:1 · ink on coral 5.6:1
+ *   coral-deep on ivory 5.0:1 · mute on ivory 6.2:1
+ *   coral (#E56A4C) on ivory is only 2.9:1 → fills and graphics only, never text.
+ */
+@theme {
+  /* Brand palette */
+  --color-ivory: #f5f2e9;
+  --color-sand: #e9e4d4;
+  --color-lime: #e7f044;
+  --color-ink: #171717;
+  --color-coral: #e56a4c;
+  --color-coral-deep: #b2432a;
+  --color-mute: #5c5a52;
+  --color-line: #d6d0bd;
+
+  /* Semantic (shadcn-compatible) */
+  --color-background: var(--color-ivory);
+  --color-foreground: var(--color-ink);
+  --color-card: #fbf9f3;
+  --color-card-foreground: var(--color-ink);
+  --color-popover: #fbf9f3;
+  --color-popover-foreground: var(--color-ink);
+  --color-primary: var(--color-ink);
+  --color-primary-foreground: var(--color-ivory);
+  --color-secondary: var(--color-sand);
+  --color-secondary-foreground: var(--color-ink);
+  --color-muted: var(--color-sand);
+  --color-muted-foreground: var(--color-mute);
+  --color-accent: var(--color-lime);
+  --color-accent-foreground: var(--color-ink);
+  --color-destructive: var(--color-coral-deep);
+  --color-border: var(--color-line);
+  --color-input: var(--color-line);
+  --color-ring: var(--color-ink);
+
+  /* Typography */
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+
+  /* Fluid display scale */
+  --text-display-xl: clamp(3.25rem, 11vw, 10.5rem);
+  --text-display-lg: clamp(2.5rem, 6.5vw, 5.5rem);
+  --text-display-md: clamp(1.875rem, 3.6vw, 3rem);
+
+  /* Radii: tight cards, pill controls */
+  --radius-card: 0.375rem;
+  --radius-tile: 0.75rem;
+  --radius-pill: 999px;
+
+  /* Layout */
+  --container-page: 80rem;
+  --container-wide: 90rem;
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-aporia: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem; /* sticky header must not cover anchor targets */
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  a,
+  button {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  ::selection {
+    background: var(--color-lime);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  .on-ink :focus-visible {
+    outline-color: var(--color-lime);
+  }
+}
+
+@layer utilities {
+  /* Page container with equal edges */
+  .container-page {
+    width: 100%;
+    max-width: var(--container-page);
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 4vw, 2.5rem);
+  }
+  .container-wide {
+    width: 100%;
+    max-width: var(--container-wide);
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 4vw, 2.5rem);
+  }
+  /* Technical typography: specs, SKUs, prices */
+  .spec {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    letter-spacing: 0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+  .display-xl {
+    font-family: var(--font-display);
+    font-size: var(--text-display-xl);
+    line-height: 0.86;
+    letter-spacing: -0.045em;
+    font-weight: 800;
+    font-variation-settings: "wdth" 85;
+  }
+  .display-lg {
+    font-family: var(--font-display);
+    font-size: var(--text-display-lg);
+    line-height: 0.92;
+    letter-spacing: -0.035em;
+    font-weight: 800;
+    font-variation-settings: "wdth" 90;
+  }
+  .display-md {
+    font-family: var(--font-display);
+    font-size: var(--text-display-md);
+    line-height: 1;
+    letter-spacing: -0.025em;
+    font-weight: 700;
+  }
+}
+
+/* Reduced motion: everything rests, nothing stays hidden. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
