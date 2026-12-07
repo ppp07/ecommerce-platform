@@ -28,7 +28,6 @@ export const products: Product[] = [
     pricePaise: rupees(14999), compareAtPaise: rupees(17999),
     stock: 6, isNew: true, isDemo: true, createdAt: "2026-11-20",
     art: { kind: "headphones", accent: "#e56a4c", tone: "ivory", tile: "#c9d8e8" },
-    images: [{ src: "/photography/headphones-studio.jpg", alt: "Black over-ear wireless headphones resting on a dark studio surface", credit: "Photo: Jason Leung / Unsplash (stand-in)" }],
   },
   {
     id: "prod_003", slug: "true-wireless-earbuds", sku: "APO-AUD-003",
@@ -73,7 +72,6 @@ export const products: Product[] = [
     pricePaise: rupees(12499),
     stock: 11, bestseller: true, isDemo: true, createdAt: "2026-04-10",
     art: { kind: "keyboard", accent: "#e7f044", tone: "ink", tile: "#e56a4c" },
-    images: [{ src: "/photography/keyboard-macro.jpg", alt: "Macro of black matte keycaps lit from the side", credit: "Photo: Ritupon Baishya / Unsplash (stand-in)" }],
   },
   {
     id: "prod_007", slug: "compact-65-aluminium-keyboard", sku: "APO-DES-007",

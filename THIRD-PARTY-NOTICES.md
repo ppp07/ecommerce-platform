@@ -32,12 +32,12 @@ SOFTWARE.
 
 Product illustrations in this repository are original APORIA artwork.
 
-## React Bits (vendored, three components)
+## React Bits (vendored, two components)
 
 - Project: https://github.com/DavidHDev/react-bits (pinned commit `c58b18c20c0ef0e22a22b01fec3ae2ff59f5d5e3`)
 - Licence: MIT + Commons Clause, © 2026 David Haz. Read the full text in the upstream `LICENSE` at the pinned commit. APORIA uses these files as part of an application; it does not sell or redistribute them as a component library.
 - Files in `src/vendor/react-bits/`, vendored unmodified with a provenance header:
-  - `Waves.tsx` (Backgrounds/Waves): used by `WavesBackdrop` behind the Gadget Match band.
-  - `CircularGallery.tsx` (Components/CircularGallery): used by `CollectionGallery` on the home page.
+  - `Waves.tsx` (Backgrounds/Waves): used by `WavesBackdrop`, behind the home hero and the Gadget Match band.
   - `Magnet.tsx` (Animations/Magnet): used by `MagnetCta` on primary calls to action.
-- Both WebGL/canvas components are lazy-loaded, mounted only near the viewport, and disabled under `prefers-reduced-motion`.
+- `Waves` is lazy-loaded, mounted only near the viewport, simplified on touch devices and disabled under `prefers-reduced-motion`.
+- React Bits `CircularGallery` was evaluated and replaced by a custom Motion carousel (`src/components/store/product-carousel.tsx`); it is no longer vendored.

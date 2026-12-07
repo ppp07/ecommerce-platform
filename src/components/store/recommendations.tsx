@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Price } from "@/components/store/price";
 import { ProductVisual } from "@/components/store/product-visual";
 import { getAllProducts, sortProducts } from "@/modules/catalog/queries";
+import { productBg } from "@/lib/renders";
 
 /** "You might also like": deterministic picks (bestsellers not already in the cart). */
 export function Recommendations({ excludeIds = [], onNavigate, compact }: { excludeIds?: string[]; onNavigate?: () => void; compact?: boolean }) {
@@ -16,7 +17,7 @@ export function Recommendations({ excludeIds = [], onNavigate, compact }: { excl
         {picks.map((p) => (
           <li key={p.id}>
             <Link href={`/products/${p.slug}`} onClick={onNavigate} className="group flex items-center gap-3">
-              <span className="relative size-16 shrink-0 rounded-(--radius-card) p-2 transition-transform group-hover:-translate-y-0.5" style={{ background: p.art.tile }}>
+              <span className="relative size-16 shrink-0 rounded-(--radius-card) p-2 transition-transform group-hover:-translate-y-0.5" style={{ background: productBg(p) }}>
                 <ProductVisual product={p} sizes="64px" />
               </span>
               <span className="min-w-0">

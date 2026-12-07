@@ -6,6 +6,7 @@ import { Price } from "@/components/store/price";
 import { ProductVisual } from "@/components/store/product-visual";
 import { getCollection } from "@/lib/collections";
 import { getAllProducts } from "@/modules/catalog/queries";
+import { productBg } from "@/lib/renders";
 
 export const metadata = { title: "Products" };
 
@@ -28,7 +29,7 @@ export default async function AdminProducts({ searchParams }: PageProps<"/admin/
             <tr key={p.id}>
               <Td>
                 <div className="flex items-center gap-3">
-                  <span className="relative size-12 shrink-0 rounded-md p-1.5" style={{ background: p.art.tile }}><ProductVisual product={p} sizes="48px" /></span>
+                  <span className="relative size-12 shrink-0 rounded-md p-1.5" style={{ background: productBg(p) }}><ProductVisual product={p} sizes="48px" /></span>
                   <span><Link href={`/admin/products/${p.id}/edit`} className="font-medium underline-offset-4 hover:underline">{p.name}</Link><span className="spec block text-mute">{p.sku} · {p.brand}</span></span>
                 </div>
               </Td>

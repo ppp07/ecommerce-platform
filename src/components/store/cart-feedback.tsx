@@ -11,6 +11,7 @@ import { CartDrawer } from "@/components/store/cart-drawer";
 import { QuickViewDialog } from "@/components/store/quick-view";
 import { useCart } from "@/modules/cart/store";
 import type { Product } from "@/modules/catalog/types";
+import { productBg } from "@/lib/renders";
 
 /**
  * Storefront UI state: cart feedback (fly-to-cart, rolling count, toast), the cart drawer and
@@ -97,7 +98,7 @@ export function CartFeedbackProvider({ children }: { children: React.ReactNode }
             key={fly.id}
             aria-hidden="true"
             className="pointer-events-none fixed top-0 left-0 z-[90] size-16 rounded-xl p-1.5 shadow-lg"
-            style={{ background: fly.product.art.tile }}
+            style={{ background: productBg(fly.product) }}
             initial={{ x: fly.from.left + fly.from.width / 2 - 32, y: fly.from.top + fly.from.height / 2 - 32, scale: 1 }}
             animate={{ x: fly.to.left + fly.to.width / 2 - 32, y: fly.to.top + fly.to.height / 2 - 32, scale: 0.3 }}
             transition={{ duration: 0.75, ease: [0.5, 0, 0.2, 1] }}

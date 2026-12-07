@@ -13,6 +13,7 @@ import { WishlistButton } from "@/components/store/wishlist-button";
 import { Button } from "@/components/ui/button";
 import { badgesFor } from "@/modules/catalog/queries";
 import type { Product } from "@/modules/catalog/types";
+import { hasRender, productBg } from "@/lib/renders";
 
 /**
  * Product card conventions
@@ -29,7 +30,7 @@ export function ProductCard({ product }: { product: Product }) {
   const { addToCart, openQuickView } = useStoreUI();
   const detail = hovered || alt;
   const soldOut = product.stock === 0;
-  const photo = !!product.images?.[0]?.src;
+  const photo = !!product.images?.[0]?.src || hasRender(product.art.kind);
   const pad = photo ? "" : "p-9";
   const shadow = photo ? "" : "drop-shadow-[0_16px_14px_rgba(23,23,23,0.2)]";
   const badges = badgesFor(product);
@@ -43,7 +44,7 @@ export function ProductCard({ product }: { product: Product }) {
       onHoverStart={() => setHovered(true)}
       onHoverEnd={() => setHovered(false)}
     >
-      <div className="relative aspect-[4/5] overflow-hidden rounded-(--radius-tile)" style={{ background: product.art.tile }}>
+      <div className="relative aspect-[4/5] overflow-hidden rounded-(--radius-tile)" style={{ background: productBg(product) }}>
         <span className="spec absolute top-3 left-3 z-10 rounded-full bg-ink px-2.5 py-1 text-ivory">Demo listing</span>
         <div className="absolute top-2 right-2 z-10">
           <WishlistButton productId={product.id} name={product.name} />

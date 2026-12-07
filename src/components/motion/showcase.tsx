@@ -5,7 +5,8 @@ import { motion, useReducedMotion, useScroll, useTransform } from "motion/react"
 import { useRef } from "react";
 
 import { MaskLines } from "@/components/motion/reveal";
-import { ProductArt } from "@/components/store/product-art";
+import Image from "next/image";
+import { STUDIO_BG, renderSrc } from "@/lib/renders";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -94,10 +95,10 @@ function ShowcaseCopy({ staticMode = false }: { staticMode?: boolean }) {
   );
 }
 
-function ArtTile({ kind, bg, accent, variant = "a" }: { kind: "handheld" | "keyboard" | "camera"; bg: string; accent: string; variant?: "a" | "b" }) {
+function ArtTile({ kind, variant = "a" }: { kind: "handheld" | "keyboard" | "camera"; bg?: string; accent?: string; variant?: "a" | "b" }) {
   return (
-    <div className="aspect-square rounded-(--radius-tile) p-[8%]" style={{ background: bg }}>
-      <ProductArt kind={kind} variant={variant} accent={accent} />
+    <div className="relative aspect-square overflow-hidden rounded-(--radius-tile)" style={{ background: STUDIO_BG }}>
+      <Image src={renderSrc(kind, variant === "a" ? 0 : 1)} alt="" fill sizes="(min-width: 768px) 15vw, 46vw" className="object-contain" />
     </div>
   );
 }

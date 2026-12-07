@@ -7,6 +7,7 @@ import { Price } from "@/components/store/price";
 import { ProductVisual } from "@/components/store/product-visual";
 import { QtyStepper } from "@/components/store/qty-stepper";
 import { useCart } from "@/modules/cart/store";
+import { productBg } from "@/lib/renders";
 
 /** Shared line list for the cart drawer and the cart page. */
 export function CartLines({ onNavigate }: { onNavigate?: () => void }) {
@@ -21,7 +22,7 @@ export function CartLines({ onNavigate }: { onNavigate?: () => void }) {
             aria-hidden="true"
             tabIndex={-1}
             className="relative size-24 shrink-0 rounded-(--radius-tile) p-3"
-            style={{ background: product.art.tile }}
+            style={{ background: productBg(product) }}
           >
             <ProductVisual product={product} sizes="96px" />
           </Link>
