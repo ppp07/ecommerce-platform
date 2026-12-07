@@ -12,9 +12,9 @@ export function NavLinks() {
   const pathname = usePathname();
   const [hot, setHot] = useState<string | null>(null);
   return (
-    <nav aria-label="Primary" className="hidden items-center lg:flex" onPointerLeave={() => setHot(null)}>
+    <nav aria-label="Primary" className="hidden items-center xl:flex" onPointerLeave={() => setHot(null)}>
       {primaryNav.map((item) => {
-        const current = pathname === item.href;
+        const current = pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href + "/"));
         return (
           <Link
             key={item.href}
@@ -23,7 +23,7 @@ export function NavLinks() {
             onPointerEnter={() => setHot(item.href)}
             onFocus={() => setHot(item.href)}
             onBlur={() => setHot(null)}
-            className="relative inline-flex min-h-11 items-center px-4 text-[0.9375rem] font-medium"
+            className="relative inline-flex min-h-11 items-center px-3 text-[0.9375rem] font-medium"
           >
             {hot === item.href && (
               <motion.span
@@ -35,7 +35,7 @@ export function NavLinks() {
               />
             )}
             {item.label}
-            {current && <span aria-hidden="true" className="absolute right-4 bottom-1.5 left-4 h-0.5 rounded bg-coral" />}
+            {current && <span aria-hidden="true" className="absolute right-3 bottom-1.5 left-3 h-0.5 rounded bg-coral" />}
           </Link>
         );
       })}

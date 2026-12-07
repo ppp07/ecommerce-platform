@@ -1,0 +1,35 @@
+import Image from "next/image";
+
+import { ProductArt } from "@/components/store/product-art";
+import type { ArtVariant } from "@/lib/art-svg";
+import { cn } from "@/lib/utils";
+import type { Product } from "@/modules/catalog/types";
+
+/**
+ * Single place that decides how a product is drawn.
+ *  - If `product.images[n].src` exists (licensed or self-shot photography, stored under
+ *    /public/products), it is rendered with next/image.
+ *  - Otherwise the temporary original art stands in.
+ * Photography drops in with ZERO component changes: just populate `images` on the product.
+ */
+export function ProductVisual({
+  product,
+  view = 0,
+  className,
+  sizes = "(min-width: 1024px) 25vw, 50vw",
+  priority,
+}: {
+  product: Product;
+  view?: 0 | 1;
+  className?: string;
+  sizes?: string;
+  priority?: boolean;
+}) {
+  const img = product.images?.[view];
+  if (img?.src) {
+    return (
+      <Image src={img.src} alt={img.alt} fill sizes={sizes} priority={priority} className={cn("object-contain", className)} />
+    );
+  }
+  return <ProductArt kind={product.art.kind} variant={(view === 0 ? "a" : "b") as ArtVariant} accent={product.art.accent} tone={product.art.tone} className={className} />;
+}

@@ -1,7 +1,7 @@
 import { Logo } from "@/components/brand/logo";
+import { HeaderActions } from "@/components/layout/header-actions";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { NavLinks } from "@/components/layout/nav-links";
-import { CartButton } from "@/components/store/cart-feedback";
 
 export function SiteHeader() {
   return (
@@ -12,11 +12,11 @@ export function SiteHeader() {
         </p>
       </div>
       <header className="sticky top-0 z-40 border-b border-line bg-ivory">
-        <div className="container-wide flex h-16 items-center justify-between gap-6">
+        <div className="container-wide flex h-16 items-center justify-between gap-4">
           <Logo />
           <NavLinks />
           <div className="flex items-center gap-1">
-            <CartButton />
+            <HeaderActions />
             <MobileNav />
           </div>
         </div>

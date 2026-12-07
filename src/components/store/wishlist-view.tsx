@@ -1,0 +1,28 @@
+"use client";
+
+import Link from "next/link";
+
+import { ProductGrid } from "@/components/store/product-grid";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { getProductById } from "@/modules/catalog/queries";
+import { useWishlist } from "@/modules/wishlist/store";
+
+export function WishlistView() {
+  const { ids } = useWishlist();
+  const items = ids.flatMap((id) => getProductById(id) ?? []);
+  return (
+    <div className="container-wide pb-20">
+      <p className="spec mb-8 max-w-xl text-mute">Saved on this device only. When accounts exist, your wishlist will follow you across devices and survive sign-out.</p>
+      {items.length === 0 ? (
+        <div className="max-w-xl">
+          <h2 className="display-md text-display-md">Nothing saved yet.</h2>
+          <p className="mt-3 text-lg text-mute">Tap the heart on any product to keep it here.</p>
+          <Link href="/shop" className={cn(buttonVariants({ size: "lg" }), "mt-6")}>Browse the shop</Link>
+        </div>
+      ) : (
+        <ProductGrid products={items} label="Wishlist" />
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,23 @@
+import { CustomCursor } from "@/components/motion/custom-cursor";
+import { Providers } from "@/components/motion/providers";
+import { SiteFooter } from "@/components/layout/site-footer";
+import { SiteHeader } from "@/components/layout/site-header";
+
+export default function StoreLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <Providers>
+      <a
+        href="#main"
+        className="sr-only z-[80] rounded-full bg-lime px-5 py-3 font-medium text-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >
+        Skip to content
+      </a>
+      <SiteHeader />
+      <main id="main" className="flex-1">
+        {children}
+      </main>
+      <SiteFooter />
+      <CustomCursor />
+    </Providers>
+  );
+}

@@ -6,7 +6,7 @@ import { Dialog } from "@base-ui/react/dialog";
 import { motion } from "motion/react";
 import { Menu, X } from "lucide-react";
 
-import { primaryNav } from "@/lib/navigation";
+import { primaryNav, utilityNav } from "@/lib/navigation";
 
 /** Full-screen menu on small screens. Focus is trapped and returned by Base UI. */
 export function MobileNav() {
@@ -14,13 +14,13 @@ export function MobileNav() {
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger
-        className="inline-flex size-11 items-center justify-center rounded-full hover:bg-sand lg:hidden"
+        className="inline-flex size-11 items-center justify-center rounded-full hover:bg-sand xl:hidden"
         aria-label="Open menu"
       >
         <Menu className="size-6" aria-hidden="true" />
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Popup className="on-ink fixed inset-0 z-50 flex flex-col overscroll-contain bg-ink p-4 text-ivory outline-none">
+        <Dialog.Popup className="on-ink fixed inset-0 z-50 flex flex-col overflow-y-auto overscroll-contain bg-ink p-4 text-ivory outline-none">
           <div className="flex items-center justify-between">
             <Dialog.Title className="font-display text-2xl font-extrabold tracking-tight">
               APORIA
@@ -34,7 +34,7 @@ export function MobileNav() {
           </div>
           <Dialog.Description className="sr-only">Site navigation</Dialog.Description>
           <nav aria-label="Mobile" className="mt-10 flex flex-1 flex-col">
-            {primaryNav.map((item, i) => (
+            {[...primaryNav, ...utilityNav].map((item, i) => (
               <motion.div
                 key={item.href}
                 initial={{ y: 28, opacity: 0 }}
@@ -45,7 +45,7 @@ export function MobileNav() {
                 <Link
                   href={item.href}
                   onClick={() => setOpen(false)}
-                  className="block py-4 font-display text-4xl font-bold tracking-tight hover:text-lime"
+                  className="block py-3 font-display text-3xl font-bold tracking-tight hover:text-lime"
                 >
                   {item.label}
                 </Link>

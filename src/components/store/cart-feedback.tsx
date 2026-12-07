@@ -7,52 +7,63 @@ import { ShoppingBag } from "lucide-react";
 
 import { EASE } from "@/components/motion/reveal";
 import { ProductArt } from "@/components/store/product-art";
-import type { ArtKind } from "@/lib/collections";
+import { CartDrawer } from "@/components/store/cart-drawer";
+import { QuickViewDialog } from "@/components/store/quick-view";
+import { useCart } from "@/modules/cart/store";
+import type { Product } from "@/modules/catalog/types";
 
 /**
- * Cart *feedback* only (milestone: visual refinement). The count lives in memory
- * and is NOT a cart: no persistence, no pricing, no inventory. The real cart
- * module replaces the state while keeping this feedback layer.
+ * Storefront UI state: cart feedback (fly-to-cart, rolling count, toast), the cart drawer and
+ * quick view. Data lives in modules/cart (demo local persistence, behind the CartRepository
+ * contract); this layer is presentation only.
  *
- * Pattern adapted from Slab Skate Shop (MIT, © 2026 Kedhareswer Naidu): a thumbnail
- * flies from the button to the nav cart, the count rolls over as it lands, and a
- * status toast offers the next step. Re-implemented with Motion; no code copied.
+ * Fly-to-cart pattern adapted from Slab Skate Shop (MIT, © 2026 Kedhareswer Naidu), re-implemented
+ * with Motion; no code copied.
  */
-type Item = { name: string; art: ArtKind; tile: string; accent: string };
-type Fly = { id: number; from: DOMRect; to: DOMRect; item: Item };
+type Fly = { id: number; from: DOMRect; to: DOMRect; product: Product };
 
 type Ctx = {
   count: number;
-  add: (item: Item, from: DOMRect) => void;
+  addToCart: (product: Product, from?: DOMRect) => void;
   cartRef: React.RefObject<HTMLAnchorElement | null>;
+  drawerOpen: boolean;
+  setDrawerOpen: (open: boolean) => void;
+  quickView: Product | null;
+  openQuickView: (p: Product) => void;
+  closeQuickView: () => void;
 };
 
-const CartCtx = createContext<Ctx | null>(null);
+const Ctx = createContext<Ctx | null>(null);
 
-export function useCartFeedback() {
-  const ctx = useContext(CartCtx);
-  if (!ctx) throw new Error("useCartFeedback must be used inside CartFeedbackProvider");
+export function useStoreUI() {
+  const ctx = useContext(Ctx);
+  if (!ctx) throw new Error("useStoreUI must be used inside CartFeedbackProvider");
   return ctx;
 }
 
 export function CartFeedbackProvider({ children }: { children: React.ReactNode }) {
   const reduce = useReducedMotion();
+  const cart = useCart();
   const cartRef = useRef<HTMLAnchorElement | null>(null);
-  const [count, setCount] = useState(0);
   const [fly, setFly] = useState<Fly | null>(null);
   const [toast, setToast] = useState<{ id: number; name: string } | null>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [quickView, setQuickView] = useState<Product | null>(null);
   const seq = useRef(0);
 
-  const land = useCallback((item: Item) => {
-    setCount((c) => c + 1);
-    setToast({ id: ++seq.current, name: item.name });
-  }, []);
+  const land = useCallback(
+    (p: Product) => {
+      cart.add(p.id);
+      setToast({ id: ++seq.current, name: p.name });
+    },
+    [cart],
+  );
 
-  const add = useCallback(
-    (item: Item, from: DOMRect) => {
+  const addToCart = useCallback(
+    (p: Product, from?: DOMRect) => {
       const to = cartRef.current?.getBoundingClientRect();
-      if (reduce || !to) return land(item);
-      setFly({ id: ++seq.current, from, to, item });
+      if (reduce || !to || !from) return land(p);
+      setFly({ id: ++seq.current, from, to, product: p });
     },
     [reduce, land],
   );
@@ -64,40 +75,44 @@ export function CartFeedbackProvider({ children }: { children: React.ReactNode }
   }, [toast]);
 
   return (
-    <CartCtx.Provider value={{ count, add, cartRef }}>
+    <Ctx.Provider
+      value={{
+        count: cart.count,
+        addToCart,
+        cartRef,
+        drawerOpen,
+        setDrawerOpen,
+        quickView,
+        openQuickView: setQuickView,
+        closeQuickView: () => setQuickView(null),
+      }}
+    >
       {children}
+      <CartDrawer />
+      <QuickViewDialog />
 
-      {/* Flying thumbnail: transform-only, pointer-events none, decorative. */}
       <AnimatePresence>
         {fly && (
           <motion.div
             key={fly.id}
             aria-hidden="true"
-            className="pointer-events-none fixed top-0 left-0 z-[70] size-16 rounded-xl p-1.5 shadow-lg"
-            style={{ background: fly.item.tile }}
+            className="pointer-events-none fixed top-0 left-0 z-[90] size-16 rounded-xl p-1.5 shadow-lg"
+            style={{ background: fly.product.art.tile }}
             initial={{ x: fly.from.left + fly.from.width / 2 - 32, y: fly.from.top + fly.from.height / 2 - 32, scale: 1 }}
-            animate={{
-              x: fly.to.left + fly.to.width / 2 - 32,
-              y: fly.to.top + fly.to.height / 2 - 32,
-              scale: 0.3,
-            }}
+            animate={{ x: fly.to.left + fly.to.width / 2 - 32, y: fly.to.top + fly.to.height / 2 - 32, scale: 0.3 }}
             transition={{ duration: 0.75, ease: [0.5, 0, 0.2, 1] }}
             onAnimationComplete={() => {
-              land(fly.item);
+              land(fly.product);
               setFly(null);
             }}
           >
-            <ProductArt kind={fly.item.art} accent={fly.item.accent} />
+            <ProductArt kind={fly.product.art.kind} accent={fly.product.art.accent} tone={fly.product.art.tone} />
           </motion.div>
         )}
       </AnimatePresence>
 
       {/* Polite live region stays mounted so screen readers announce additions. */}
-      <div
-        role="status"
-        aria-live="polite"
-        className="pointer-events-none fixed right-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-3 z-[65] flex justify-end sm:left-auto"
-      >
+      <div role="status" aria-live="polite" className="pointer-events-none fixed right-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-3 z-[85] flex justify-end sm:left-auto">
         <AnimatePresence>
           {toast && (
             <motion.div
@@ -109,52 +124,41 @@ export function CartFeedbackProvider({ children }: { children: React.ReactNode }
               className="on-ink pointer-events-auto flex max-w-sm items-center gap-4 rounded-(--radius-tile) bg-ink p-4 text-ivory shadow-xl"
             >
               <p className="text-sm">
-                <b className="font-semibold">{toast.name}</b> added to your preview cart. Checkout
-                arrives in a later milestone.
+                <b className="font-semibold">{toast.name}</b> added to your preview cart. Checkout arrives in a later milestone.
               </p>
-              <Link
-                href="/cart"
-                className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-lime px-4 text-sm font-medium text-ink hover:bg-ivory"
-              >
+              <Link href="/cart" className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-lime px-4 text-sm font-medium text-ink hover:bg-ivory">
                 View cart
               </Link>
             </motion.div>
           )}
         </AnimatePresence>
       </div>
-    </CartCtx.Provider>
+    </Ctx.Provider>
   );
 }
 
-/** Header cart button: the count rolls over when an item lands. */
+/** Header cart link: progressive enhancement. Plain click opens the drawer; modified clicks / no-JS go to /cart. */
 export function CartButton() {
-  const { count, cartRef } = useCartFeedback();
+  const { count, cartRef, setDrawerOpen } = useStoreUI();
   return (
     <Link
       ref={cartRef}
       href="/cart"
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+        e.preventDefault();
+        setDrawerOpen(true);
+      }}
       className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 hover:bg-sand"
       aria-label={`Cart, ${count} ${count === 1 ? "item" : "items"}`}
+      data-cursor="Cart"
     >
-      <motion.span
-        key={count}
-        initial={{ scale: count ? 1.35 : 1 }}
-        animate={{ scale: 1 }}
-        transition={{ type: "spring", stiffness: 420, damping: 14 }}
-        className="inline-flex"
-      >
+      <motion.span key={count} initial={{ scale: count ? 1.35 : 1 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 420, damping: 14 }} className="inline-flex">
         <ShoppingBag className="size-5" aria-hidden="true" />
       </motion.span>
       <span className="relative inline-flex h-5 min-w-3 items-center justify-center overflow-hidden">
         <AnimatePresence mode="popLayout" initial={false}>
-          <motion.span
-            key={count}
-            initial={{ y: "100%" }}
-            animate={{ y: 0 }}
-            exit={{ y: "-100%" }}
-            transition={{ duration: 0.35, ease: EASE }}
-            className="spec tnum"
-          >
+          <motion.span key={count} initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "-100%" }} transition={{ duration: 0.35, ease: EASE }} className="spec tnum">
             {count}
           </motion.span>
         </AnimatePresence>

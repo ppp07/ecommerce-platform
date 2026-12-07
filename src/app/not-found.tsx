@@ -1,12 +1,13 @@
 import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
 
-export default function NotFound() {
+export default function RootNotFound() {
   return (
-    <section className="container-wide py-24">
-      <h1 className="display-lg text-display-lg">Nothing here. Yet.</h1>
-      <p className="mt-6 max-w-md text-lg text-mute">That page doesn’t exist. Try the collections instead.</p>
-      <Link href="/" className={`${buttonVariants({ size: "lg" })} mt-8`}>Back to the homepage</Link>
-    </section>
+    <main className="container-wide py-24">
+      <h1 className="display-lg text-display-lg">Nothing here.</h1>
+      <p className="mt-6 max-w-md text-lg text-mute">That page doesn’t exist.</p>
+      <Link href="/" className="mt-8 inline-flex min-h-11 items-center rounded-full bg-ink px-6 text-ivory">
+        Back to APORIA
+      </Link>
+    </main>
   );
 }
