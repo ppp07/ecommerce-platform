@@ -40,9 +40,15 @@ used sparingly: one dominant tile per view, never as body text colour on ivory.
   with a Checkout action when an item is added.
 
 ## Motion
-One orchestrated hero entrance (transform only; content never hidden before JS). Hover and
-focus feedback elsewhere. `MotionConfig reducedMotion="user"` plus a global
-`prefers-reduced-motion` rule. Animate transform/opacity only.
+Policy: Motion for React only (GSAP not installed; see `VISUAL-REFERENCE-MAPPING.md`). Global
+`MotionConfig reducedMotion="user"`; components also render static layouts under reduced motion
+(no pinned showcase, no hidden reveals).
+- **Hero:** masked headline lines + product layers settle in once; pointer parallax for mouse/pen only. Transform-only.
+- **Scroll:** `Reveal` for below-the-fold blocks (once); `Showcase` pinned panel driven by `useScroll`. Native scrolling, no hijacking.
+- **Hover/touch/keyboard parity:** collection colour reveal (hover, focus, or scroll-centred on touch); product views (hover, or the Switch view button).
+- **Feedback:** cart thumbnail flight, rolling count, `role="status"` toast.
+- **Navigation:** sliding hover pill; staggered mobile menu.
+- Animate transform/opacity/clip-path only; no perpetual loops; no blocking splash.
 
 ## Accessibility and performance
 WCAG 2.2 AA target; axe checks run in Playwright on every route. Visible focus ring (ink, lime on
@@ -50,5 +56,5 @@ dark). Semantic landmarks, one h1 per page. Fonts via `next/font`; no remote ima
 are inline SVG until licensed photography is sourced.
 
 ## Open items
-Licensed or self-shot product photography; final font review; dark-surface tokens for checkout;
+Licensed or self-shot product photography (current art is original illustration); final font review; dark-surface tokens for checkout;
 icon set decision beyond lucide.
