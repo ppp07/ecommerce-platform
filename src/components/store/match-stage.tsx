@@ -4,16 +4,15 @@ import { motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 
 import { EASE } from "@/components/motion/reveal";
-import { ProductArt } from "@/components/store/product-art";
-import type { ArtKind } from "@/lib/collections";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 const requirements = ["Budget ₹5,000 to ₹15,000", "Desk setup", "Wireless", "Quiet to type on", "Under 500 g"];
 
-const fan: { kind: ArtKind; tile: string; accent: string; x: number; rot: number }[] = [
-  { kind: "keyboard", tile: "#e56a4c", accent: "#e7f044", x: -34, rot: -8 },
-  { kind: "headphones", tile: "#e7f044", accent: "#e56a4c", x: 0, rot: 0 },
-  { kind: "powerbank", tile: "#d3dfb4", accent: "#e56a4c", x: 34, rot: 8 },
+const fan: { src: string; tile: string; x: number; rot: number }[] = [
+  { src: "/photography/keyboard-macro.jpg", tile: "#1c1c1c", x: -34, rot: -8 },
+  { src: "/photography/headphones-studio.jpg", tile: "#1c1c1c", x: 0, rot: 0 },
+  { src: "/photography/desk-lamp-render.jpg", tile: "#c9b500", x: 34, rot: 8 },
 ];
 
 /**
@@ -70,7 +69,7 @@ export function MatchStage() {
       >
         {fan.map((f, i) => (
           <motion.li
-            key={f.kind}
+            key={f.src}
             className="absolute top-0 left-1/2 w-[46%] -translate-x-1/2"
             style={{ zIndex: i === 1 ? 3 : 2 }}
             variants={{
@@ -80,8 +79,8 @@ export function MatchStage() {
             }}
             transition={{ type: "spring", stiffness: 140, damping: 16, delay: reduce ? 0 : i * 0.08 }}
           >
-            <div className="aspect-[4/5] rounded-(--radius-tile) p-[10%] shadow-xl" style={{ background: f.tile }}>
-              <ProductArt kind={f.kind} accent={f.accent} />
+            <div className="relative aspect-[4/5] overflow-hidden rounded-(--radius-tile) shadow-xl ring-1 ring-ivory/20" style={{ background: f.tile }}>
+              <Image src={f.src} alt="" fill sizes="(min-width: 640px) 200px, 40vw" className="object-cover" />
             </div>
           </motion.li>
         ))}

@@ -2,16 +2,14 @@
 
 import dynamic from "next/dynamic";
 import { useReducedMotion } from "motion/react";
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-
-import { collections } from "@/lib/collections";
-import { artDataUrl, type ArtKind } from "@/lib/art-svg";
 
 // React Bits components are WebGL2/canvas heavy: client-only, loaded on demand, never blocking load.
 const Waves = dynamic(() => import("@/vendor/react-bits/Waves"), { ssr: false });
 const CircularGallery = dynamic(() => import("@/vendor/react-bits/CircularGallery"), { ssr: false });
 
-/** Mounts children only once the element is near the viewport (and unmounts when far away). */
+/** True only while the element is near the viewport (mounts WebGL late, frees it when far away). */
 function useNearViewport<T extends HTMLElement>() {
   const ref = useRef<T>(null);
   const [near, setNear] = useState(false);
@@ -31,26 +29,31 @@ export function WavesBackdrop() {
   const [ref, near] = useNearViewport<HTMLDivElement>();
   return (
     <div ref={ref} aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-60">
-      {near && !reduce && (
-        <Waves lineColor="#e7f044" accentColor="#e56a4c" backgroundColor="transparent" opacity={0.5} />
-      )}
+      {near && !reduce && <Waves lineColor="#e7f044" accentColor="#e56a4c" backgroundColor="transparent" opacity={0.45} />}
     </div>
   );
 }
 
-const galleryKinds: Record<string, ArtKind> = { audio: "headphones", "desk-setup": "keyboard", gaming: "handheld", photography: "camera", "everyday-tech": "powerbank" };
+export type GalleryPhoto = { image: string; text: string };
 
-/** Collection circular gallery (React Bits "CircularGallery"); the "Five ways in" list is the accessible equivalent. */
-export function CollectionGallery() {
+/** React Bits "CircularGallery" over real photographs. Decorative: the product links beside it are the accessible path. */
+export function PhotoGallery({ items }: { items: GalleryPhoto[] }) {
   const reduce = useReducedMotion();
   const [ref, near] = useNearViewport<HTMLDivElement>();
-  const items = collections.map((c) => ({
-    image: artDataUrl(galleryKinds[c.slug] ?? "headphones", "a", c.accent, "ink", 512),
-    text: c.name,
-  }));
   return (
-    <div ref={ref} aria-hidden="true" className="relative h-[26rem] w-full overflow-hidden rounded-(--radius-tile) bg-ink">
-      {near && !reduce && <CircularGallery items={items} bend={2} showTitles />}
+    <div ref={ref} aria-hidden="true" className="relative h-[22rem] w-full overflow-hidden rounded-(--radius-tile) bg-ink/60 ring-1 ring-ivory/15">
+      {near && !reduce ? (
+        <CircularGallery items={items} bend={2} showTitles />
+      ) : (
+        // Static fallback: reduced motion, offscreen, or no WebGL. Same photographs, no motion.
+        <ul className="grid h-full grid-cols-3 gap-3 p-3">
+          {items.map((it) => (
+            <li key={it.image} className="relative overflow-hidden rounded-(--radius-tile)">
+              <Image src={it.image} alt="" fill sizes="30vw" className="object-cover" />
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

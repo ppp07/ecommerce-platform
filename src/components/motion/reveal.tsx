@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useInView, useReducedMotion } from "motion/react";
+import { useRef } from "react";
 
 export const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -47,27 +48,36 @@ export function MaskLines({
   stagger?: number;
   delay?: number;
 }) {
-  const reduce = useReducedMotion();
   return (
     <>
       {lines.map((line, i) => (
-        <span key={line} className="-mb-[0.12em] block overflow-hidden pb-[0.12em]">
-          {reduce ? (
-            <span className="block">{line} </span>
-          ) : (
-            <motion.span
-              className="block"
-              initial={{ y: "112%" }}
-              {...(mode === "load"
-                ? { animate: { y: 0 } }
-                : { whileInView: { y: 0 }, viewport: { once: true, margin: "0px 0px -12% 0px" } })}
-              transition={{ duration: 0.95, delay: delay + i * stagger, ease: EASE }}
-            >
-              {line}{" "}
-            </motion.span>
-          )}
-        </span>
+        <MaskLine key={line} line={line} mode={mode} delay={delay + i * stagger} />
       ))}
     </>
+  );
+}
+
+function MaskLine({ line, mode, delay }: { line: string; mode: "load" | "view"; delay: number }) {
+  const reduce = useReducedMotion();
+  const ref = useRef<HTMLSpanElement>(null);
+  // Observe the (static) mask wrapper, never the translated span: a clipped span can report
+  // zero intersection and would never reveal.
+  const seen = useInView(ref, { once: true, margin: "0px 0px -12% 0px" });
+  const show = mode === "load" || seen;
+  return (
+    <span ref={ref} className="-mb-[0.12em] block overflow-hidden pb-[0.12em]">
+      {reduce ? (
+        <span className="block">{line} </span>
+      ) : (
+        <motion.span
+          className="block"
+          initial={{ y: "112%" }}
+          animate={{ y: show ? 0 : "112%" }}
+          transition={{ duration: 0.95, delay, ease: EASE }}
+        >
+          {line}{" "}
+        </motion.span>
+      )}
+    </span>
   );
 }
