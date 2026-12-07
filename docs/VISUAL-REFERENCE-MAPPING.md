@@ -44,3 +44,15 @@ No licensed product photography could be sourced confidently inside this session
 licence/provenance, no photographer credits to attribute). The homepage uses **original APORIA
 illustrations** (inline SVG, two views per product). They are placeholders; replace with licensed or
 self-shot photography before launch.
+
+## React Bits (Sprint 21.5)
+
+Verified against the upstream repository at commit `c58b18c20c0ef0e22a22b01fec3ae2ff59f5d5e3`; exact names, nothing invented:
+
+| Need | React Bits component | Where used |
+|---|---|---|
+| Waves/pattern background | `Waves` | `WavesBackdrop`, Gadget Match band (lazy, in-view, off under reduced motion) |
+| Circular gallery | `CircularGallery` | `CollectionGallery`, home page, desktop (the "Five ways in" list is the accessible equivalent) |
+| Cursor-reactive / magnetic | `Magnet` | `MagnetCta` around primary CTAs |
+
+Not used, to avoid clutter: text and image reveals come from the existing Motion-based `MaskLines` and clip-path reveals. The custom cursor is original (Motion springs, fine pointer only).

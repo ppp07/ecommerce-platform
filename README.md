@@ -46,7 +46,12 @@ Requires Node 20.9+ (developed on 22).
 
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): structure, module boundaries, future decisions
 - [`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md): tokens, type, components, motion, accessibility
+- [`docs/DATA-ARCHITECTURE.md`](docs/DATA-ARCHITECTURE.md): prepared cart/wishlist sync, order snapshots, sessions, admin audit (nothing implemented yet)
 - [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md): GitHub and Vercel steps, environment variables
+
+## Demo scope
+
+Customer routes, `/account/*` and `/admin/*` are demonstration UI over sample data. There is no authentication, database or payment. **`/admin` must be protected server-side before any real deployment.** Product visuals are original generated renders, not photographs (see `docs/DATA-ARCHITECTURE.md`, Imagery).
 
 ## Design references
 
