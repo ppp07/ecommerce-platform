@@ -13,7 +13,8 @@ export default defineConfig({
   webServer: process.env.PW_DB_ONLY
     ? undefined
     : {
-        command: `pnpm build && pnpm start -p ${PORT}`,
+        // The persisted data cache is cleared so a previous run (e.g. journeys that created temporary products) cannot leak stale catalogue data.
+        command: `pnpm build && rm -rf .next/cache/fetch-cache && pnpm start -p ${PORT}`,
         url: `http://localhost:${PORT}`,
         reuseExistingServer: !process.env.CI,
         timeout: 240_000,

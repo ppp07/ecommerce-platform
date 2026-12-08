@@ -1,3 +1,4 @@
+import { requirePermissionPage } from "@/lib/auth/session";
 import { notFound } from "next/navigation";
 
 import { OrderTimeline, PaymentBadge, StatusBadge } from "@/components/account/order-ui";
@@ -11,6 +12,7 @@ export const dynamicParams = false;
 export const generateStaticParams = () => demoOrders.map((o) => ({ id: o.id }));
 
 export default async function AdminOrder({ params }: PageProps<"/admin/orders/[id]">) {
+  await requirePermissionPage("order:read");
   const { id } = await params;
   const o = getDemoOrder(id);
   if (!o) notFound();

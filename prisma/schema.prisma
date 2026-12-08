@@ -12,6 +12,12 @@ datasource db {
   provider = "postgresql"
 }
 
+enum ProductStatus {
+  DRAFT     // visible to admins only
+  PUBLISHED // on the storefront
+  ARCHIVED  // hidden from the storefront, kept for order history
+}
+
 enum ImageKind {
   RENDER // original procedural 3D render (object-contain on the studio backdrop)
   PHOTO  // photograph (object-cover)
@@ -48,6 +54,7 @@ model Product {
   bestseller     Boolean  @default(false)
   /// True for every record until real inventory exists. Drives the "Demo listing" label.
   isDemo         Boolean  @default(true)
+  status         ProductStatus @default(PUBLISHED)
   /// Fallback illustration metadata (used only if a product has no image rows).
   artKind        String
   artAccent      String
@@ -62,7 +69,9 @@ model Product {
   images    ProductImage[]
   specs     ProductSpec[]
   inventory InventoryItem?
+  movements InventoryMovement[]
 
+  @@index([status])
   @@index([categoryId])
   @@index([listedAt])
   @@index([bestseller])
@@ -208,4 +217,43 @@ model RateLimit {
   lastRequest BigInt
 
   @@map("rate_limits")
+}
+
+// ---------------------------------------------------------------------------------------------
+// Admin: inventory ledger and audit trail. Both are append-only by convention (no update/delete code paths).
+// ---------------------------------------------------------------------------------------------
+
+model InventoryMovement {
+  id            String   @id @default(cuid())
+  productId     String
+  /// Signed change in units on hand (+restock, -sale/shrink).
+  delta         Int
+  quantityAfter Int
+  /// ADMIN_SET | ADMIN_ADJUST | ORDER | ORDER_CANCEL | SEED
+  reason        String
+  note          String?
+  actorId       String?
+  createdAt     DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, createdAt])
+  @@map("inventory_movements")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  /// Kept as plain strings (no FK) so the trail survives deleting a user.
+  actorId    String?
+  actorEmail String?
+  action     String
+  entity     String
+  entityId   String?
+  /// Small JSON summary of what changed; never contains secrets.
+  detail     Json?
+  createdAt  DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
 }

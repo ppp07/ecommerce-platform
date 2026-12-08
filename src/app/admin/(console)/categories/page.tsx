@@ -1,30 +1,39 @@
+import Link from "next/link";
+
 import { AdminHeader, TableWrap, Td, Th } from "@/components/admin/ui";
-import { collections } from "@/lib/collections";
-import { getAllProducts } from "@/modules/catalog/queries";
+import { CategoryForm } from "@/components/admin/category-form";
+import { requirePermissionPage } from "@/lib/auth/session";
+import { can } from "@/lib/permissions";
+import { listAdminCategories } from "@/modules/admin/queries";
 
 export const metadata = { title: "Categories" };
 
-export default async function AdminCategories() {
-  const all = await getAllProducts();
+export default async function AdminCategories({ searchParams }: PageProps<"/admin/categories">) {
+  const user = await requirePermissionPage("product:read");
+  const sp = await searchParams;
+  const cats = await listAdminCategories();
+  const canWrite = can(user.role, "category:write");
+  const editing = typeof sp.edit === "string" ? cats.find((c) => c.id === sp.edit) : undefined;
   return (
     <>
-      <AdminHeader title="Categories" intro="Collections shown in the storefront navigation (read-only demo)." />
-      <TableWrap caption="Categories">
-        <thead><tr><Th>Category</Th><Th>Slug</Th><Th right>Products</Th><Th right>Units in stock</Th></tr></thead>
-        <tbody>
-          {collections.map((c) => {
-            const ps = all.filter((p) => p.collection === c.slug);
-            return (
-              <tr key={c.slug}>
-                <Td><span className="mr-2 inline-block size-3 rounded-full align-middle" style={{ background: c.accent }} aria-hidden="true" /><span className="font-medium">{c.name}</span></Td>
+      <AdminHeader title="Categories" intro="Groups that products belong to. The built-in collections keep their artwork; new categories appear on their own collection page." />
+      <div className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">
+        <TableWrap caption="Categories">
+          <thead><tr><Th>Category</Th><Th>Slug</Th><Th right>Order</Th><Th right>Products</Th><Th right><span className="sr-only">Actions</span></Th></tr></thead>
+          <tbody>
+            {cats.map((c) => (
+              <tr key={c.id}>
+                <Td><span className="font-medium">{c.name}</span></Td>
                 <Td className="spec">{c.slug}</Td>
-                <Td right className="tnum">{ps.length}</Td>
-                <Td right className="tnum">{ps.reduce((s, p) => s + p.stock, 0)}</Td>
+                <Td right className="tnum">{c.sortOrder}</Td>
+                <Td right className="tnum">{c._count.products}</Td>
+                <Td right>{canWrite && <Link href={`/admin/categories?edit=${c.id}`} className="inline-flex min-h-11 items-center rounded-full px-3 text-sm hover:bg-sand">Edit</Link>}</Td>
               </tr>
-            );
-          })}
-        </tbody>
-      </TableWrap>
+            ))}
+          </tbody>
+        </TableWrap>
+        {canWrite && <CategoryForm key={editing?.id ?? "new"} category={editing} locked={Boolean(editing && editing._count.products > 0)} />}
+      </div>
     </>
   );
 }

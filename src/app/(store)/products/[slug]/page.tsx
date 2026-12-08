@@ -7,11 +7,10 @@ import { BuyBox } from "@/components/store/buy-box";
 import { Price } from "@/components/store/price";
 import { ProductGallery } from "@/components/store/product-gallery";
 import { ProductGrid } from "@/components/store/product-grid";
-import { getCollection } from "@/lib/collections";
 import { badgesFor } from "@/modules/catalog/helpers";
-import { getAllProducts, getProductBySlug, relatedProducts } from "@/modules/catalog/queries";
+import { getAllProducts, getProductBySlug, relatedProducts, resolveCollection } from "@/modules/catalog/queries";
 
-export const dynamicParams = false;
+export const dynamicParams = true; // products published in the admin render on demand, then are cached
 export const generateStaticParams = async () => (await getAllProducts()).map((p) => ({ slug: p.slug }));
 
 export async function generateMetadata({ params }: PageProps<"/products/[slug]">): Promise<Metadata> {
@@ -24,7 +23,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
   const { slug } = await params;
   const p = await getProductBySlug(slug);
   if (!p) notFound();
-  const c = getCollection(p.collection)!;
+  const c = (await resolveCollection(p.collection))!;
   const badges = badgesFor(p);
   const saving = p.compareAtPaise ? Math.round((1 - p.pricePaise / p.compareAtPaise) * 100) : 0;
 

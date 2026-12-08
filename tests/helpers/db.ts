@@ -24,6 +24,8 @@ export function testDb(): PrismaClient {
 export const uniqueEmail = (tag = "u") => `${tag}-p${process.pid}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}@${TEST_DOMAIN}`;
 
 /** Random private IP so each test gets its own rate-limit bucket (the app reads x-forwarded-for). */
+export const testSku = () => `TST-${process.pid}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
+
 export const randomIp = () => `10.${Math.floor(Math.random() * 250) + 1}.${Math.floor(Math.random() * 250) + 1}.${Math.floor(Math.random() * 250) + 1}`;
 
 /**
@@ -39,6 +41,10 @@ export async function cleanupTestData(): Promise<void> {
     where: { email: { endsWith: `@${TEST_DOMAIN}` }, OR: [{ email: { contains: `-p${process.pid}-` } }, { createdAt: { lt: stale } }] },
     select: { id: true },
   });
+  // Products created by tests carry a SKU of the form TST-<pid>-...; they cascade to images, specs, stock, movements.
+  await db.product.deleteMany({ where: { OR: [{ sku: { startsWith: `TST-${process.pid}-` } }, { sku: { startsWith: "TST-" }, createdAt: { lt: stale } }] } });
+  await db.category.deleteMany({ where: { slug: { startsWith: `tst-${process.pid}-` }, products: { none: {} } } });
+  await db.auditLog.deleteMany({ where: { actorEmail: { endsWith: `@${TEST_DOMAIN}` }, OR: [{ actorEmail: { contains: `-p${process.pid}-` } }, { createdAt: { lt: stale } }] } });
   const ids = users.map((u) => u.id);
   if (ids.length === 0) return;
   await cleanupOrders(ids);

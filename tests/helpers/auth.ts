@@ -48,3 +48,40 @@ export async function signIn(page: Page, email: string, password = PASSWORD, nex
 export async function setRole(email: string, role: "CUSTOMER" | "STAFF" | "ADMIN") {
   await testDb().user.update({ where: { email }, data: { role, emailVerified: true } });
 }
+
+/** A signed-in browser context for a verified account holding `role` (promoted straight in the database). */
+export async function roleContext(browser: Browser, role: "CUSTOMER" | "STAFF" | "ADMIN") {
+  const ctx = await newContext(browser);
+  const page = await ctx.newPage();
+  const email = await registerVerified(page);
+  if (role !== "CUSTOMER") await setRole(email, role);
+  return { ctx, page, email };
+}
+
+export type CapturedAction = { url: string; headers: Record<string, string>; body: Buffer };
+
+/**
+ * Lets the browser build a REAL Server Action request (correct encoding, ids and bound arguments), but
+ * aborts it before it reaches the server. The captured request can then be replayed by anyone, exactly as an
+ * attacker holding a copied request would.
+ */
+export async function captureAction(page: Page, trigger: () => Promise<void>): Promise<CapturedAction> {
+  let captured: CapturedAction | undefined;
+  await page.route("**/*", async (route) => {
+    const req = route.request();
+    if (req.method() === "POST" && req.headers()["next-action"]) {
+      const h = req.headers();
+      captured = { url: req.url(), headers: { "content-type": h["content-type"], "next-action": h["next-action"], accept: h["accept"] ?? "text/x-component" }, body: req.postDataBuffer() ?? Buffer.alloc(0) };
+      await route.abort();
+    } else await route.continue();
+  });
+  await trigger();
+  await expect.poll(() => captured).toBeTruthy();
+  await page.unroute("**/*");
+  return captured!;
+}
+
+export async function replay(ctx: BrowserContext, a: CapturedAction): Promise<{ status: number; text: string }> {
+  const res = await ctx.request.post(a.url, { data: a.body, headers: a.headers });
+  return { status: res.status(), text: await res.text() };
+}

@@ -28,6 +28,7 @@ async function readDatabase(): Promise<Catalogue> {
   const [cats, rows] = await Promise.all([
     db.category.findMany({ orderBy: { sortOrder: "asc" } }),
     db.product.findMany({
+      where: { status: "PUBLISHED" }, // drafts and archived products never reach the storefront
       orderBy: { id: "asc" },
       include: {
         category: { select: { slug: true } },
