@@ -5,13 +5,13 @@ import { Breadcrumbs } from "@/components/page/page-header";
 import { FilterBar } from "@/components/store/filter-bar";
 import { ProductGrid } from "@/components/store/product-grid";
 import { ProductVisual } from "@/components/store/product-visual";
-import { collections, getCollection } from "@/lib/collections";
+import { collections } from "@/lib/collections";
 import { STUDIO_BG } from "@/lib/renders";
 import { sortProducts } from "@/modules/catalog/helpers";
-import { getProductsByCollection } from "@/modules/catalog/queries";
+import { getProductsByCollection, resolveCollection } from "@/modules/catalog/queries";
 import type { Sort } from "@/modules/catalog/types";
 
-export const dynamicParams = false;
+export const dynamicParams = true;
 const SORTS: Sort[] = ["featured", "newest", "price-asc", "price-desc"];
 
 export function generateStaticParams() {
@@ -20,12 +20,12 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/collections/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  return { title: getCollection(slug)?.name ?? "Collection" };
+  return { title: (await resolveCollection(slug))?.name ?? "Collection" };
 }
 
 export default async function CollectionPage({ params, searchParams }: PageProps<"/collections/[slug]">) {
   const { slug } = await params;
-  const c = getCollection(slug);
+  const c = await resolveCollection(slug);
   if (!c) notFound();
   const sp = await searchParams;
   const sort = (SORTS as string[]).includes(String(sp.sort)) ? (sp.sort as Sort) : "featured";

@@ -38,7 +38,8 @@ pnpm dev                      # http://localhost:3000
 | `pnpm build` / `pnpm start` | Production build / serve it |
 | `pnpm lint` | ESLint |
 | `pnpm typecheck` | Generate route types, then `tsc --noEmit` |
-| `pnpm test:e2e` | Playwright against a production build (first run: `pnpm exec playwright install chromium`) |
+| `pnpm test:e2e` | Storefront Playwright tests against a production build (first run: `pnpm exec playwright install chromium`) |
+| `pnpm test:journeys` | Stateful journeys against the database: auth, admin, cart, checkout, security |
 | `pnpm check` | lint + typecheck + build |
 | `pnpm db:migrate` / `pnpm db:seed` / `pnpm test:db` | Migrate, seed and test the Neon **dev** branch (guarded; see `docs/DATABASE.md`) |
 
@@ -48,13 +49,17 @@ Requires Node 20.9+ (developed on 22).
 
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): structure, module boundaries, future decisions
 - [`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md): tokens, type, components, motion, accessibility
-- [`docs/DATA-ARCHITECTURE.md`](docs/DATA-ARCHITECTURE.md): prepared cart/wishlist sync, order snapshots, sessions, admin audit (nothing implemented yet)
+- [`docs/DATA-ARCHITECTURE.md`](docs/DATA-ARCHITECTURE.md): the original design notes for cart/wishlist sync, order snapshots, sessions and admin audit (now implemented; see the module docs below)
 - [`docs/DATABASE.md`](docs/DATABASE.md): Neon + Prisma catalogue schema, local setup, migrations, seeding, branch/expiry strategy
+- [`docs/AUTH.md`](docs/AUTH.md), [`docs/ADMIN.md`](docs/ADMIN.md), [`docs/SHOPPING.md`](docs/SHOPPING.md), [`docs/ORDERS.md`](docs/ORDERS.md): accounts, admin console, persistent cart/wishlist, test checkout and orders
+- [`docs/EMAIL.md`](docs/EMAIL.md): how email verification works, the local development inbox, and exactly what production email needs
+- [`docs/SECURITY.md`](docs/SECURITY.md): threat model, controls, tests and known limitations
+- [`docs/IMPLEMENTATION-REPORT-22-6-TO-22-10.md`](docs/IMPLEMENTATION-REPORT-22-6-TO-22-10.md): what was built in Days 22.6 to 22.10
 - [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md): GitHub and Vercel steps, environment variables
 
 ## Demo scope
 
-Customer routes, `/account/*` and `/admin/*` are demonstration UI over sample data. The catalogue is stored in Neon PostgreSQL (or static seed data when no database is configured). There is no authentication, order persistence or payment. **`/admin` must be protected server-side before any real deployment.** Product visuals are original generated renders, not photographs (see `docs/DATA-ARCHITECTURE.md`, Imagery).
+Accounts, the admin console, persistent carts and wishlists, test checkout and order management are real and database-backed. **Payments are a test checkout only: no money is taken.** The first admin is created with `pnpm admin:bootstrap` (see `docs/ADMIN.md`); there is no public admin registration.
 
 ## Design references
 

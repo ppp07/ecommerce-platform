@@ -1,9 +1,9 @@
 # Deployment (GitHub + Vercel) — preparation only
 
-Nothing below has been done. No accounts are connected and no project, database or secret exists.
+Preparation only: nothing below has been done by the repository itself.
 
 ## Steps
-1. Push `main` to GitHub (`ppp07/ecommerce-platform`). CI (`.github/workflows/ci.yml`) runs lint, typecheck and Playwright.
+1. Push `main` to GitHub (`ppp07/ecommerce-platform`). CI (`.github/workflows/ci.yml`) runs lint, typecheck and all three Playwright suites against a throwaway Postgres container.
 2. Create a Vercel account, import the repo. Framework preset: Next.js. Package manager is detected from `packageManager` (pnpm).
 3. Set `NEXT_PUBLIC_SITE_URL` for Production. Preview deployments are created per pull request.
 4. Keep `robots: noindex` (in `src/app/layout.tsx`) until the real catalogue launches.
@@ -19,5 +19,11 @@ Vercel Hobby is free but non-commercial; commercial use needs Pro. Managed Postg
 tiers. Razorpay test mode is free.
 
 ## Security
-No real payments or production secrets during development; webhook signature verification and
-rate limiting before any live traffic; security headers added with the checkout milestone.
+No real payments or production secrets during development; security headers and rate limiting are in place (see `SECURITY.md`); webhook signature verification and a payment-gateway review are required before any live payment.
+
+## Before going live
+
+- `BETTER_AUTH_SECRET` (32+ random chars) and `BETTER_AUTH_URL` (https) per environment.
+- `RESEND_API_KEY` and an `EMAIL_FROM` on a verified sender domain; without them email only goes to the dev outbox.
+- Create the first admin with `pnpm admin:bootstrap` against the right branch.
+- Apply migrations with `prisma migrate deploy` as a release step.

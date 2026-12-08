@@ -7,7 +7,7 @@
  *  - it SYNCS across devices;
  *  - on login, the guest cart is MERGED into the account cart (sum quantities, cap by stock);
  *  - prices are never trusted from the client: totals are recomputed server-side from the catalogue,
- *    and an order stores line-item SNAPSHOTS (see modules/orders/types.ts).
+ *    and an order stores line-item SNAPSHOTS (see the order_items table).
  */
 export type CartLine = { productId: string; qty: number };
 

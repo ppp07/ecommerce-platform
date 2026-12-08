@@ -4,9 +4,42 @@ on:
   push:
     branches: [main]
 
+# Least privilege: CI only reads the repository.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    # A throwaway PostgreSQL that exists only for this job. CI never receives Neon credentials
+    # (no NEON_BRANCH, no Neon URL), and scripts/db/guard.ts refuses any non-local database
+    # unless an allow-listed Neon branch is declared.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: aporia_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      CI: "true"
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/aporia_ci
+      EMAIL_OUTBOX: "1" # emails are written to .data/outbox, never sent
+
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4 # version comes from package.json "packageManager"
@@ -15,9 +48,35 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+
+      # Fresh random secret per run. Never a stored secret, never reused.
+      - name: Generate a throwaway auth secret
+        run: echo "BETTER_AUTH_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+
       - run: pnpm lint
       - run: pnpm typecheck
+
+      - name: Apply migrations and seed the CI database
+        run: |
+          pnpm db:migrate
+          pnpm db:seed
+
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:e2e
-        env:
-          CI: "true"
+
+      # Sequential on purpose: all three suites share the one database.
+      - name: Storefront end-to-end (desktop and mobile)
+        run: pnpm test:e2e
+      - name: Database integrity and transactions
+        run: pnpm test:db
+      - name: Stateful journeys (auth, admin, cart, checkout, security)
+        run: pnpm test:journeys
+
+      - name: Upload Playwright artefacts on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-artefacts
+          path: |
+            test-results/
+            playwright-report/
+          retention-days: 7

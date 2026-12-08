@@ -55,3 +55,6 @@ next-env.d.ts
 
 # Prisma generated client (rebuilt by `prisma generate` on install/build)
 /src/generated
+
+# Local development email outbox and data (see src/lib/email)
+/.data

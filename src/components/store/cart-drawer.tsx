@@ -6,6 +6,7 @@ import { X } from "lucide-react";
 
 import { CartLines } from "@/components/store/cart-lines";
 import { useStoreUI } from "@/components/store/cart-feedback";
+import { CheckoutLink } from "@/components/store/checkout-link";
 import { Price } from "@/components/store/price";
 import { Recommendations } from "@/components/store/recommendations";
 import { buttonVariants } from "@/components/ui/button";
@@ -14,7 +15,7 @@ import { cn } from "@/lib/utils";
 
 export function CartDrawer() {
   const { drawerOpen, setDrawerOpen } = useStoreUI();
-  const { lines, count, subtotalPaise } = useCart();
+  const { lines, count, subtotalPaise, signedIn } = useCart();
   const close = () => setDrawerOpen(false);
 
   return (
@@ -30,11 +31,11 @@ export function CartDrawer() {
               <X className="size-6" aria-hidden="true" />
             </Dialog.Close>
           </div>
-          <Dialog.Description className="sr-only">Items in your preview cart, with quantity controls.</Dialog.Description>
+          <Dialog.Description className="sr-only">Items in your cart, with quantity controls.</Dialog.Description>
 
           <div className="flex-1 overflow-y-auto px-5">
             <p className="spec my-4 rounded-(--radius-card) bg-sand px-3 py-2 text-mute">
-              Preview cart stored on this device only. It is not an account cart and nothing here can be purchased yet.
+              {signedIn ? "Saved to your account, so it is here on every device." : "Saved on this device. Sign in at checkout and it comes with you."}
             </p>
             {lines.length === 0 ? (
               <div className="py-10 text-center">
@@ -63,10 +64,10 @@ export function CartDrawer() {
                 <Link href="/cart" onClick={close} className={buttonVariants({ variant: "outline", size: "md" })}>
                   View full cart
                 </Link>
-                <button type="button" disabled className={cn(buttonVariants({ size: "md" }))} aria-describedby="checkout-note">
+                <CheckoutLink onNavigate={close} className={cn(buttonVariants({ size: "md" }))} aria-describedby="checkout-note">
                   Checkout
-                </button>
-                <p id="checkout-note" className="spec text-center text-mute">Checkout arrives in a later milestone.</p>
+                </CheckoutLink>
+                <p id="checkout-note" className="spec text-center text-mute">Test checkout: no payment is taken.</p>
               </div>
             </div>
           )}

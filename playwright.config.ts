@@ -3,6 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 const PORT = 3100;
 
 export default defineConfig({
+  globalTeardown: "./tests/helpers/global-teardown.ts",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
@@ -13,14 +14,25 @@ export default defineConfig({
   webServer: process.env.PW_DB_ONLY
     ? undefined
     : {
-        command: `pnpm build && pnpm start -p ${PORT}`,
+        // The persisted data cache is cleared so a previous run (e.g. journeys that created temporary products) cannot leak stale catalogue data.
+        command: `pnpm build && rm -rf .next/cache/fetch-cache && pnpm start -p ${PORT}`,
         url: `http://localhost:${PORT}`,
         reuseExistingServer: !process.env.CI,
         timeout: 240_000,
+        // Test-only values. BETTER_AUTH_SECRET here is a throwaway constant, never a real secret.
+        env: {
+          BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET ?? "e2e-only-secret-not-for-production-0123456789abcdef",
+          BETTER_AUTH_URL: `http://localhost:${PORT}`,
+          EMAIL_OUTBOX: "1", // write emails to .data/outbox instead of sending
+          DATABASE_POOL_MAX: "20", // journeys fire bursts of concurrent requests
+        },
       },
   projects: [
     { name: "desktop", testDir: "./tests/e2e", use: { ...devices["Desktop Chrome"], } },
     { name: "mobile", testDir: "./tests/e2e", use: { ...devices["Pixel 7"], } },
+    // Stateful end-to-end journeys (accounts, admin, cart, checkout). Real database, desktop browser.
+    // Assertions may wait longer: every step is a real round trip to a remote database shared by four workers.
+    { name: "journeys", testDir: "./tests/journeys", expect: { timeout: 15_000 }, use: { ...devices["Desktop Chrome"] } },
     // Database-backed catalogue tests: `pnpm test:db` (Neon dev branch only; skipped without DATABASE_URL).
     { name: "db", testDir: "./tests/db" },
   ],

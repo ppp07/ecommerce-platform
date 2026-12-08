@@ -44,6 +44,35 @@ test("guard refuses production and unknown branches", () => {
   }
 });
 
+test("guard accepts a throwaway local Postgres only when no Neon branch is declared", () => {
+  const saved = { b: process.env.NEON_BRANCH, u: process.env.DATABASE_URL, x: process.env.DATABASE_URL_UNPOOLED };
+  try {
+    delete process.env.NEON_BRANCH;
+    delete process.env.DATABASE_URL_UNPOOLED;
+    process.env.DATABASE_URL = "postgresql://postgres:postgres@localhost:5432/aporia_ci";
+    expect(assertSafeBranch()).toBe("local");
+    for (const hostile of [
+      "postgresql://u:p@ep-cool-123.c-2.ap-southeast-1.aws.neon.tech/neondb",
+      "postgresql://u:p@localhost.evil.example/db",
+      "postgresql://u:p@evil.example/db?host=localhost",
+      "not a url",
+    ]) {
+      process.env.DATABASE_URL = hostile;
+      expect(() => assertSafeBranch(), hostile).toThrow(/Refusing/);
+    }
+    process.env.DATABASE_URL = "postgresql://u:p@localhost:5432/db"; // local pooled, remote direct: refused
+    process.env.DATABASE_URL_UNPOOLED = "postgresql://u:p@ep-x.neon.tech/neondb";
+    expect(() => assertSafeBranch()).toThrow(/Refusing/);
+    process.env.DATABASE_URL_UNPOOLED = "postgresql://u:p@localhost:5432/db";
+    process.env.NEON_BRANCH = "production"; // a declared Neon branch always wins over a local-looking URL
+    expect(() => assertSafeBranch()).toThrow(/Refusing/);
+  } finally {
+    for (const [k, v] of [["NEON_BRANCH", saved.b], ["DATABASE_URL", saved.u], ["DATABASE_URL_UNPOOLED", saved.x]] as const) {
+      if (v === undefined) delete process.env[k]; else process.env[k] = v;
+    }
+  }
+});
+
 test("seeded counts: 5 categories, 25 products, 50 images, 25 inventory rows", async () => {
   expect(await db.category.count()).toBe(5);
   expect(await db.product.count()).toBe(25);
