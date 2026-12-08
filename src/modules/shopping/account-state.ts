@@ -17,3 +17,6 @@ export const enqueue = <T>(job: () => Promise<T>): Promise<T> => {
   queue = next.catch(() => undefined);
   return next;
 };
+
+/** Resolves once every cart/wishlist change the shopper has made so far has reached the server. */
+export const flushPending = (): Promise<void> => queue.then(() => undefined, () => undefined);

@@ -41,7 +41,7 @@ export function BuyBox({ product }: { product: Product }) {
         <WishlistButton productId={product.id} name={product.name} className="size-14 border border-line" />
       </div>
       <p className="spec text-mute">
-        Preview cart only: stored on this device, not purchasable. <button type="button" className="underline underline-offset-4" onClick={() => setDrawerOpen(true)}>Open cart</button> or{" "}
+        Demonstration listing: checkout is a test and no payment is taken. <button type="button" className="underline underline-offset-4" onClick={() => setDrawerOpen(true)}>Open cart</button> or{" "}
         <Link href="/cart" className="underline underline-offset-4">view full cart</Link>.
       </p>
     </div>

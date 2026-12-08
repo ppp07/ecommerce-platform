@@ -49,3 +49,53 @@ Running log. Each stage is appended as it completes.
 - Tests (`tests/journeys/checkout.spec.ts`, 10 tests): complete order through the UI (persistence, snapshot immutability, cart emptied, stock and ledger), anonymous/unverified blocked (incl. forged request), tampered and stale totals, insufficient stock / draft product / empty cart / foreign address with no partial change, 3 concurrent buyers for 2 units (exactly 2 orders), 6-way double submit (exactly 1 order), cross-customer order privacy and cancel replay, admin lifecycle + restock + audit, illegal and racing transitions, staff vs customer vs anonymous authority, database CHECKs refusing "PAID" and inconsistent totals.
 - Test infrastructure: a Playwright `globalTeardown` removes all test users, orders (restocking first) and temporary products after every run; the dev DB was verified clean afterwards (0 test users, 0 orders, stock back to seed values).
 - Decisions: stock is deducted at order time and returned on cancel (no separate reservation, since there is no payment step); customers can cancel only pending orders.
+
+## Stage 22.10: Hardening, full journeys, security tests, CI: complete
+
+- **Security headers** (`next.config.ts`): nosniff, frame denial, referrer policy, permissions policy, COOP, no `X-Powered-By`; in production builds also a CSP and HSTS. `'unsafe-inline'` for scripts is a documented limitation (`docs/SECURITY.md`).
+- **Full journeys** (`tests/journeys/full-journeys.spec.ts`): customer (register, verify, sign out, sign in, browse, wishlist, cart, address, checkout, order history, sign out, protected pages closed) and admin (login, dashboard, create and publish a product, add stock, a customer buys it, the admin ships it).
+- **Security and abuse tests** (`tests/journeys/security.spec.ts`, 8 tests): headers, CSP violations measured in a real browser on 19 pages, XSS payloads, SQL-injection strings, oversized and malformed input, rate limits, cross-origin (CSRF) requests to the auth API and to a replayed Server Action, anonymous access, no secret files served.
+- **CI** (`.github/workflows/ci.yml`): `postgres:17` service container, migrate and seed, a per-run random auth secret, least-privilege permissions, and all three suites sequentially. No Neon credential is ever present. `scripts/db/guard.ts` accepts a database only if it is an allow-listed Neon branch, or every URL is on localhost with no Neon branch declared (unit-tested, including hostile hostnames). The whole pipeline was rehearsed locally in a clean copy of the repo (no `.env.local`, throwaway Postgres container): migrate, seed, 18 DB, 127 storefront and 49 journey tests passed.
+- **Docs**: `SECURITY.md` (new), `DATABASE.md` (migrations, pool size, CI), `SHOPPING.md` (hard-reload edge), `DEPLOYMENT.md`, README, `.env.example`.
+
+### Defects found by the new tests and fixed
+
+| Found by | Defect | Fix |
+|---|---|---|
+| CSP test | Account pages raised a CSP `eval` violation: a client component imported a constant from a module that pulled the whole zod library into the browser bundle (zod probes `new Function`). | `INDIAN_STATES` moved to `src/modules/accounts/states.ts`; the client no longer ships zod. |
+| Header test | The proxy's redirect for signed-out visitors had no `Cache-Control`. | Redirects are now `private, no-store`. |
+| CSRF test | Sign-out from a foreign origin was only refused for a live session (an anonymous call is a harmless no-op); the test now uses a real session as the victim and checks it survives. | Test corrected; behaviour was already safe. |
+| Repeated runs | Checkout could lag the cart by one click. | `CheckoutLink` waits for the write queue (earlier in this stage). |
+| Repeated runs | Guest clicks made while a sign-in merge was in flight could be lost. | Lossless single-flight sync loop in `StoreSync`. |
+
+### Flakiness work (honest account)
+
+Repeated full runs under four workers showed timing-dependent failures in the tests, not in the product's data integrity:
+1. A hard page reload right after an optimistic cart click discards the in-flight write. This is a real but narrow edge (documented in `SHOPPING.md`); the tests now wait until the database holds the row, as a user watching it save would.
+2. A click made before the signed-in cart has loaded goes through the guest merge path (lossless, verified), whereas tests that capture the account's own request need the account path. `StoreSync` now sets `data-account-ready` on `<html>` and the tests wait for it.
+3. The journeys project waits up to 15 s per assertion (real remote database, four workers) instead of 5 s. No assertion was removed or loosened.
+4. A product-count assertion compared totals while other workers created products; it now counts only the real catalogue.
+
+After these changes: 6 consecutive full journey runs passed (49/49), the storefront suite (127 passed, 5 skipped) and DB suite (18) passed.
+
+### Final results
+
+| Check | Result |
+|---|---|
+| `pnpm lint`, `pnpm typecheck`, production build | clean |
+| `pnpm test:e2e` (desktop and mobile) | 127 passed, 5 skipped (database-source tests that need `test:e2e:db`) |
+| `pnpm test:db` | 18 passed |
+| `pnpm test:journeys` | 49 passed |
+| `pnpm audit --prod` | no known vulnerabilities |
+| CI rehearsal on a throwaway local Postgres | all suites passed |
+
+I did not run an ad-hoc script to count leftover rows in the Neon dev branch (it would have had to load `.env.local` outside the test helpers). Cleanup relies on the suites' own teardown, which removes test data and restores stock before deleting.
+
+### Open items for the owner
+
+1. **Neon `dev` branch expires on 2026-12-15** (7-day TTL in `neon.ts`). Extend or exempt it, or rebuild with `neon checkout dev --create`, `pnpm db:migrate`, `pnpm db:seed`.
+2. **Production email** needs `RESEND_API_KEY` and a verified sender domain for `EMAIL_FROM`. Until then email goes to the dev outbox only.
+3. **First admin**: run `pnpm admin:bootstrap` against the intended branch. Not done here.
+4. Real payments are out of scope: the checkout is a test and a CHECK constraint enforces it.
+5. Production `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` (https) must be set per environment.
+6. Nothing has been pushed or merged.

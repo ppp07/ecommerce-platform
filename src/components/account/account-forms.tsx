@@ -5,7 +5,7 @@ import { useActionState, useId, useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
 import { deleteAddress, saveAddress, setDefaultAddress, updateProfile, type AccountResult } from "@/modules/accounts/actions";
-import { INDIAN_STATES } from "@/modules/accounts/schemas";
+import { INDIAN_STATES } from "@/modules/accounts/states";
 
 const input = "mt-1 block min-h-12 w-full rounded-(--radius-card) border border-ink bg-card px-4 outline-offset-4 aria-[invalid=true]:border-coral-deep";
 

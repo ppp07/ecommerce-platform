@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+import { CheckoutLink } from "@/components/store/checkout-link";
 import { CartLines } from "@/components/store/cart-lines";
 import { Price } from "@/components/store/price";
 import { Recommendations } from "@/components/store/recommendations";
@@ -33,7 +34,7 @@ export function CartPageView() {
             </dl>
             <div className="mt-4 flex justify-between border-t border-ink pt-4 text-xl"><span>Subtotal</span><Price paise={subtotalPaise} /></div>
             <p className="spec mt-1 text-mute">Inclusive of GST.</p>
-            <Link href="/checkout" className={cn(buttonVariants({ size: "lg" }), "mt-6 w-full")} aria-describedby="cart-checkout-note">Checkout</Link>
+            <CheckoutLink className={cn(buttonVariants({ size: "lg" }), "mt-6 w-full")} aria-describedby="cart-checkout-note">Checkout</CheckoutLink>
             <p id="cart-checkout-note" className="spec mt-2 text-center text-mute">{signedIn ? "Shipping is added at checkout. This is a test checkout: no payment is taken." : "You will be asked to sign in. Your cart comes with you. Test checkout: no payment is taken."}</p>
           </aside>
         </div>

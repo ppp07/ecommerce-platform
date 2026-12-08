@@ -31,7 +31,8 @@ export default defineConfig({
     { name: "desktop", testDir: "./tests/e2e", use: { ...devices["Desktop Chrome"], } },
     { name: "mobile", testDir: "./tests/e2e", use: { ...devices["Pixel 7"], } },
     // Stateful end-to-end journeys (accounts, admin, cart, checkout). Real database, desktop browser.
-    { name: "journeys", testDir: "./tests/journeys", use: { ...devices["Desktop Chrome"] } },
+    // Assertions may wait longer: every step is a real round trip to a remote database shared by four workers.
+    { name: "journeys", testDir: "./tests/journeys", expect: { timeout: 15_000 }, use: { ...devices["Desktop Chrome"] } },
     // Database-backed catalogue tests: `pnpm test:db` (Neon dev branch only; skipped without DATABASE_URL).
     { name: "db", testDir: "./tests/db" },
   ],

@@ -1,6 +1,7 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 import { PASSWORD, captureAction, newContext, register, registerVerified, replay, roleContext, signIn, tamper } from "../helpers/auth";
+import { accountReady, hydrated } from "../helpers/ui";
 import { cleanupTestData, testDb, testSku, uniqueEmail } from "../helpers/db";
 
 test.afterAll(() => cleanupTestData());
@@ -8,8 +9,6 @@ test.afterAll(() => cleanupTestData());
 const P1 = { id: "prod_001", name: "Open-back studio headphones" };
 const P2 = { id: "prod_002", name: "" };
 
-/** A click before React hydrates the page is silently ignored; wait until the element has its handlers. */
-const hydrated = (el: Locator) => expect.poll(() => el.evaluate((n) => Object.keys(n).some((k) => k.startsWith("__reactProps")))).toBe(true);
 
 const cartRows = async (email: string) => {
   const u = await testDb().user.findUnique({ where: { email }, include: { cart: { include: { items: true } } } });
@@ -23,6 +22,7 @@ async function addToCartUI(page: Page, total: number, name = P1.name) {
   await page.goto("/shop");
   const btn = page.getByRole("button", { name: `Add ${name} to cart` });
   await hydrated(btn);
+  await accountReady(page);
   await btn.click();
   await expect(cartCount(page)).toHaveAttribute("aria-label", `Cart, ${total} ${total === 1 ? "item" : "items"}`);
 }
@@ -51,9 +51,9 @@ test.describe("guest cart and wishlist merge on sign-in", () => {
 
     const { email } = await register(page);
     await expect.poll(() => cartRows(email)).toEqual({ [P1.id]: 2 });
-    expect(await wishRows(email)).toEqual([P1.id]);
+    await expect.poll(() => wishRows(email)).toEqual([P1.id]);
     // The guest copy is gone, so nothing can be counted twice.
-    expect(await page.evaluate(() => localStorage.getItem("aporia:demo:cart:v1"))).toBe("[]");
+    await expect.poll(() => page.evaluate(() => localStorage.getItem("aporia:demo:cart:v1"))).toBe("[]");
 
     await page.goto("/cart");
     await expect(cartCount(page)).toHaveAttribute("aria-label", "Cart, 2 items");
@@ -130,6 +130,7 @@ test.describe("cart integrity", () => {
 
     await page.goto("/shop");
     await hydrated(page.getByRole("button", { name: `Add ${P1.name} to cart` }));
+    await accountReady(page);
     const real = await captureAction(page, async () => { await page.getByRole("button", { name: `Add ${P1.name} to cart` }).click(); }, `"${P1.id}",1]`);
     const body = (id: string, qty: string) => tamper(real, `"${P1.id}",1]`, `"${id}",${qty}]`);
 
@@ -154,6 +155,7 @@ test.describe("cart integrity", () => {
     const { ctx, page, email } = await roleContext(browser, "CUSTOMER");
     await page.goto("/shop");
     await hydrated(page.getByRole("button", { name: `Add ${P1.name} to cart` }));
+    await accountReady(page);
     const real = await captureAction(page, async () => { await page.getByRole("button", { name: `Add ${P1.name} to cart` }).click(); }, `"${P1.id}",1]`);
     const results = await Promise.all(Array.from({ length: 20 }, () => replay(ctx, real)));
     expect(results.every((r) => r.status < 500)).toBe(true);
@@ -171,6 +173,7 @@ test.describe("cart integrity", () => {
     await b.page.goto("/shop");
     await a.page.goto("/shop");
     await hydrated(a.page.getByRole("button", { name: `Add ${P1.name} to cart` }));
+    await accountReady(a.page);
     const real = await captureAction(a.page, async () => { await a.page.getByRole("button", { name: `Add ${P1.name} to cart` }).click(); }, `"${P1.id}",1]`);
     await replay(b.ctx, real);
     await expect.poll(() => cartRows(b.email)).toEqual({ [P1.id]: 1 });

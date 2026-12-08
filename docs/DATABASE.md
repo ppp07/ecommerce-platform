@@ -13,7 +13,19 @@ Scope: the **catalogue** only (categories, products, images, specifications, inv
 
 Prisma 8 is only a release candidate, so the stable 7.10 line is pinned.
 
+## Migrations in order
+
+| Migration | Adds |
+|---|---|
+| `20261208000000_init` | categories, products, images, specs, inventory |
+| `20261208100000_auth` | users, sessions, accounts, verifications, rate_limits (case-insensitive unique email, role CHECK) |
+| `20261208110000_admin` | `ProductStatus` + `products.status`, `inventory_movements`, `audit_logs` |
+| `20261208120000_shopping` | carts, cart_items, wishlist_items, addresses (quantity 1-10, pincode and phone CHECKs, one default address per user) |
+| `20261208130000_orders` | orders, order_items, order_events, `OrderStatus` (TEST payment mode and total arithmetic enforced by CHECKs) |
+
 ## Schema (`prisma/schema.prisma`)
+
+The tables above are described in `AUTH.md`, `ADMIN.md`, `SHOPPING.md` and `ORDERS.md`. The catalogue core:
 
 `categories` 1—n `products` 1—n `product_images`, 1—n `product_specs`, 1—1 `inventory_items`.
 
@@ -23,7 +35,7 @@ Prisma 8 is only a release candidate, so the stable 7.10 line is pinned.
 - Indexes: unique `slug`, `sku`, `(productId, position)` on images and specs; indexes on `categoryId`, `listedAt`, `bestseller`, and each child `productId`.
 - Foreign keys: child rows cascade with their product; a category with products cannot be deleted (`Restrict`).
 - `CHECK` constraints (in `prisma/migrations/20261208000000_init/migration.sql`, because Prisma cannot express them): price > 0, compare-at > price, 1–3 highlights, slug format, image paths start with `/` (no hotlinks), quantity >= 0, `0 <= reserved <= quantity`.
-- `inventory_items.reserved` is a foundation for carts/orders; nothing writes it yet. Available stock shown in the UI is `quantity - reserved`.
+- Available stock is `quantity - reserved`. Orders decrement `quantity` atomically at placement and restore it on cancellation, each with an `inventory_movements` row.
 - Images: every product has two `RENDER` rows (`/products/<slug>-a.png`, `-b.png`). A future photo is a `PHOTO` row and renders with `object-cover`.
 
 ## How the app reads data
@@ -49,7 +61,7 @@ pnpm dev
 
 ## Safety rails
 
-- `scripts/db/guard.ts` refuses any database command unless `NEON_BRANCH` is allow-listed (default: `dev`; override with `DB_ALLOWED_BRANCHES=dev,preview-x`). `production`, `main` and unknown branches are always refused. It is enforced in `prisma.config.ts` (so even a raw `prisma migrate ...` is guarded), in the seed script and in the DB tests.
+- `scripts/db/guard.ts` refuses any database command unless `NEON_BRANCH` is allow-listed (default: `dev`; override with `DB_ALLOWED_BRANCHES=dev,preview-x`). `production`, `main` and unknown branches are always refused. A throwaway Postgres on this machine (CI service container) is also accepted, but only when `NEON_BRANCH` is entirely unset and every configured URL points at `localhost`/`127.0.0.1`; a Neon host can never pass. It is enforced in `prisma.config.ts` (so even a raw `prisma migrate ...` is guarded), in the seed script and in the DB tests.
 - Migrations use `migrate deploy` only. Do not use `migrate dev` or `migrate reset` here.
 - The seed only upserts: it never deletes, truncates or resets. Catalogue content is synced to the seed source; **inventory rows are create-only**, so later stock changes are never overwritten.
 - New migrations are authored without a database: `prisma migrate diff --from-schema <old> --to-schema prisma/schema.prisma --script`, reviewed, then committed.
@@ -64,7 +76,8 @@ pnpm dev
 | `pnpm db:seed` | Seed/sync the catalogue (guarded, idempotent) |
 | `pnpm test:db` | Database tests: counts, parity with the pre-database baseline, constraints (all probes roll back) |
 | `pnpm test:e2e:db` | Source tests that require the app to be database-backed (`EXPECT_CATALOGUE_SOURCE=database`) |
-| `pnpm test:e2e` | Everything; DB tests skip when `DATABASE_URL` is unset (CI) |
+| `pnpm test:e2e` | Storefront tests (desktop and mobile) against a production build |
+| `pnpm test:journeys` | Stateful journeys: auth, admin, cart, checkout, security (needs the database) |
 
 ## Branch strategy and expiry
 
@@ -79,8 +92,15 @@ pnpm dev
 
 Set per environment: `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED` (direct). Production and Preview should point at **different Neon branches**. `pnpm build` runs `prisma generate` first. Run `prisma migrate deploy` as a release step, not at runtime. CI (`.github/workflows/ci.yml`) has no database secret and exercises the static fallback; run `pnpm test:db` locally or in a job that has a dev-branch connection.
 
+## Pool size
+
+`DATABASE_POOL_MAX` (default 10) sets the app's connection pool. The e2e web server uses 20 because the journey tests fire bursts of concurrent requests. Keep it below the Neon pooler limit for the plan.
+
+## Continuous integration
+
+CI never sees Neon credentials. It starts a `postgres:17` service container, applies migrations and the seed to it, and runs all three suites against it (see `.github/workflows/ci.yml`). The guard accepts that database because it is on localhost with no Neon branch declared.
+
 ## Known limitations
 
 - Driver warning: `pg` prints a notice that `sslmode=require` is currently treated as `verify-full`. It is informational and behaves securely; pin `sslmode=verify-full` in the connection string when convenient.
-- Admin screens are still read-only/demo: edits do not write to the database yet.
-- `src/modules/orders/demo-orders.ts` sample data is fixed to the seed snapshot and is not read from the database.
+- The seed re-syncs seeded products to the seed source, so it overwrites admin edits to them (inventory is create-only). Do not seed a database holding real catalogue changes.

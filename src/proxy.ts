@@ -13,7 +13,9 @@ export function proxy(request: NextRequest) {
     const target = pathname.startsWith("/admin") ? "/admin/login" : "/login";
     const url = new URL(target, request.url);
     if (target === "/login") url.searchParams.set("next", pathname + search);
-    return NextResponse.redirect(url);
+    const redirect = NextResponse.redirect(url);
+    redirect.headers.set("Cache-Control", "private, no-store");
+    return redirect;
   }
   const res = NextResponse.next();
   res.headers.set("Cache-Control", "private, no-store");

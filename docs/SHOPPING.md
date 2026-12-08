@@ -28,3 +28,7 @@ Every action derives the user from the verified session, never from the request.
 
 - Changing the sign-in email is not supported yet.
 - Cart lines for products that have since been unpublished disappear from the cart view; their rows remain until the cart is next changed.
+
+## Known edge: a hard reload right after a click
+
+Cart and wishlist changes update the UI immediately and are sent to the server in order by a client-side queue. Navigating with links keeps the queue alive, and the "Checkout" buttons wait for it to drain before opening `/checkout`. A **full page load** (typing a URL, reload) within a moment of the click can discard a write that is still in flight; the change is simply not saved and nothing is corrupted. This was found by the journey tests under load, which now wait for the stored row before reloading.

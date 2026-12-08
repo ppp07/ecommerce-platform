@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 import { authClient } from "@/lib/auth/client";
 import { syncAfterSignIn } from "@/modules/cart/actions";
@@ -19,23 +19,43 @@ import { accountState } from "@/modules/shopping/account-state";
 export function StoreSync() {
   const { data } = authClient.useSession();
   const userId = data?.user.id;
+  const running = useRef<string | null>(null);
+  const current = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    current.current = userId; // lets an in-flight sync check the signed-in user has not changed
+  }, [userId]);
 
   useEffect(() => {
     if (!userId) {
       accountState.set(null);
+      delete document.documentElement.dataset.accountReady;
       return;
     }
-    let cancelled = false;
+    if (running.current === userId) return; // a sync for this user is already in flight: never run two at once
+    running.current = userId;
     void (async () => {
-      const res = await syncAfterSignIn(guestCart.read(), guestWishlist.read());
-      if (cancelled || !res.ok) return;
-      guestCart.set([]);
-      guestWishlist.set([]);
-      accountState.set({ userId, cart: res.cart, wishlist: res.wishlist });
+      try {
+        // Hand the guest cart to the server. The guest copy stays visible while the request runs; afterwards exactly
+        // what was sent is removed. Anything added meanwhile is still in the guest store, so go round again: no click is lost.
+        for (let round = 0; round < 3; round++) {
+          const cart = guestCart.read();
+          const wish = guestWishlist.read();
+          const res = await syncAfterSignIn(cart, wish);
+          if (!res.ok) return; // guest items stay put; retried on the next focus
+          guestCart.set(subtract(guestCart.read(), cart));
+          guestWishlist.set(guestWishlist.read().filter((id) => !wish.includes(id)));
+          if (current.current === userId) {
+            accountState.set({ userId, cart: res.cart, wishlist: res.wishlist });
+            document.documentElement.dataset.accountReady = "1"; // lets tests (and tooling) know cart actions now go to the account
+          }
+          if (guestCart.read().length === 0 && guestWishlist.read().length === 0) return;
+        }
+      } catch {
+        /* leave the guest copy untouched; the next focus retries */
+      } finally {
+        running.current = null;
+      }
     })();
-    return () => {
-      cancelled = true;
-    };
   }, [userId]);
 
   useEffect(() => {
@@ -55,4 +75,13 @@ export function StoreSync() {
   }, [userId]);
 
   return null;
+}
+
+/** `have` minus `sent`, per product (a line disappears when everything in it was sent). */
+function subtract(have: { productId: string; qty: number }[], sent: { productId: string; qty: number }[]) {
+  const sentQty = new Map(sent.map((l) => [l.productId, l.qty]));
+  return have.flatMap((l) => {
+    const left = l.qty - (sentQty.get(l.productId) ?? 0);
+    return left > 0 ? [{ productId: l.productId, qty: left }] : [];
+  });
 }

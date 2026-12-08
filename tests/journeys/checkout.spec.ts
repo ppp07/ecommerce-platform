@@ -1,12 +1,12 @@
-import { expect, test, type Browser, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Browser, type Page } from "@playwright/test";
 
 import { captureAction, newContext, register, replay, roleContext, tamper, type CapturedAction } from "../helpers/auth";
+import { hydrated } from "../helpers/ui";
 import { cleanupTestData, testDb } from "../helpers/db";
 import { cartOf, makeProduct, ordersOf, seedAddress, seedCart, stockOf } from "../helpers/shop";
 
 test.afterAll(() => cleanupTestData());
 
-const hydrated = (el: Locator) => expect.poll(() => el.evaluate((n) => Object.keys(n).some((k) => k.startsWith("__reactProps")))).toBe(true);
 const placeButton = (page: Page) => page.getByRole("button", { name: /Place test order/ });
 
 /** A verified customer with a saved address and the given cart lines. */
