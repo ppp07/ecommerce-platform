@@ -65,11 +65,12 @@ export type CapturedAction = { url: string; headers: Record<string, string>; bod
  * aborts it before it reaches the server. The captured request can then be replayed by anyone, exactly as an
  * attacker holding a copied request would.
  */
-export async function captureAction(page: Page, trigger: () => Promise<void>): Promise<CapturedAction> {
+export async function captureAction(page: Page, trigger: () => Promise<void>, match?: string): Promise<CapturedAction> {
   let captured: CapturedAction | undefined;
   await page.route("**/*", async (route) => {
     const req = route.request();
-    if (req.method() === "POST" && req.headers()["next-action"]) {
+    // `match` selects the one request of interest: pages also fire background actions (e.g. the cart sync after sign-in).
+    if (req.method() === "POST" && req.headers()["next-action"] && (!match || (req.postDataBuffer() ?? Buffer.alloc(0)).toString("latin1").includes(match))) {
       const h = req.headers();
       captured = { url: req.url(), headers: { "content-type": h["content-type"], "next-action": h["next-action"], accept: h["accept"] ?? "text/x-component" }, body: req.postDataBuffer() ?? Buffer.alloc(0) };
       await route.abort();
@@ -84,4 +85,11 @@ export async function captureAction(page: Page, trigger: () => Promise<void>): P
 export async function replay(ctx: BrowserContext, a: CapturedAction): Promise<{ status: number; text: string }> {
   const res = await ctx.request.post(a.url, { data: a.body, headers: a.headers });
   return { status: res.status(), text: await res.text() };
+}
+
+/** Rewrites text inside a captured request body (e.g. swap a product id or quantity before replaying it). */
+export function tamper(a: CapturedAction, from: string, to: string): CapturedAction {
+  const text = a.body.toString("latin1");
+  if (!text.includes(from)) throw new Error(`Captured request does not contain ${from}`);
+  return { ...a, body: Buffer.from(text.replace(from, to), "latin1") };
 }

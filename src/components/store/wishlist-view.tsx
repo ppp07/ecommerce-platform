@@ -9,12 +9,12 @@ import { useCatalogue } from "@/components/store/catalogue-provider";
 import { useWishlist } from "@/modules/wishlist/store";
 
 export function WishlistView() {
-  const { ids } = useWishlist();
+  const { ids, signedIn } = useWishlist();
   const { byId } = useCatalogue();
   const items = ids.flatMap((id) => byId(id) ?? []);
   return (
     <div className="container-wide pb-20">
-      <p className="spec mb-8 max-w-xl text-mute">Saved on this device only. When accounts exist, your wishlist will follow you across devices and survive sign-out.</p>
+      <p className="spec mb-8 max-w-xl text-mute">{signedIn ? "Saved to your account. It follows you across devices and survives sign-out." : "Saved on this device only. Sign in and it will follow you across devices and survive sign-out."}</p>
       {items.length === 0 ? (
         <div className="max-w-xl">
           <h2 className="display-md text-display-md">Nothing saved yet.</h2>

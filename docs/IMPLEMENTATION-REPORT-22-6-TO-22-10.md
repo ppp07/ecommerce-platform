@@ -30,3 +30,12 @@ Running log. Each stage is appended as it completes.
 - Decisions: no hard delete (archive instead); image uploads are a documented limitation (paths only); STAFF can manage inventory and orders but not products.
 - Test infra: stateful journeys run as `pnpm test:journeys`, separate from `pnpm test:e2e`, because they temporarily add products that storefront baseline tests would otherwise see; the e2e server clears the persisted data cache on start.
 - Open item for the user: create the real first admin with `pnpm admin:bootstrap` (not done here, to avoid creating a credential on the shared dev branch).
+
+## Stage 22.8: Persistent shopping and accounts: complete
+
+- Migration `20261208120000_shopping` (applied to the Neon dev branch): carts, cart_items, wishlist_items, addresses with CHECKs and a partial unique index for the default address. (The first attempt generated an empty diff because of a duplicated relation in my schema edit and failed harmlessly before changing anything; I marked that migration rolled back with `prisma migrate resolve` on the dev branch and re-applied the corrected SQL.)
+- Server cart and wishlist (`src/modules/cart/server.ts`, `src/modules/wishlist/server.ts`, actions), hybrid `useCart`/`useWishlist` (guest = localStorage, signed in = server with optimistic updates), `StoreSync` for merge-on-sign-in, sign-out and focus refresh. Storefront pages stay static.
+- Profile editing and a validated address book under `/account` and `/account/addresses`.
+- Bugs found by the new tests and fixed: (1) first-time cart creation raced on the unique `userId` (Prisma `upsert`), now a single `INSERT … ON CONFLICT DO NOTHING`; (2) bursts of concurrent mutations failed with `P2028` under a 5-connection pool and 2 s transaction wait, now a configurable pool (default 10) and a 15 s wait.
+- Tests (`tests/journeys/shopping.spec.ts`, 8 tests): guest merge incl. reload, logout and a second device; quantity-sum merge with cap; server-side stock cap, draft/nonexistent products and invalid quantities rejected; 20-way concurrent add; cross-customer cart isolation; profile persistence and consent timestamps; address validation (7 invalid cases), default handling, edit, delete; IDOR replay against another customer's address.
+- Decisions: cart works for unverified accounts (verification is enforced at checkout); the existing toast wording stays until checkout lands in 22.9.

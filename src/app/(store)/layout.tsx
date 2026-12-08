@@ -1,3 +1,4 @@
+import { StoreSync } from "@/components/store/store-sync";
 import { CatalogueProvider } from "@/components/store/catalogue-provider";
 import { CustomCursor } from "@/components/motion/custom-cursor";
 import { Providers } from "@/components/motion/providers";
@@ -23,6 +24,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       </main>
       <SiteFooter />
       <CustomCursor />
+      <StoreSync />
     </Providers>
     </CatalogueProvider>
   );

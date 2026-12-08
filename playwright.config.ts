@@ -23,6 +23,7 @@ export default defineConfig({
           BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET ?? "e2e-only-secret-not-for-production-0123456789abcdef",
           BETTER_AUTH_URL: `http://localhost:${PORT}`,
           EMAIL_OUTBOX: "1", // write emails to .data/outbox instead of sending
+          DATABASE_POOL_MAX: "20", // journeys fire bursts of concurrent requests
         },
       },
   projects: [

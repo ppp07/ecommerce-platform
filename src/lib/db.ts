@@ -13,7 +13,7 @@ export function getDb(): PrismaClient {
   if (!g.__aporiaPrisma) {
     const connectionString = process.env.DATABASE_URL;
     if (!connectionString) throw new Error("DATABASE_URL is not set.");
-    g.__aporiaPrisma = new PrismaClient({ adapter: new PrismaPg({ connectionString, max: 5 }) });
+    g.__aporiaPrisma = new PrismaClient({ adapter: new PrismaPg({ connectionString, max: Number(process.env.DATABASE_POOL_MAX) || 10 }) });
   }
   return g.__aporiaPrisma;
 }
