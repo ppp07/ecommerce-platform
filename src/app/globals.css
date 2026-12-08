@@ -171,3 +171,12 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Subtle hero float: transform-only, only for fine pointers that have not asked for reduced motion. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .float-slow { animation: float-slow 8s ease-in-out infinite; }
+}
+@keyframes float-slow {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -10px, 0); }
+}

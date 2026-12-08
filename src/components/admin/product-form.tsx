@@ -6,6 +6,7 @@ import { useId, useState } from "react";
 import { ProductVisual } from "@/components/store/product-visual";
 import { collections } from "@/lib/collections";
 import type { Product } from "@/modules/catalog/types";
+import { productBg } from "@/lib/renders";
 
 const field = "mt-1 block min-h-11 w-full rounded-lg border border-ink/40 bg-white px-3 py-2 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
@@ -67,7 +68,7 @@ export function ProductForm({ product }: { product?: Product }) {
         <ul className="mt-4 space-y-3">
           {images.map((src, i) => (
             <li key={`${src}-${i}`} className="flex items-center gap-3 rounded-lg border border-line p-2">
-              <span className="relative size-14 shrink-0 rounded-md p-1.5" style={{ background: product?.art.tile ?? "#eee" }}>
+              <span className="relative size-14 shrink-0 rounded-md p-1.5" style={{ background: product ? productBg(product) : "#eee" }}>
                 {product && <ProductVisual product={product} view={i % 2 === 0 ? 0 : 1} sizes="56px" />}
               </span>
               <span className="min-w-0 flex-1 truncate text-sm">{i === 0 ? "Primary · " : ""}{src}</span>

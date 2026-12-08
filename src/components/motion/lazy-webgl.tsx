@@ -2,12 +2,10 @@
 
 import dynamic from "next/dynamic";
 import { useReducedMotion } from "motion/react";
-import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
-// React Bits components are WebGL2/canvas heavy: client-only, loaded on demand, never blocking load.
+// React Bits Waves is canvas/WebGL heavy: client-only, loaded on demand, never blocking load.
 const Waves = dynamic(() => import("@/vendor/react-bits/Waves"), { ssr: false });
-const CircularGallery = dynamic(() => import("@/vendor/react-bits/CircularGallery"), { ssr: false });
 
 /** True only while the element is near the viewport (mounts WebGL late, frees it when far away). */
 function useNearViewport<T extends HTMLElement>() {
@@ -23,36 +21,37 @@ function useNearViewport<T extends HTMLElement>() {
   return [ref, near] as const;
 }
 
-/** Decorative line-wave background (React Bits "Waves"), token colours, off under reduced motion. */
-export function WavesBackdrop() {
+const COARSE = "(pointer: coarse)";
+const subscribeCoarse = (cb: () => void) => {
+  const m = window.matchMedia(COARSE);
+  m.addEventListener("change", cb);
+  return () => m.removeEventListener("change", cb);
+};
+const getCoarse = () => window.matchMedia(COARSE).matches;
+
+/**
+ * Flowing contour-wave field (React Bits "Waves") in APORIA tokens. One implementation, used behind
+ * the hero and the Gadget Match band. Off under reduced motion; simplified on touch devices
+ * (no pointer interaction, wider line spacing, 1x pixel ratio, slower).
+ */
+export function WavesBackdrop({ className = "" }: { className?: string }) {
   const reduce = useReducedMotion();
+  const coarse = useSyncExternalStore(subscribeCoarse, getCoarse, () => false);
   const [ref, near] = useNearViewport<HTMLDivElement>();
   return (
-    <div ref={ref} aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-60">
-      {near && !reduce && <Waves lineColor="#e7f044" accentColor="#e56a4c" backgroundColor="transparent" opacity={0.45} />}
-    </div>
-  );
-}
-
-export type GalleryPhoto = { image: string; text: string };
-
-/** React Bits "CircularGallery" over real photographs. Decorative: the product links beside it are the accessible path. */
-export function PhotoGallery({ items }: { items: GalleryPhoto[] }) {
-  const reduce = useReducedMotion();
-  const [ref, near] = useNearViewport<HTMLDivElement>();
-  return (
-    <div ref={ref} aria-hidden="true" className="relative h-[22rem] w-full overflow-hidden rounded-(--radius-tile) bg-ink/60 ring-1 ring-ivory/15">
-      {near && !reduce ? (
-        <CircularGallery items={items} bend={2} showTitles />
-      ) : (
-        // Static fallback: reduced motion, offscreen, or no WebGL. Same photographs, no motion.
-        <ul className="grid h-full grid-cols-3 gap-3 p-3">
-          {items.map((it) => (
-            <li key={it.image} className="relative overflow-hidden rounded-(--radius-tile)">
-              <Image src={it.image} alt="" fill sizes="30vw" className="object-cover" />
-            </li>
-          ))}
-        </ul>
+    <div ref={ref} aria-hidden="true" className={`pointer-events-none absolute inset-0 ${className}`}>
+      {near && !reduce && (
+        <Waves
+          lineColor="#e7f044"
+          accentColor="#e56a4c"
+          backgroundColor="transparent"
+          opacity={0.42}
+          mouseInteraction={!coarse}
+          clickRipple={false}
+          spacing={coarse ? 16 : 10}
+          speed={coarse ? 0.6 : 1}
+          dpr={coarse ? 1 : undefined}
+        />
       )}
     </div>
   );

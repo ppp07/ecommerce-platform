@@ -5,14 +5,15 @@ import { useState } from "react";
 
 import { EASE } from "@/components/motion/reveal";
 import Image from "next/image";
+import { STUDIO_BG } from "@/lib/renders";
 import { cn } from "@/lib/utils";
 
 const requirements = ["Budget ₹5,000 to ₹15,000", "Desk setup", "Wireless", "Quiet to type on", "Under 500 g"];
 
-const fan: { src: string; tile: string; x: number; rot: number }[] = [
-  { src: "/photography/keyboard-macro.jpg", tile: "#1c1c1c", x: -34, rot: -8 },
-  { src: "/photography/headphones-studio.jpg", tile: "#1c1c1c", x: 0, rot: 0 },
-  { src: "/photography/desk-lamp-render.jpg", tile: "#c9b500", x: 34, rot: 8 },
+const fan: { src: string; x: number; rot: number }[] = [
+  { src: "/renders/keyboard-a.png", x: -34, rot: -8 },
+  { src: "/renders/headphones-a.png", x: 0, rot: 0 },
+  { src: "/renders/handheld-a.png", x: 34, rot: 8 },
 ];
 
 /**
@@ -79,8 +80,8 @@ export function MatchStage() {
             }}
             transition={{ type: "spring", stiffness: 140, damping: 16, delay: reduce ? 0 : i * 0.08 }}
           >
-            <div className="relative aspect-[4/5] overflow-hidden rounded-(--radius-tile) shadow-xl ring-1 ring-ivory/20" style={{ background: f.tile }}>
-              <Image src={f.src} alt="" fill sizes="(min-width: 640px) 200px, 40vw" className="object-cover" />
+            <div className="relative aspect-[4/5] overflow-hidden rounded-(--radius-tile) shadow-xl ring-1 ring-ivory/20" style={{ background: STUDIO_BG }}>
+              <Image src={f.src} alt="" fill sizes="(min-width: 640px) 200px, 40vw" className="object-contain" />
             </div>
           </motion.li>
         ))}

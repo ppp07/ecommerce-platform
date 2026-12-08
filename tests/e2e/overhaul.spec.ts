@@ -85,17 +85,37 @@ test("admin product form validates and never saves", async ({ page }) => {
 });
 
 test.describe("premium homepage composition", () => {
-  test("Gadget Match sits directly below the hero, before the showcase", async ({ page }) => {
+  test("section order is preserved: hero, showcase, collections, products, then Gadget Match last", async ({ page }) => {
     await page.goto("/");
-    const order = await page.evaluate(() => {
+    const t = await page.evaluate(() => {
       const top = (sel: string) => document.querySelector(sel)?.getBoundingClientRect().top ?? Infinity;
-      return { hero: top("#hero-title"), match: top("#match-title"), showcase: top("[aria-labelledby=showcase-title]"), ways: top("#collections-title") };
+      return [top("#hero-title"), top("[aria-labelledby=showcase-title]"), top("#collections-title"), top("#featured-title"), top("#match-title")];
     });
-    expect(order.hero).toBeLessThan(order.match);
-    expect(order.match).toBeLessThan(order.showcase);
-    expect(order.showcase).toBeLessThan(order.ways);
+    expect([...t].sort((x, y) => x - y)).toEqual(t);
     await expect(page.getByRole("heading", { level: 2, name: /Tell us what you need\. We’ll question the options\./ })).toBeAttached();
     await expect(page.getByRole("link", { name: "Open Gadget Match" })).toHaveAttribute("href", "/gadget-match");
+  });
+
+  test("hero sits on the dark wave field with ivory type and lime CTA", async ({ page }) => {
+    await page.goto("/");
+    const hero = page.locator("section[aria-labelledby=hero-title]");
+    await expect(hero).toHaveClass(/bg-\[#121212\]/);
+    const h1 = await page.locator("#hero-title").evaluate((el) => getComputedStyle(el).color);
+    expect(h1).toBe("rgb(245, 242, 233)");
+    await expect(page.getByRole("link", { name: "Browse collections" })).toBeVisible();
+  });
+
+  test("carousel shows each product once, with labels below uniform tiles", async ({ page }) => {
+    await page.goto("/");
+    const list = page.getByRole("list", { name: "Picked by Gadget Match" });
+    await list.scrollIntoViewIfNeeded();
+    const names = await list.locator("li a span.font-display").allTextContents();
+    expect(names.length).toBeGreaterThanOrEqual(6);
+    expect(new Set(names).size).toBe(names.length);
+    const sizes = await list.locator("li > a > span").evaluateAll((els) => els.filter((e) => e.className.includes("aspect-[4/5]")).map((e) => (e as HTMLElement).offsetWidth));
+    expect(new Set(sizes).size).toBe(1);
+    await page.getByRole("button", { name: "Next products" }).click();
+    await expect.poll(() => list.evaluate((el) => el.scrollLeft)).toBeGreaterThan(50);
   });
 
   test("hero photo is a real image with alt text, not clipped, and the product link works", async ({ page }) => {
@@ -108,7 +128,7 @@ test.describe("premium homepage composition", () => {
     const vw = page.viewportSize()!.width;
     expect(s!.x).toBeGreaterThanOrEqual(0);
     expect(s!.x + s!.width).toBeLessThanOrEqual(vw);
-    await expect(stage.getByRole("link", { name: /Wireless ANC headphones/ })).toHaveAttribute("href", "/products/wireless-anc-headphones");
+    await expect(page.locator("section[aria-labelledby=hero-title]").getByRole("link", { name: /Wireless ANC headphones/ })).toHaveAttribute("href", "/products/wireless-anc-headphones");
   });
 
   test("all headline lines reveal, including ones that wrap", async ({ page }) => {

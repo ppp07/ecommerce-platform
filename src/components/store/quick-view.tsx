@@ -12,6 +12,7 @@ import { WishlistButton } from "@/components/store/wishlist-button";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { badgesFor } from "@/modules/catalog/queries";
+import { productBg } from "@/lib/renders";
 
 /** One shared quick-view dialog for every card (keeps the DOM light). */
 export function QuickViewDialog() {
@@ -27,12 +28,12 @@ export function QuickViewDialog() {
           {p && (
             <div className="grid gap-6 md:grid-cols-2">
               <div>
-                <div className="relative aspect-square rounded-(--radius-tile) p-8" style={{ background: p.art.tile }}>
+                <div className="relative aspect-square rounded-(--radius-tile) p-8" style={{ background: productBg(p) }}>
                   <ProductVisual product={p} view={view} sizes="(min-width: 768px) 28rem, 90vw" />
                 </div>
                 <div className="mt-3 flex gap-2" role="group" aria-label="Product views">
                   {([0, 1] as const).map((v) => (
-                    <button key={v} type="button" aria-pressed={view === v} aria-label={v === 0 ? "Front view" : "Detail view"} onClick={() => setView(v)} className={cn("relative size-16 rounded-(--radius-card) p-1.5 outline-offset-2", view === v ? "ring-2 ring-ink" : "opacity-70 hover:opacity-100")} style={{ background: p.art.tile }}>
+                    <button key={v} type="button" aria-pressed={view === v} aria-label={v === 0 ? "Front view" : "Detail view"} onClick={() => setView(v)} className={cn("relative size-16 rounded-(--radius-card) p-1.5 outline-offset-2", view === v ? "ring-2 ring-ink" : "opacity-70 hover:opacity-100")} style={{ background: productBg(p) }}>
                       <ProductVisual product={p} view={v} sizes="64px" />
                     </button>
                   ))}

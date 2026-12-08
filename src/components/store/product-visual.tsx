@@ -3,6 +3,7 @@ import Image from "next/image";
 import { ProductArt } from "@/components/store/product-art";
 import type { ArtVariant } from "@/lib/art-svg";
 import { cn } from "@/lib/utils";
+import { hasProductRender, hasRender, productRenderSrc, renderSrc } from "@/lib/renders";
 import type { Product } from "@/modules/catalog/types";
 
 /**
@@ -37,6 +38,19 @@ export function ProductVisual({
         sizes={sizes}
         priority={priority}
         className={cn("object-cover", detail && "origin-[35%_60%] scale-[1.6]", className)}
+      />
+    );
+  }
+  const own = hasProductRender(product.slug);
+  if (own || hasRender(product.art.kind)) {
+    return (
+      <Image
+        src={own ? productRenderSrc(product.slug, view) : renderSrc(product.art.kind, view)}
+        alt={view === 0 ? `3D render of ${product.name}` : ""}
+        fill
+        sizes={sizes}
+        priority={priority}
+        className={cn("object-contain", className)}
       />
     );
   }

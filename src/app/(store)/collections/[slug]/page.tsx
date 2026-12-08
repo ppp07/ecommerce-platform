@@ -3,9 +3,10 @@ import { notFound } from "next/navigation";
 
 import { Breadcrumbs } from "@/components/page/page-header";
 import { FilterBar } from "@/components/store/filter-bar";
-import { ProductArt } from "@/components/store/product-art";
 import { ProductGrid } from "@/components/store/product-grid";
+import { ProductVisual } from "@/components/store/product-visual";
 import { collections, getCollection } from "@/lib/collections";
+import { STUDIO_BG } from "@/lib/renders";
 import { getProductsByCollection, sortProducts } from "@/modules/catalog/queries";
 import type { Sort } from "@/modules/catalog/types";
 
@@ -27,6 +28,7 @@ export default async function CollectionPage({ params, searchParams }: PageProps
   if (!c) notFound();
   const sp = await searchParams;
   const sort = (SORTS as string[]).includes(String(sp.sort)) ? (sp.sort as Sort) : "featured";
+  const lead = getProductsByCollection(slug)[0];
   const list = sortProducts(getProductsByCollection(slug), sort);
 
   return (
@@ -37,8 +39,8 @@ export default async function CollectionPage({ params, searchParams }: PageProps
           <h1 className="display-xl mt-4 text-[clamp(3rem,8vw,7.5rem)]">{c.name}</h1>
           <p className="mt-6 max-w-md text-lg text-mute">{c.blurb}</p>
         </div>
-        <div className="hidden aspect-[5/3] rounded-(--radius-tile) p-8 lg:block" style={{ background: c.tile }}>
-          <ProductArt kind={c.art} accent={c.accent} />
+        <div className="relative hidden aspect-[5/3] overflow-hidden rounded-(--radius-tile) lg:block" style={{ background: STUDIO_BG }}>
+          <ProductVisual product={lead} sizes="40vw" priority />
         </div>
       </section>
       <FilterBar basePath={`/collections/${slug}`} sort={sort} count={list.length} showCategories={false} />

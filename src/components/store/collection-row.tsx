@@ -6,7 +6,8 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowUpRight } from "lucide-react";
 
 import { EASE } from "@/components/motion/reveal";
-import { ProductArt } from "@/components/store/product-art";
+import Image from "next/image";
+import { STUDIO_BG, renderSrc } from "@/lib/renders";
 import type { Collection } from "@/lib/collections";
 
 const HOVER_NONE = "(hover: none)";
@@ -80,7 +81,9 @@ export function CollectionRow({ collection: c }: { collection: Collection }) {
         animate={open ? { y: -6, scale: 1.12, rotate: -4 } : { y: 0, scale: 1, rotate: 0 }}
         transition={{ type: "spring", stiffness: 260, damping: 18 }}
       >
-        <ProductArt kind={c.art} accent={c.accent} />
+        <span className="relative block size-full overflow-hidden rounded-2xl" style={{ background: STUDIO_BG }}>
+          <Image src={renderSrc(c.art, 0)} alt="" fill sizes="112px" className="scale-[1.15] object-contain" />
+        </span>
       </motion.span>
       <motion.span
         aria-hidden="true"

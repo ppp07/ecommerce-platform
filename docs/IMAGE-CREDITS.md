@@ -1,21 +1,21 @@
 # Image sources and licensing
 
-No image-generation tool, Higgsfield connection or 3D renderer was available in the build environment, so photography was **sourced** (not generated). Nothing is hot-linked; files are stored in `public/photography/`. No template (Molten Ink / Slab) images are used.
+## Product visuals: original procedural 3D renders
+No image-generation tool, Higgsfield connection or 3D application was available in the build environment (verified: no generator tools, no Blender or similar installed, Three.js deliberately not installed). Instead the repo contains its own renderer:
 
-| File | Used for | Source | Creator | Licence |
-|---|---|---|---|---|
-| `headphones-studio.jpg` | Hero, "Wireless ANC headphones" listing, Gadget Match | https://unsplash.com/photos/xR4JHzr69Og | Jason Leung | Unsplash License |
-| `keyboard-macro.jpg` | "75% hot-swap mechanical keyboard" listing, Gadget Match | https://unsplash.com/photos/sYhbzcEMFT4 | Ritupon Baishya | Unsplash License |
-| `desk-lamp-render.jpg` | "Articulating desk lamp" listing, Gadget Match | https://unsplash.com/photos/MSUXmdgq8nc | ObjectType RAW | Unsplash License |
+- `scripts/render/scene.glsl.mjs`: a GLSL signed-distance-field raymarcher with a softbox studio environment, soft shadows, ambient occlusion, a reflection bounce and a reflective shadow-catcher floor. Scenes: headphones, keyboard, handheld console, instant camera, power bank, speaker, camera lens, charger.
+- `scripts/render/render-products.mjs`: bakes a scene to a transparent PNG using headless Chromium with software WebGL. Run once, offline. **No 3D library or WebGL ships to the browser for these images**; they are plain `next/image` PNGs.
+- Output: `public/renders/<kind>-a.png` and `-b.png` (two camera angles) and `hero-headphones.png`.
 
-Unsplash License: free for commercial use, attribution not required (given anyway); the photos may not be resold unmodified or compiled into a competing image service. It does not address identifiable products, so each image was **visually inspected: no legible logos or brand marks**.
+These are original to this repository (no third-party assets, no template assets), so there is no external licence. **They are procedural CGI of generic products, not photographs and not photorealistic campaign imagery**; the modelling is simple geometry. They depict generic, unbranded objects, not the fictional demo listings' actual products.
 
-## These are stand-ins
-The photographs show generic products, **not** the fictional demo listings they are attached to (the listings are placeholders, not real or authorised products). The hero labels its photo "Stand-in studio photo". Replace them with the client's own photography before launch.
+Regenerate the per-kind renders (home hero, showcase, carousel fallbacks): `node scripts/render/render-products.mjs <scene> <cameraAngleRadians> <px> <spp> <out.png>`. Env `VAR=<n>` selects a model variant, `CAM=dist,height,targetY,focal` overrides the camera. Preview helpers: `scripts/render/preview.mjs`, `scripts/render/sheet.mjs`. Software WebGL occasionally returns an empty frame; the script retries automatically.
 
-## Rejected after inspection
-Zenit-E camera (legible brand and Olympic marks), FED-5B camera (brand marks), red-lit headphones (partial manufacturer logo), and branded console controllers (Sony / Microsoft). No verified unbranded photograph was found for **Gaming, Photography or Everyday tech**; those listings still use the original SVG renders.
+## Per-product renders (`public/products/`)
+Every one of the 25 catalogue products has its own model, baked at two angles (`<slug>-a.png`, `<slug>-b.png`, 1000px, transparent) by `scripts/render/bake-products.sh` (add a slug fragment to rebake one). Scene/variant per product is listed in that script; the inventory is in `docs/PRODUCT-IMAGE-INVENTORY.md`. These are original procedural CGI of generic, unbranded designs, not photographs and not manufacturer assets. Only genuine variants share a scene (headphones: open-back / ANC / gaming headset; keyboard 75% / 65%; lens 50 mm / 35 mm; power bank 20,000 / 10,000 mAh).
 
-## Asset brief for the missing photography (generation or commissioned shoot)
-Dark charcoal seamless, one soft key light from upper left, a rim light, 4:5 portrait for cards plus 3:2 for the hero, plain unbranded products with no logos or text, realistic materials (anodised aluminium, matte plastic, glass, fabric), a contact shadow, and a second detail angle per product. Needed: handheld console, controller, instant camera, lens, power bank, charger, smartwatch, speaker, microphone, earbuds, mouse.
-Drop files into `public/photography/` and add them to `Product.images` in `src/modules/catalog/products.ts`; `ProductVisual` picks them up automatically.
+The Unsplash desk-lamp photograph was removed; there are no third-party images left in the catalogue.
+
+## Replacing renders with real photography
+Add licensed or self-shot files under `public/photography/` and set `Product.images` in `src/modules/catalog/products.ts`; `ProductVisual` prefers `images`, then the per-product render in `public/products/`, then a per-kind render, then the SVG art.
+Shot brief for photography: dark charcoal seamless, soft key light upper left, rim light, 4:5 portrait for cards and 1:1 for the hero, unbranded products with no logos or text, contact shadow, second detail angle per product.
