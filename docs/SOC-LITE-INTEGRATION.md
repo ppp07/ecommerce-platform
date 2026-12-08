@@ -163,7 +163,7 @@ Not instrumented, deliberately: ordinary browsing, coupons (there are none), pay
 2. Issue a key for that source (shown once). Put it only in APORIA's server environment as `SOC_LITE_API_KEY`.
 3. Use HTTPS for `SOC_LITE_URL` anywhere that is not your own machine.
 
-Detailed steps, configuration variables and the local test procedure are in `docs/SOC-LITE-LOCAL.md` (stage 23.5).
+Detailed steps, configuration variables, the local test procedure and the recorded end-to-end evidence are in [SOC-LITE-LOCAL.md](SOC-LITE-LOCAL.md).
 
 ## 7. Known limitations
 
@@ -171,3 +171,7 @@ Detailed steps, configuration variables and the local test procedure are in `doc
 - The per-key idempotency namespace changes on key rotation; finish draining the outbox before retiring an old key.
 - SOC-Lite's ingest rate limiter is in memory and resets on restart.
 - Detection runs on SOC-Lite's schedule (or on demand), so alerts appear after the next run, not instantly.
+- Of SOC-Lite's rules, only `auth.repeated_failed_login` and `access.repeated_denied` were exercised end to end. `auth.success_after_failures` needs 10 preceding failures from one address, which APORIA's own sign-in limiter (5 per minute) makes slow to produce; the shared handle that rule needs was verified instead.
+- `checkout_flagged` and the other APORIA-side heuristics read the outbox, so they do not run while the integration is unconfigured or disabled.
+- Anonymous requests to `/admin` are turned away by the proxy gate and are not reported (they would be constant internet scanning noise); a forged or expired session cookie is.
+- Customer-visible logins through the Better Auth REST endpoints are covered by the hook; any future sign-in method (social login, magic link) needs its own path added to `src/lib/auth/security-hooks.ts`.

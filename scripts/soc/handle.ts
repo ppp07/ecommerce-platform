@@ -2,7 +2,7 @@
  * Prints the SOC-Lite account handle for an email, so an analyst can tie a `metadata.username` back to an account.
  *   pnpm soc:handle someone@example.com
  * It must run with the same SOC_PSEUDONYM_SECRET (or BETTER_AUTH_SECRET) as the deployment that produced the events,
- * so load that environment yourself (e.g. `node --env-file=.env.local`); this script reads nothing from disk.
+ * so pass it in the environment yourself (SOC_PSEUDONYM_SECRET=... pnpm soc:handle ...); this script reads nothing from disk.
  */
 import { accountHandle } from "../../src/lib/security-events/pseudonym";
 
