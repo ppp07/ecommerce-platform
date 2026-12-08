@@ -1,0 +1,118 @@
+// APORIA catalogue schema (Neon PostgreSQL).
+// Money is ALWAYS integer paise (INR x 100). No floats, no Decimal.
+// CHECK constraints that Prisma cannot express live in the migration SQL (see prisma/migrations).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ImageKind {
+  RENDER // original procedural 3D render (object-contain on the studio backdrop)
+  PHOTO  // photograph (object-cover)
+}
+
+model Category {
+  id        String    @id @default(cuid())
+  slug      String    @unique
+  name      String
+  blurb     String
+  sortOrder Int       @default(0)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  products  Product[]
+
+  @@map("categories")
+}
+
+model Product {
+  /// Stable public id ("prod_001"). Carts and wishlists in the browser reference it, so it is preserved.
+  id             String   @id
+  slug           String   @unique
+  sku            String   @unique
+  name           String
+  brand          String
+  categoryId     String
+  tagline        String
+  description    String
+  /// Three short strings shown on product cards.
+  highlights     String[]
+  pricePaise     Int
+  compareAtPaise Int?
+  isNew          Boolean  @default(false)
+  bestseller     Boolean  @default(false)
+  /// True for every record until real inventory exists. Drives the "Demo listing" label.
+  isDemo         Boolean  @default(true)
+  /// Fallback illustration metadata (used only if a product has no image rows).
+  artKind        String
+  artAccent      String
+  artTone        String
+  artTile        String
+  /// Business "listed on" date (drives the New badge), distinct from row bookkeeping.
+  listedAt       DateTime @db.Date
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  category  Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  images    ProductImage[]
+  specs     ProductSpec[]
+  inventory InventoryItem?
+
+  @@index([categoryId])
+  @@index([listedAt])
+  @@index([bestseller])
+  @@map("products")
+}
+
+model ProductImage {
+  id        String    @id @default(cuid())
+  productId String
+  kind      ImageKind @default(RENDER)
+  /// Public path under /public (e.g. /products/<slug>-a.png).
+  src       String
+  alt       String
+  credit    String?
+  position  Int
+  createdAt DateTime  @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, position])
+  @@index([productId])
+  @@map("product_images")
+}
+
+model ProductSpec {
+  id        String @id @default(cuid())
+  productId String
+  label     String
+  value     String
+  position  Int
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, position])
+  @@index([productId])
+  @@map("product_specs")
+}
+
+model InventoryItem {
+  id                String   @id @default(cuid())
+  productId         String   @unique
+  /// Units on hand.
+  quantity          Int
+  /// Units promised to carts/orders but not yet shipped. Foundation only: nothing writes it yet.
+  reserved          Int      @default(0)
+  lowStockThreshold Int      @default(5)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("inventory_items")
+}
