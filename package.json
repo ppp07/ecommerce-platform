@@ -19,7 +19,8 @@
     "admin:bootstrap": "tsx scripts/admin/bootstrap.ts",
     "admin:promote": "tsx scripts/admin/bootstrap.ts promote",
     "test:db": "PW_DB_ONLY=1 playwright test --project=db",
-    "test:e2e:db": "EXPECT_CATALOGUE_SOURCE=database playwright test --project=desktop catalogue-source"
+    "test:e2e:db": "EXPECT_CATALOGUE_SOURCE=database playwright test --project=desktop catalogue-source",
+    "soc:check": "tsx scripts/soc/check.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

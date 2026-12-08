@@ -46,6 +46,8 @@ export async function cleanupTestData(opts: { all?: boolean } = {}): Promise<voi
   await db.product.deleteMany({ where: { sku: { startsWith: "TST-" }, ...mine } });
   await db.category.deleteMany({ where: { slug: { startsWith: opts.all ? "tst-" : `tst-${process.pid}-` }, products: { none: {} } } });
   await db.auditLog.deleteMany({ where: { actorEmail: { endsWith: `@${TEST_DOMAIN}` }, ...(opts.all ? {} : { OR: [{ actorEmail: { contains: `-p${process.pid}-` } }, { createdAt: { lt: stale } }] }) } });
+  // Security-event outbox rows written by tests (environment label "test"): same rule, own rows or stale ones.
+  await db.securityEventOutbox.deleteMany({ where: { environment: "test", ...(opts.all ? {} : { createdAt: { lt: stale } }) } });
   const ids = users.map((u) => u.id);
   if (ids.length === 0) return;
   await cleanupOrders(ids);

@@ -419,3 +419,37 @@ model OrderEvent {
   @@index([orderId, createdAt])
   @@map("order_events")
 }
+
+enum OutboxStatus {
+  PENDING
+  SENT
+  DEAD
+}
+
+/// Durable, bounded queue of security events waiting to be delivered to SOC-Lite. Rows hold the final wire
+/// payload (already redacted) and never a credential. `id` is the event fingerprint, so a row can never be
+/// stored twice and SOC-Lite de-duplicates re-deliveries by the same value.
+model SecurityEventOutbox {
+  id            String       @id
+  environment   String
+  action        String
+  severity      String
+  /// Client IP and account handle, kept only so APORIA can count recent events locally (flood throttling, checkout heuristics).
+  sourceIp      String?
+  subject       String?
+  payload       Json
+  status        OutboxStatus @default(PENDING)
+  attempts      Int          @default(0)
+  nextAttemptAt DateTime     @default(now())
+  lockedUntil   DateTime?
+  /// A short machine code (never a response body, never a value from the event).
+  lastError     String?
+  createdAt     DateTime     @default(now())
+  sentAt        DateTime?
+
+  @@index([status, nextAttemptAt])
+  @@index([action, subject, createdAt])
+  @@index([action, sourceIp, createdAt])
+  @@index([environment, createdAt])
+  @@map("security_event_outbox")
+}
