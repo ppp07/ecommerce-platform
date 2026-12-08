@@ -11,7 +11,7 @@ import { ProductVisual } from "@/components/store/product-visual";
 import { WishlistButton } from "@/components/store/wishlist-button";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { badgesFor } from "@/modules/catalog/queries";
+import { badgesFor } from "@/modules/catalog/helpers";
 import { productBg } from "@/lib/renders";
 
 /** One shared quick-view dialog for every card (keeps the DOM light). */

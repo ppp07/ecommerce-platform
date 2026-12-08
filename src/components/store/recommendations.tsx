@@ -4,12 +4,14 @@ import Link from "next/link";
 
 import { Price } from "@/components/store/price";
 import { ProductVisual } from "@/components/store/product-visual";
-import { getAllProducts, sortProducts } from "@/modules/catalog/queries";
+import { useCatalogue } from "@/components/store/catalogue-provider";
+import { sortProducts } from "@/modules/catalog/helpers";
 import { productBg } from "@/lib/renders";
 
 /** "You might also like": deterministic picks (bestsellers not already in the cart). */
 export function Recommendations({ excludeIds = [], onNavigate, compact }: { excludeIds?: string[]; onNavigate?: () => void; compact?: boolean }) {
-  const picks = sortProducts(getAllProducts(), "featured").filter((p) => !excludeIds.includes(p.id) && p.stock > 0).slice(0, compact ? 3 : 4);
+  const { products } = useCatalogue();
+  const picks = sortProducts(products, "featured").filter((p) => !excludeIds.includes(p.id) && p.stock > 0).slice(0, compact ? 3 : 4);
   return (
     <section aria-label="You might also like">
       <h2 className="spec mb-3 text-mute">You might also like</h2>

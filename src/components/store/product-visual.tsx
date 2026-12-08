@@ -3,15 +3,16 @@ import Image from "next/image";
 import { ProductArt } from "@/components/store/product-art";
 import type { ArtVariant } from "@/lib/art-svg";
 import { cn } from "@/lib/utils";
-import { hasProductRender, hasRender, productRenderSrc, renderSrc } from "@/lib/renders";
+import { hasRender, renderSrc } from "@/lib/renders";
 import type { Product } from "@/modules/catalog/types";
 
 /**
  * Single place that decides how a product is drawn.
- *  - If `product.images[n].src` exists (licensed or self-shot photography, stored under
- *    /public/products), it is rendered with next/image.
- *  - Otherwise the temporary original art stands in.
- * Photography drops in with ZERO component changes: just populate `images` on the product.
+ *  - `images[n].kind === "render"` (every catalogue product: the original 3D renders in /public/products)
+ *    is contained on the dark studio backdrop.
+ *  - `kind === "photo"` fills its frame (licensed or self-shot photography).
+ *  - With no image rows, per-kind renders / generated SVG art stand in.
+ * Photography drops in with ZERO component changes: add a ProductImage row with kind PHOTO.
  */
 export function ProductVisual({
   product,
@@ -27,6 +28,18 @@ export function ProductVisual({
   priority?: boolean;
 }) {
   const img = product.images?.[view] ?? (view === 1 ? product.images?.[0] : undefined);
+  if (img?.src && img.kind === "render") {
+    return (
+      <Image
+        src={img.src}
+        alt={view === 0 ? img.alt : ""}
+        fill
+        sizes={sizes}
+        priority={priority}
+        className={cn("object-contain", className)}
+      />
+    );
+  }
   if (img?.src) {
     // Photographs fill their frame. With a single photo, view 2 is a detail crop of it.
     const detail = view === 1 && !product.images?.[1];
@@ -41,11 +54,10 @@ export function ProductVisual({
       />
     );
   }
-  const own = hasProductRender(product.slug);
-  if (own || hasRender(product.art.kind)) {
+  if (hasRender(product.art.kind)) {
     return (
       <Image
-        src={own ? productRenderSrc(product.slug, view) : renderSrc(product.art.kind, view)}
+        src={renderSrc(product.art.kind, view)}
         alt={view === 0 ? `3D render of ${product.name}` : ""}
         fill
         sizes={sizes}

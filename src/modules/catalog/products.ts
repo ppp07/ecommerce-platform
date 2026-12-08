@@ -4,9 +4,10 @@ import type { Product } from "./types";
 /**
  * DEMONSTRATION CATALOGUE. 25 placeholder records for frontend development.
  * Brands are fictional. None of these are real products or inventory, and none are for sale.
- * Replaced by the database in a later milestone (see docs/DATA-ARCHITECTURE.md).
+ * This file is the SEED SOURCE for the database (`pnpm db:seed`) and the static fallback used when
+ * DATABASE_URL is not set (CI, offline work). At runtime the storefront reads Postgres via `repository.ts`.
  */
-export const products: Product[] = [
+const rawProducts: Product[] = [
   {
     id: "prod_001", slug: "open-back-studio-headphones", sku: "APO-AUD-001",
     name: "Open-back studio headphones", brand: "Halden Audio", collection: "audio",
@@ -283,3 +284,14 @@ export const products: Product[] = [
     art: { kind: "charger", accent: "#e56a4c", tone: "ivory", tile: "#e9e4d4" },
   },
 ];
+
+/** Every product has its own two baked renders in /public/products (see docs/PRODUCT-IMAGE-INVENTORY.md). */
+const withRenders = (p: Product): Product => ({
+  ...p,
+  images: [
+    { kind: "render", src: `/products/${p.slug}-a.png`, alt: `3D render of ${p.name}` },
+    { kind: "render", src: `/products/${p.slug}-b.png`, alt: `Second angle of the ${p.name} render` },
+  ],
+});
+
+export const products: Product[] = rawProducts.map(withRenders);

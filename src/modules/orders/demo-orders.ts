@@ -1,11 +1,12 @@
-import { getProductById } from "@/modules/catalog/queries";
+import { products as seedProducts } from "@/modules/catalog/products";
 import type { Address, FulfilmentStatus, Order, OrderLineSnapshot, PaymentStatus } from "./types";
 
 /** SAMPLE DATA for the demo account and admin screens. These orders do not exist anywhere. */
 const addr = (name: string, city: string, state: string, pincode: string): Address => ({ name, line1: "Sample address", city, state, pincode });
 
 function line(slug: string, qty: number): OrderLineSnapshot {
-  const p = getProductById(slug)!;
+  // Sample orders are fixed to the seed snapshot (they are fake and not read from the database).
+  const p = seedProducts.find((x) => x.id === slug)!;
   return { productId: p.id, sku: p.sku, name: p.name, brand: p.brand, unitPricePaise: p.pricePaise, qty };
 }
 

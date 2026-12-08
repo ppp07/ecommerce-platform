@@ -5,11 +5,11 @@ import { ProductForm } from "@/components/admin/product-form";
 import { getAllProducts, getProductById } from "@/modules/catalog/queries";
 
 export const dynamicParams = false;
-export const generateStaticParams = () => getAllProducts().map((p) => ({ id: p.id }));
+export const generateStaticParams = async () => (await getAllProducts()).map((p) => ({ id: p.id }));
 
 export default async function EditProduct({ params }: PageProps<"/admin/products/[id]/edit">) {
   const { id } = await params;
-  const product = getProductById(id);
+  const product = await getProductById(id);
   if (!product) notFound();
   return (
     <>

@@ -7,7 +7,8 @@ import { ProductGrid } from "@/components/store/product-grid";
 import { ProductVisual } from "@/components/store/product-visual";
 import { collections, getCollection } from "@/lib/collections";
 import { STUDIO_BG } from "@/lib/renders";
-import { getProductsByCollection, sortProducts } from "@/modules/catalog/queries";
+import { sortProducts } from "@/modules/catalog/helpers";
+import { getProductsByCollection } from "@/modules/catalog/queries";
 import type { Sort } from "@/modules/catalog/types";
 
 export const dynamicParams = false;
@@ -28,8 +29,9 @@ export default async function CollectionPage({ params, searchParams }: PageProps
   if (!c) notFound();
   const sp = await searchParams;
   const sort = (SORTS as string[]).includes(String(sp.sort)) ? (sp.sort as Sort) : "featured";
-  const lead = getProductsByCollection(slug)[0];
-  const list = sortProducts(getProductsByCollection(slug), sort);
+  const inCollection = await getProductsByCollection(slug);
+  const lead = inCollection[0];
+  const list = sortProducts(inCollection, sort);
 
   return (
     <>

@@ -3,12 +3,12 @@ import { join } from "node:path";
 
 import { expect, test } from "@playwright/test";
 
-import { PRODUCT_RENDER_SLUGS } from "../../src/lib/renders";
+import baseline from "../fixtures/catalogue-baseline.json" with { type: "json" };
 
 test.describe("catalogue visuals", () => {
   test("every product has two baked renders on disk", () => {
-    expect(PRODUCT_RENDER_SLUGS.size).toBe(25);
-    for (const slug of PRODUCT_RENDER_SLUGS) {
+    expect(baseline).toHaveLength(25);
+    for (const { slug } of baseline) {
       for (const v of ["a", "b"]) expect(existsSync(join(process.cwd(), "public/products", `${slug}-${v}.png`)), `${slug}-${v}`).toBe(true);
     }
   });

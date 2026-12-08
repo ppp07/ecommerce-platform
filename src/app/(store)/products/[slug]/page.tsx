@@ -8,20 +8,21 @@ import { Price } from "@/components/store/price";
 import { ProductGallery } from "@/components/store/product-gallery";
 import { ProductGrid } from "@/components/store/product-grid";
 import { getCollection } from "@/lib/collections";
-import { badgesFor, getAllProducts, getProductBySlug, relatedProducts } from "@/modules/catalog/queries";
+import { badgesFor } from "@/modules/catalog/helpers";
+import { getAllProducts, getProductBySlug, relatedProducts } from "@/modules/catalog/queries";
 
 export const dynamicParams = false;
-export const generateStaticParams = () => getAllProducts().map((p) => ({ slug: p.slug }));
+export const generateStaticParams = async () => (await getAllProducts()).map((p) => ({ slug: p.slug }));
 
 export async function generateMetadata({ params }: PageProps<"/products/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const p = getProductBySlug(slug);
+  const p = await getProductBySlug(slug);
   return { title: p ? `${p.name} (demo listing)` : "Product", description: p?.tagline };
 }
 
 export default async function ProductPage({ params }: PageProps<"/products/[slug]">) {
   const { slug } = await params;
-  const p = getProductBySlug(slug);
+  const p = await getProductBySlug(slug);
   if (!p) notFound();
   const c = getCollection(p.collection)!;
   const badges = badgesFor(p);
@@ -78,7 +79,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
       </section>
       <section aria-labelledby="related-title" className="container-wide py-12 lg:py-16">
         <h2 id="related-title" className="display-md mb-8 text-display-md">You might also like</h2>
-        <ProductGrid products={relatedProducts(p, 4)} label="Related products" />
+        <ProductGrid products={await relatedProducts(p, 4)} label="Related products" />
       </section>
     </>
   );

@@ -4,7 +4,8 @@ import { PageHeader } from "@/components/page/page-header";
 import { FilterBar } from "@/components/store/filter-bar";
 import { ProductGrid } from "@/components/store/product-grid";
 import { getCollection } from "@/lib/collections";
-import { getAllProducts, sortProducts } from "@/modules/catalog/queries";
+import { sortProducts } from "@/modules/catalog/helpers";
+import { getAllProducts } from "@/modules/catalog/queries";
 import type { Sort } from "@/modules/catalog/types";
 
 export const metadata: Metadata = { title: "Shop" };
@@ -14,7 +15,7 @@ export default async function ShopPage({ searchParams }: PageProps<"/shop">) {
   const sp = await searchParams;
   const category = typeof sp.category === "string" && getCollection(sp.category) ? sp.category : undefined;
   const sort = (SORTS as string[]).includes(String(sp.sort)) ? (sp.sort as Sort) : "featured";
-  const list = sortProducts(getAllProducts().filter((p) => !category || p.collection === category), sort);
+  const list = sortProducts((await getAllProducts()).filter((p) => !category || p.collection === category), sort);
 
   return (
     <>

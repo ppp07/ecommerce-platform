@@ -7,7 +7,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useRef } from "react";
 
 import { Price } from "@/components/store/price";
-import { STUDIO_BG, productRenderSrc, renderSrc, hasProductRender } from "@/lib/renders";
+import { STUDIO_BG, renderSrc } from "@/lib/renders";
 import type { Product } from "@/modules/catalog/types";
 
 /**
@@ -71,7 +71,7 @@ export function ProductCarousel({ products, label }: { products: Product[]; labe
           >
             <Link href={`/products/${p.slug}`} draggable={false} data-cursor="View" className="group block rounded-(--radius-tile) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lime">
               <span className="relative block aspect-[4/5] overflow-hidden rounded-(--radius-tile) ring-1 ring-ivory/15" style={{ background: STUDIO_BG }}>
-                <Image src={hasProductRender(p.slug) ? productRenderSrc(p.slug, 0) : renderSrc(p.art.kind, 0)} alt={`3D render of ${p.name}`} fill sizes="272px" draggable={false} className="object-contain transition-transform duration-500 ease-out group-hover:scale-[1.04]" />
+                <Image src={p.images?.[0]?.src ?? renderSrc(p.art.kind, 0)} alt={`3D render of ${p.name}`} fill sizes="272px" draggable={false} className="object-contain transition-transform duration-500 ease-out group-hover:scale-[1.04]" />
               </span>
               <span className="spec mt-3 block text-ivory/70">{p.brand}</span>
               <span className="block font-display text-lg font-bold leading-tight text-ivory">{p.name}</span>

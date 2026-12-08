@@ -13,7 +13,7 @@ export const metadata = { title: "Products" };
 export default async function AdminProducts({ searchParams }: PageProps<"/admin/products">) {
   const sp = await searchParams;
   const lowOnly = sp.stock === "low";
-  const list = getAllProducts().filter((p) => !lowOnly || p.stock <= 5);
+  const list = (await getAllProducts()).filter((p) => !lowOnly || p.stock <= 5);
   return (
     <>
       <AdminHeader title="Products" intro={`${list.length} ${lowOnly ? "low-stock " : ""}products (sample data)`}>
