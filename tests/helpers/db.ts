@@ -49,6 +49,7 @@ export async function cleanupTestData(opts: { all?: boolean } = {}): Promise<voi
   const ids = users.map((u) => u.id);
   if (ids.length === 0) return;
   await cleanupOrders(ids);
+  await db.verification.deleteMany({ where: { identifier: { startsWith: "aporia:verify-email:" }, value: { in: ids } } }); // not linked by a foreign key
   await db.user.deleteMany({ where: { id: { in: ids } } });
 }
 

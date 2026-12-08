@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useState } from "react";
+import { useActionState, useId, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth/client";
 import { PASSWORD_MAX, PASSWORD_MIN, validatePassword } from "@/lib/auth/password-policy";
 import { safeNext } from "@/lib/auth/safe-next";
+import { confirmEmail } from "@/modules/accounts/verification";
 
 const INPUT = "min-h-12 w-full rounded-(--radius-card) border border-ink bg-card px-4 outline-offset-4";
 
@@ -180,7 +181,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
   );
 }
 
-export function ResendVerification({ email, next }: { email: string; next: string }) {
+export function ResendVerification({ email, next, devInboxHref }: { email: string; next: string; devInboxHref?: string }) {
   const [state, setState] = useState<"idle" | "busy" | "sent" | "limited" | "error">("idle");
   return (
     <div className="space-y-3">
@@ -198,11 +199,34 @@ export function ResendVerification({ email, next }: { email: string; next: strin
         {state === "busy" ? "Sending…" : "Send verification email again"}
       </Button>
       <div aria-live="polite">
-        {state === "sent" && <p role="status" className="spec rounded-(--radius-card) bg-sand px-4 py-3">Sent. Check your inbox (and spam folder).</p>}
+        {state === "sent" && (
+          <p role="status" className="spec rounded-(--radius-card) bg-sand px-4 py-3">
+            {devInboxHref ? <>Sent to the development inbox. <Link href={devInboxHref} className="underline">Open it</Link>. Earlier links stop working.</> : <>Sent. Check your inbox (and spam folder). Earlier links stop working.</>}
+          </p>
+        )}
         {state === "limited" && <p role="alert" className="text-sm text-coral-deep">Too many requests. Wait a few minutes before asking again.</p>}
         {state === "error" && <p role="alert" className="text-sm text-coral-deep">We could not send that email. Try again shortly.</p>}
       </div>
     </div>
+  );
+}
+
+export function ConfirmEmailForm({ token, next }: { token: string; next: string }) {
+  const [state, action, pending] = useActionState(confirmEmail, null);
+  if (state?.ok) {
+    return (
+      <div className="space-y-4">
+        <p role="status" className="spec rounded-(--radius-card) bg-sand px-4 py-3">Email confirmed. You can now place orders.</p>
+        <Link href={next} className="inline-flex h-12 items-center rounded-full bg-ink px-6 text-ivory">Continue</Link>
+      </div>
+    );
+  }
+  return (
+    <form action={action} className="space-y-4">
+      <input type="hidden" name="token" value={token} />
+      {state && !state.ok && <p role="alert" className="rounded-(--radius-card) border border-coral-deep bg-card px-4 py-3 text-sm text-coral-deep">{state.error}</p>}
+      <Button type="submit" size="lg" className="w-full" disabled={pending}>{pending ? "Confirming…" : "Confirm email address"}</Button>
+    </form>
   );
 }
 

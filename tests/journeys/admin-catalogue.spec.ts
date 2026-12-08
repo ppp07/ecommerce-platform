@@ -106,6 +106,7 @@ test.describe("catalogue management", () => {
   });
 
   test("invalid prices, quantities and data are rejected on the server and nothing is saved", async ({ browser }) => {
+    test.setTimeout(90_000); // twelve invalid submissions against a remote database
     const { ctx, page } = await roleContext(browser, "ADMIN");
     const base = testSku();
     const bad: [string, Partial<Parameters<typeof fillProduct>[1]>, RegExp][] = [

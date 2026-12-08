@@ -6,6 +6,7 @@ import { nextCookies } from "better-auth/next-js";
 import { getDb } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
 import { resetPasswordEmail, verificationEmail } from "@/lib/email/templates";
+import { confirmationLink, issueVerificationToken } from "./email-verification";
 import { validatePassword } from "./password-policy";
 
 /**
@@ -52,10 +53,12 @@ function createAuth() {
     },
     emailVerification: {
       sendOnSignUp: true,
-      autoSignInAfterVerification: true,
-      expiresIn: 60 * 60 * 24,
+      // Better Auth's own link carries a stateless signed token (not stored, not single-use, signs the holder in).
+      // We ignore it and send our own: a random token stored hashed, single-use, 24 h (see email-verification.ts).
+      // Its /verify-email endpoint is closed below, so this is the only way to verify an address.
       sendVerificationEmail: async ({ user, url }) => {
-        await sendEmail(verificationEmail(user.email, user.name, url));
+        const token = await issueVerificationToken(user.id);
+        await sendEmail(verificationEmail(user.email, user.name, confirmationLink(url, token)));
       },
     },
 
@@ -94,6 +97,7 @@ function createAuth() {
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
         const body = (ctx.body ?? {}) as Record<string, unknown>;
+        if (ctx.path === "/verify-email") throw new APIError("NOT_FOUND", { message: "Not found" });
         if (ctx.path === "/sign-up/email") {
           if (body.acceptPrivacy !== true) throw new APIError("BAD_REQUEST", { message: "Please accept the privacy notice to create an account." });
           const problem = validatePassword(String(body.password ?? ""), String(body.email ?? ""));

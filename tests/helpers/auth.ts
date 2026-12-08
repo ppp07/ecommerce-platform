@@ -2,6 +2,7 @@ import { expect, type Browser, type BrowserContext, type Page } from "@playwrigh
 
 import { linkIn, waitForEmail } from "./mail";
 import { randomIp, testDb, uniqueEmail } from "./db";
+import { hydrated } from "./ui";
 
 export const PASSWORD = "correct horse battery staple";
 
@@ -27,6 +28,10 @@ export async function register(page: Page, opts: { email?: string; name?: string
 export async function verifyEmail(page: Page, email: string, started: number) {
   const mail = await waitForEmail(email, "Verify your APORIA email", { after: started });
   await page.goto(linkIn(mail));
+  const confirm = page.getByRole("button", { name: "Confirm email address" });
+  await hydrated(confirm);
+  await confirm.click();
+  await expect(page.getByText("Email confirmed.")).toBeVisible();
   await expect.poll(async () => (await testDb().user.findUnique({ where: { email } }))?.emailVerified).toBe(true);
 }
 
