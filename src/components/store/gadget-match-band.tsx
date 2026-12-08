@@ -10,8 +10,8 @@ import { RENDERED_KINDS } from "@/lib/renders";
 import { getAllProducts } from "@/modules/catalog/queries";
 
 /** Gadget Match promo, in its original place near the bottom of the home page. */
-export function GadgetMatchBand() {
-  const all = getAllProducts();
+export async function GadgetMatchBand() {
+  const all = await getAllProducts();
   // One product per rendered kind: every tile unique, all with real 3D renders.
   const picks = RENDERED_KINDS.map((k) => all.find((p) => p.art.kind === k)).filter((p): p is NonNullable<typeof p> => !!p);
   return (

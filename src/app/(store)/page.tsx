@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 import { collections } from "@/lib/collections";
 import { getFeatured, getProductBySlug } from "@/modules/catalog/queries";
 
-export default function HomePage() {
+export default async function HomePage() {
   return (
     <>
       <Hero />
@@ -25,8 +25,8 @@ export default function HomePage() {
   );
 }
 
-function Hero() {
-  const product = getProductBySlug("wireless-anc-headphones")!;
+async function Hero() {
+  const product = (await getProductBySlug("wireless-anc-headphones"))!;
   return (
     <section
       aria-labelledby="hero-title"
@@ -96,7 +96,8 @@ function CollectionIndex() {
   );
 }
 
-function Featured() {
+async function Featured() {
+  const featured = await getFeatured();
   return (
     <section aria-labelledby="featured-title" className="container-wide section-y">
       <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
@@ -108,7 +109,7 @@ function Featured() {
         </p>
       </div>
       <ul className="grid grid-cols-1 gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-        {getFeatured().map((p, i) => (
+        {featured.map((p, i) => (
           <li key={p.slug} className="h-full">
             <Reveal delay={i * 0.09} className="h-full">
               <ProductCard product={p} />

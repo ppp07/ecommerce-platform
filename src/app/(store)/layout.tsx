@@ -1,10 +1,15 @@
+import { CatalogueProvider } from "@/components/store/catalogue-provider";
 import { CustomCursor } from "@/components/motion/custom-cursor";
 import { Providers } from "@/components/motion/providers";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 
-export default function StoreLayout({ children }: { children: React.ReactNode }) {
+import { getAllProducts } from "@/modules/catalog/queries";
+
+export default async function StoreLayout({ children }: { children: React.ReactNode }) {
+  const products = await getAllProducts();
   return (
+    <CatalogueProvider products={products}>
     <Providers>
       <a
         href="#main"
@@ -19,5 +24,6 @@ export default function StoreLayout({ children }: { children: React.ReactNode })
       <SiteFooter />
       <CustomCursor />
     </Providers>
+    </CatalogueProvider>
   );
 }

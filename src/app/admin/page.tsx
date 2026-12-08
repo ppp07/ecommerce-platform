@@ -7,8 +7,8 @@ import { formatINR } from "@/lib/money";
 import { getAllProducts } from "@/modules/catalog/queries";
 import { demoOrders } from "@/modules/orders/demo-orders";
 
-export default function AdminOverview() {
-  const products = getAllProducts();
+export default async function AdminOverview() {
+  const products = await getAllProducts();
   const paid = demoOrders.filter((o) => o.paymentStatus === "paid");
   const revenue = paid.reduce((s, o) => s + o.totalPaise, 0);
   const low = products.filter((p) => p.stock <= 5).sort((a, b) => a.stock - b.stock);

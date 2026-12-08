@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Search" };
 export default async function SearchPage({ searchParams }: PageProps<"/search">) {
   const sp = await searchParams;
   const q = (typeof sp.q === "string" ? sp.q : "").trim().slice(0, 80);
-  const results = q ? searchProducts(q) : [];
+  const results = q ? await searchProducts(q) : [];
 
   return (
     <>

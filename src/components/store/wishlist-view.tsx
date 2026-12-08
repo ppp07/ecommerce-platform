@@ -5,12 +5,13 @@ import Link from "next/link";
 import { ProductGrid } from "@/components/store/product-grid";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { getProductById } from "@/modules/catalog/queries";
+import { useCatalogue } from "@/components/store/catalogue-provider";
 import { useWishlist } from "@/modules/wishlist/store";
 
 export function WishlistView() {
   const { ids } = useWishlist();
-  const items = ids.flatMap((id) => getProductById(id) ?? []);
+  const { byId } = useCatalogue();
+  const items = ids.flatMap((id) => byId(id) ?? []);
   return (
     <div className="container-wide pb-20">
       <p className="spec mb-8 max-w-xl text-mute">Saved on this device only. When accounts exist, your wishlist will follow you across devices and survive sign-out.</p>
