@@ -6,7 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { ShoppingBag } from "lucide-react";
 
 import { EASE } from "@/components/motion/reveal";
-import { ProductArt } from "@/components/store/product-art";
+import { ProductVisual } from "@/components/store/product-visual";
 import { CartDrawer } from "@/components/store/cart-drawer";
 import { QuickViewDialog } from "@/components/store/quick-view";
 import { useCart } from "@/modules/cart/store";
@@ -107,7 +107,7 @@ export function CartFeedbackProvider({ children }: { children: React.ReactNode }
               setFly(null);
             }}
           >
-            <ProductArt kind={fly.product.art.kind} accent={fly.product.art.accent} tone={fly.product.art.tone} />
+            <span className="relative block size-full"><ProductVisual product={fly.product} sizes="64px" /></span>
           </motion.div>
         )}
       </AnimatePresence>

@@ -1,5 +1,7 @@
 import { DemoNotice } from "@/components/page/page-header";
-import { ProductArt } from "@/components/store/product-art";
+import Image from "next/image";
+
+import { STUDIO_BG } from "@/lib/renders";
 
 export function AuthShell({ title, intro, children, footer }: { title: string; intro: string; children: React.ReactNode; footer: React.ReactNode }) {
   return (
@@ -11,8 +13,8 @@ export function AuthShell({ title, intro, children, footer }: { title: string; i
         <div className="mt-8">{children}</div>
         <div className="mt-6 text-mute">{footer}</div>
       </div>
-      <div aria-hidden="true" className="hidden rounded-(--radius-tile) bg-lime p-16 lg:block">
-        <div className="mx-auto h-full max-h-[34rem] max-w-md"><ProductArt kind="headphones" accent="#e56a4c" /></div>
+      <div aria-hidden="true" className="hidden rounded-(--radius-tile) p-10 lg:block" style={{ background: STUDIO_BG }}>
+        <div className="relative mx-auto h-full max-h-[34rem] min-h-80 max-w-md"><Image src="/renders/headphones-a.png" alt="" fill sizes="448px" className="object-contain" /></div>
       </div>
     </section>
   );

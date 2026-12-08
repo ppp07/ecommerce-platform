@@ -13,7 +13,7 @@ import { WishlistButton } from "@/components/store/wishlist-button";
 import { Button } from "@/components/ui/button";
 import { badgesFor } from "@/modules/catalog/queries";
 import type { Product } from "@/modules/catalog/types";
-import { hasRender, productBg } from "@/lib/renders";
+import { hasProductRender, hasRender, productBg } from "@/lib/renders";
 
 /**
  * Product card conventions
@@ -30,7 +30,7 @@ export function ProductCard({ product }: { product: Product }) {
   const { addToCart, openQuickView } = useStoreUI();
   const detail = hovered || alt;
   const soldOut = product.stock === 0;
-  const photo = !!product.images?.[0]?.src || hasRender(product.art.kind);
+  const photo = !!product.images?.[0]?.src || hasProductRender(product.slug) || hasRender(product.art.kind);
   const pad = photo ? "" : "p-9";
   const shadow = photo ? "" : "drop-shadow-[0_16px_14px_rgba(23,23,23,0.2)]";
   const badges = badgesFor(product);

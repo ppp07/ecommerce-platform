@@ -9,19 +9,13 @@ No image-generation tool, Higgsfield connection or 3D application was available 
 
 These are original to this repository (no third-party assets, no template assets), so there is no external licence. **They are procedural CGI of generic products, not photographs and not photorealistic campaign imagery**; the modelling is simple geometry. They depict generic, unbranded objects, not the fictional demo listings' actual products.
 
-Regenerate: `node scripts/render/render-products.mjs <scene> <cameraAngleRadians> <px> <spp> <out.png>` (scene 0 headphones, 1 keyboard, 2 handheld, 3 camera, 4 power bank, 5 speaker, 7 lens, 8 charger; `spp` is the sample grid, 3 means 9 samples). Preview helpers: `scripts/render/preview.mjs`, `scripts/render/sheet.mjs`. Software WebGL occasionally returns an empty frame; the script retries automatically.
+Regenerate the per-kind renders (home hero, showcase, carousel fallbacks): `node scripts/render/render-products.mjs <scene> <cameraAngleRadians> <px> <spp> <out.png>`. Env `VAR=<n>` selects a model variant, `CAM=dist,height,targetY,focal` overrides the camera. Preview helpers: `scripts/render/preview.mjs`, `scripts/render/sheet.mjs`. Software WebGL occasionally returns an empty frame; the script retries automatically.
 
-Kinds with no render yet (still the older SVG art): earbuds, microphone, mouse (a first attempt looked too blocky to ship), watch, controller. Scene 6 (mouse) exists in the shader but is not used.
+## Per-product renders (`public/products/`)
+Every one of the 25 catalogue products has its own model, baked at two angles (`<slug>-a.png`, `<slug>-b.png`, 1000px, transparent) by `scripts/render/bake-products.sh` (add a slug fragment to rebake one). Scene/variant per product is listed in that script; the inventory is in `docs/PRODUCT-IMAGE-INVENTORY.md`. These are original procedural CGI of generic, unbranded designs, not photographs and not manufacturer assets. Only genuine variants share a scene (headphones: open-back / ANC / gaming headset; keyboard 75% / 65%; lens 50 mm / 35 mm; power bank 20,000 / 10,000 mAh).
 
-## The one photograph still in use
-| File | Used for | Source | Creator | Licence |
-|---|---|---|---|---|
-| `public/photography/desk-lamp-render.jpg` | "Articulating desk lamp" listing | https://unsplash.com/photos/MSUXmdgq8nc | ObjectType RAW | Unsplash License (free commercial use, attribution optional, given anyway) |
-
-Visually inspected: no logos. It is a stand-in; it shows a generic lamp, not the listed product. It is a 3D render in a different lighting style from the rest, and should be replaced with a matching render or the client's photography.
-
-Earlier in this sprint, Unsplash photographs of headphones (Jason Leung) and a keyboard macro (Ritupon Baishya) were used and then **removed** in favour of the renders. Other Unsplash candidates (Zenit-E and FED cameras, a red-lit headset, console controllers) were rejected for visible brand marks.
+The Unsplash desk-lamp photograph was removed; there are no third-party images left in the catalogue.
 
 ## Replacing renders with real photography
-Add licensed or self-shot files under `public/photography/` and set `Product.images` in `src/modules/catalog/products.ts`; `ProductVisual` prefers `images`, then a render for the kind, then the SVG art.
+Add licensed or self-shot files under `public/photography/` and set `Product.images` in `src/modules/catalog/products.ts`; `ProductVisual` prefers `images`, then the per-product render in `public/products/`, then a per-kind render, then the SVG art.
 Shot brief for photography: dark charcoal seamless, soft key light upper left, rim light, 4:5 portrait for cards and 1:1 for the hero, unbranded products with no logos or text, contact shadow, second detail angle per product.

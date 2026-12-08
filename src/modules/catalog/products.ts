@@ -105,7 +105,6 @@ export const products: Product[] = [
     pricePaise: rupees(4999),
     stock: 13, isDemo: true, createdAt: "2026-02-27",
     art: { kind: "lamp", accent: "#e56a4c", tone: "ink", tile: "#f3e3a5" },
-    images: [{ src: "/photography/desk-lamp-render.jpg", alt: "Yellow articulating desk lamp on a yellow studio backdrop", credit: "Image: ObjectType RAW / Unsplash (stand-in)" }],
   },
   {
     id: "prod_010", slug: "led-monitor-light-bar", sku: "APO-DES-010",
