@@ -4,13 +4,14 @@ import { chromium } from "@playwright/test";
 import { writeFileSync } from "node:fs";
 import { FRAG } from "./scene.glsl.mjs";
 
+const VAR = +(process.env.VAR ?? 0); const CAM = (process.env.CAM ?? "0,0,0,0").split(",").map(Number);
 const [scene = "0", view = "0.5", size = "512", spp = "2", out = "/tmp/render.png"] = process.argv.slice(2);
 const W = +size, H = +size, TILE = 128;
 const browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--disable-gpu-watchdog"] });
 const page = await browser.newPage();
 await page.setContent("<canvas id=c></canvas>");
 const t0 = Date.now();
-const dataUrl = await page.evaluate(async ({ FRAG, W, H, TILE, scene, view, spp }) => {
+const dataUrl = await page.evaluate(async ({ FRAG, W, H, TILE, scene, view, spp, VAR, CAM }) => {
   const c = document.getElementById("c"); c.width = W; c.height = H;
   const gl = c.getContext("webgl2", { premultipliedAlpha: true, preserveDrawingBuffer: true, alpha: true });
   if (!gl) throw new Error("no webgl2");
@@ -27,6 +28,8 @@ const dataUrl = await page.evaluate(async ({ FRAG, W, H, TILE, scene, view, spp 
   gl.uniform1i(gl.getUniformLocation(pr, "uScene"), scene);
   gl.uniform1f(gl.getUniformLocation(pr, "uView"), view);
   gl.uniform1i(gl.getUniformLocation(pr, "uSpp"), spp);
+  gl.uniform1i(gl.getUniformLocation(pr, "uVar"), VAR);
+  gl.uniform4f(gl.getUniformLocation(pr, "uCam"), CAM[0], CAM[1], CAM[2], CAM[3]);
   const uTile = gl.getUniformLocation(pr, "uTileO");
   gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.enable(gl.SCISSOR_TEST);
@@ -36,7 +39,7 @@ const dataUrl = await page.evaluate(async ({ FRAG, W, H, TILE, scene, view, spp 
     await new Promise((r) => setTimeout(r, 0));
   }
   return c.toDataURL("image/png");
-}, { FRAG, W, H, TILE, scene: +scene, view: +view, spp: +spp });
+}, { FRAG, W, H, TILE, scene: +scene, view: +view, spp: +spp, VAR, CAM });
 writeFileSync(out, Buffer.from(dataUrl.split(",")[1], "base64"));
 console.log(`rendered ${out} ${W}x${H} spp${spp}^2 in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
 await browser.close();
