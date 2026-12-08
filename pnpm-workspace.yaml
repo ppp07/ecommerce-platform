@@ -2,6 +2,7 @@ allowBuilds:
   prisma: true
   '@prisma/engines': true
   sharp: false
+  esbuild: false # via tsx; prebuilt platform binary, its install script is not needed
   unrs-resolver: false
 minimumReleaseAgeExclude:
   - '@next/env@16.5.1'
