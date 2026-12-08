@@ -52,6 +52,7 @@ Requires Node 20.9+ (developed on 22).
 - [`docs/DATA-ARCHITECTURE.md`](docs/DATA-ARCHITECTURE.md): the original design notes for cart/wishlist sync, order snapshots, sessions and admin audit (now implemented; see the module docs below)
 - [`docs/DATABASE.md`](docs/DATABASE.md): Neon + Prisma catalogue schema, local setup, migrations, seeding, branch/expiry strategy
 - [`docs/AUTH.md`](docs/AUTH.md), [`docs/ADMIN.md`](docs/ADMIN.md), [`docs/SHOPPING.md`](docs/SHOPPING.md), [`docs/ORDERS.md`](docs/ORDERS.md): accounts, admin console, persistent cart/wishlist, test checkout and orders
+- [`docs/EMAIL.md`](docs/EMAIL.md): how email verification works, the local development inbox, and exactly what production email needs
 - [`docs/SECURITY.md`](docs/SECURITY.md): threat model, controls, tests and known limitations
 - [`docs/IMPLEMENTATION-REPORT-22-6-TO-22-10.md`](docs/IMPLEMENTATION-REPORT-22-6-TO-22-10.md): what was built in Days 22.6 to 22.10
 - [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md): GitHub and Vercel steps, environment variables

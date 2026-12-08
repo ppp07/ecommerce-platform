@@ -99,3 +99,16 @@ I did not run an ad-hoc script to count leftover rows in the Neon dev branch (it
 4. Real payments are out of scope: the checkout is a test and a CHECK constraint enforces it.
 5. Production `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` (https) must be set per environment.
 6. Nothing has been pushed or merged.
+
+## Addendum: email verification fix
+
+**What was wrong**
+1. In development a verification email was only written to `.data/outbox/*.json`. There was no way to read it, yet the UI said "We sent a verification link to <address>", so a real address never received anything and the flow looked broken.
+2. Better Auth's verification link is a stateless signed token: not stored in the database, not single-use (reuse silently succeeded), and it signed in whoever held the link. Link scanners that fetch URLs could also trigger it.
+3. Honest feedback was missing when no email provider is configured (production silently skipped sending).
+
+**What changed**: hashed, stored, single-use 24 h tokens (`src/lib/auth/email-verification.ts`); a confirmation page with a button (`/confirm-email`); Better Auth's own verify endpoint closed; a clearly labelled development inbox (`/dev/outbox`, 404 in production); honest messages on `/verify-email`; `emailMode()` in `src/lib/email`. Details and production setup: `docs/EMAIL.md`.
+
+**Tests added**: 8 journeys (`email-verification.spec.ts`: full flow, invalid/tampered tokens, expiry, reuse and 8-way race, resend replaces link, link verifies only its own account, inbox absent in production, unverified checkout) and 5 unit tests (`tests/db/email.spec.ts`: mode matrix, Resend request shape against a stubbed `fetch`, provider rejection leaks nothing, no token in logs). Full suites: 127 storefront, 23 DB, 57 journeys pass.
+
+**Not verified**: real inbox delivery. It needs a Resend API key and a verified sender domain, which do not exist yet.

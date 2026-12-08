@@ -17,7 +17,7 @@ Self-hosted **Better Auth 1.7** on Prisma + Neon. No third-party identity provid
 - `role` is `input: false`: clients can never set it. Roles change only through the bootstrap/promote scripts or an admin action.
 - `?next=` is restricted to same-origin relative paths.
 - Privacy notice acceptance is required at registration and timestamped; marketing consent is optional, off by default, and timestamped when given.
-- Email verification is required before checkout (`requireVerifiedUser`).
+- Email verification is required before checkout (`requireVerifiedUser`). Tokens are random, stored hashed, single-use and valid for 24 h; the link opens a confirmation page and never signs anyone in. See `EMAIL.md`.
 
 ## Email
 

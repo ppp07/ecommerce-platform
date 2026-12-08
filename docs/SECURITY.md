@@ -14,6 +14,7 @@ What is protected, how, where it is tested, and what is deliberately **not** cov
 ## Controls
 
 - **Authentication**: Better Auth, self-hosted. Passwords are hashed (scrypt, Better Auth default) and checked against `password-policy.ts`. Email verification is required before checkout.
+- **Email verification**: random 256-bit tokens, stored as SHA-256 hashes, 24 h expiry, atomically single-use, replaced on resend; the link opens a confirmation page and never signs anyone in, so link scanners cannot consume it; Better Auth's stateless verify endpoint is closed. See `EMAIL.md`.
 - **Roles**: `CUSTOMER`, `STAFF` (`product:read`, `inventory:adjust`, `order:read`, `order:update`), `ADMIN` (all). `role` is `input: false`, so it cannot be set through sign-up or profile update (mass assignment). There is **no public admin registration**; the first admin is created with `pnpm admin:bootstrap` (see `ADMIN.md`), which refuses a second bootstrap and never demotes the last admin.
 - **Sessions**: cookie-based, `HttpOnly`, `SameSite=Lax`, `Secure` over https, 7-day expiry refreshed daily, server-side revocation on sign-out and on password reset.
 - **CSRF**: Better Auth rejects mutating requests whose `Origin` is not trusted (including sign-out of a live session). Next.js compares `Origin` with `Host` for Server Actions. Both are tested with a forged foreign origin.
@@ -51,7 +52,7 @@ Elsewhere: forged Server Action replays by customer, anonymous and staff (with a
 4. **No multi-factor authentication, no per-account lockout** (only per-IP limits). No CAPTCHA.
 5. **No image upload**; products reference image paths under `/public`. This avoids an entire class of upload attacks until a storage design (with content scanning) exists.
 6. **Test checkout only.** `paymentMode='TEST'` is enforced by a CHECK constraint. Real payments need a gateway integration, signed webhooks, and a PCI scope review first.
-7. **Email**: without `RESEND_API_KEY` and a verified sender domain, mail goes to `.data/outbox/` (development only). Production needs both.
+7. **Email**: without `RESEND_API_KEY`, `EMAIL_FROM` and a verified sender domain, mail goes to `.data/outbox/` (development only; viewable at `/dev/outbox`, a 404 in production). Real delivery is untested until you configure Resend. See `EMAIL.md`.
 8. **The seed overwrites catalogue edits** made in the admin for seeded products (inventory rows are create-only). Do not run it against a database with real catalogue changes.
 
 ## Reporting
