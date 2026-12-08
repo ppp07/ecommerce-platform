@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { Prisma } from "@/generated/prisma/client";
 import { AuthError, assertUser } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
+import { reportIfForeign } from "@/lib/soc/ownership";
 import { MAX_ADDRESSES, addressSchema, profileSchema } from "./schemas";
 
 /**
@@ -77,7 +78,10 @@ export async function saveAddress(addressId: string | null, _prev: AccountResult
     });
   } catch (e) {
     if (e instanceof Error && e.message === "LIMIT") return fail(`You can save up to ${MAX_ADDRESSES} addresses. Delete one first.`);
-    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2025") return fail("That address does not exist.");
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2025") {
+      await reportIfForeign(u, "address", addressId);
+      return fail("That address does not exist.");
+    }
     throw e;
   }
   revalidatePath("/account/addresses");
@@ -99,7 +103,10 @@ export async function deleteAddress(addressId: unknown): Promise<AccountResult> 
     }
     return true;
   });
-  if (!removed) return fail("That address does not exist.");
+  if (!removed) {
+    await reportIfForeign(u, "address", addressId);
+    return fail("That address does not exist.");
+  }
   revalidatePath("/account/addresses");
   return { ok: true, message: "Address deleted." };
 }
@@ -115,7 +122,10 @@ export async function setDefaultAddress(addressId: unknown): Promise<AccountResu
     await tx.address.update({ where: { id: own.id }, data: { isDefault: true } });
     return true;
   });
-  if (!ok) return fail("That address does not exist.");
+  if (!ok) {
+    await reportIfForeign(u, "address", addressId);
+    return fail("That address does not exist.");
+  }
   revalidatePath("/account/addresses");
   return { ok: true, message: "Default address updated." };
 }

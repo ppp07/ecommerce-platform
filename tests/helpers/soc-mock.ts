@@ -11,7 +11,7 @@ export const KEY = "test-ingest-key-0123456789abcdef";
 /** Accepts every event: the 201 reply of the real endpoint. */
 export const accept: Handler = (s) => ({ status: 201, body: { accepted: s.events.length, duplicates: 0, rejected: 0, failed: 0, errors: [], errors_truncated: false } });
 
-export async function startMock(handler: Handler = accept) {
+export async function startMock(handler: Handler = accept, fixedPort = 0) {
   const seen: Seen[] = [];
   const server: Server = createServer((req: IncomingMessage, res: ServerResponse) => {
     const chunks: Buffer[] = [];
@@ -29,7 +29,7 @@ export async function startMock(handler: Handler = accept) {
       res.end(reply.body === undefined ? "" : JSON.stringify(reply.body));
     });
   });
-  await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
+  await new Promise<void>((r) => server.listen(fixedPort, "127.0.0.1", r));
   const port = (server.address() as AddressInfo).port;
   return {
     url: `http://127.0.0.1:${port}`,

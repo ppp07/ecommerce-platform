@@ -11,8 +11,12 @@ function key(): string {
 
 const hmac = (purpose: string, value: string, length: number) => createHmac("sha256", key()).update(`${purpose}\0${value}`).digest("hex").slice(0, length);
 
-/** Handle for an attempted login with no account behind it ("unknown-" + 16 hex). Case-insensitive on the email. */
-export const unknownAccountHandle = (email: string) => `unknown-${hmac("account", email.trim().toLowerCase(), 16)}`;
+/**
+ * Account handle ("acct-" + 16 hex), derived from the login email, case-insensitively. It is the SAME for failed and
+ * successful logins and for known and unknown accounts, so SOC-Lite can correlate "failures then success" for one
+ * account without ever receiving an email, and without APORIA looking anything up.
+ */
+export const accountHandle = (email: string) => `acct-${hmac("account", email.trim().toLowerCase(), 16)}`;
 
 /** Opaque, correlatable handle for a session. Derived from the session ROW id, never from the cookie value. */
 export const sessionRef = (sessionId: string) => hmac("session", sessionId, 16);

@@ -6,7 +6,7 @@ import { z } from "zod";
 import { EVENT_CATALOG, type EventKind, type MetaType, type Severity } from "./catalog";
 import type { RequestContext } from "./context";
 import { scrubText } from "./redact";
-import { sessionRef, unknownAccountHandle } from "./pseudonym";
+import { accountHandle, sessionRef } from "./pseudonym";
 
 /**
  * Builds ONE normalized security event. Pure: no network, no database, no logging, no clock besides `new Date()`.
@@ -122,8 +122,9 @@ export function buildSecurityEvent(kind: EventKind, input: BuildInput): BuildRes
   };
 
   // Account handle: an internal id, or a keyed hash. Never an email address.
-  if (input.userId) put("username", "s", input.userId.includes("@") ? unknownAccountHandle(input.userId) : input.userId);
-  else if (input.attemptedEmail) metadata.username = unknownAccountHandle(input.attemptedEmail);
+  // The email (attempted or the account's own) always wins so every event for one account shares one handle.
+  if (input.attemptedEmail) metadata.username = accountHandle(input.attemptedEmail);
+  else if (input.userId) put("username", "s", input.userId.includes("@") ? accountHandle(input.userId) : input.userId);
   if (input.sessionId) metadata.session_ref = sessionRef(input.sessionId);
 
   const ctx = input.ctx;

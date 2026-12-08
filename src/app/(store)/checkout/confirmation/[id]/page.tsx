@@ -6,6 +6,7 @@ import { OrderDetail } from "@/components/account/order-detail";
 import { CartRefresh } from "@/components/store/cart-refresh";
 import { buttonVariants } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth/session";
+import { reportIfForeign } from "@/lib/soc/ownership";
 import { getOrderForUser } from "@/modules/orders/server";
 
 export const metadata: Metadata = { title: "Order placed", robots: { index: false } };
@@ -14,7 +15,10 @@ export default async function ConfirmationPage({ params }: PageProps<"/checkout/
   const { id } = await params;
   const user = await requireUser(`/checkout/confirmation/${id}`);
   const order = await getOrderForUser(user.id, id); // another customer's order id is a 404
-  if (!order) notFound();
+  if (!order) {
+    await reportIfForeign(user, "order", id);
+    notFound();
+  }
   return (
     <section className="container-wide space-y-8 py-12 lg:py-16">
       <CartRefresh />

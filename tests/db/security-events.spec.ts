@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { expect, test } from "@playwright/test";
 
-import { EVENT_CATALOG, EVENT_KINDS, buildSecurityEvent, clientIpFrom, contextFromHeaders, unknownAccountHandle, type BuildResult, type EventKind } from "../../src/lib/security-events";
+import { EVENT_CATALOG, EVENT_KINDS, buildSecurityEvent, clientIpFrom, contextFromHeaders, accountHandle, type BuildResult, type EventKind } from "../../src/lib/security-events";
 
 /** Pure unit tests of the producer: no network, no database. */
 
@@ -116,20 +116,22 @@ test("sensitive material never appears in an event, however it is supplied", () 
   } finally { delete env.SOC_LITE_API_KEY; }
 });
 
-test("the account handle is never an email address; unknown accounts get a keyed, stable, case-insensitive handle", () => {
+test("the account handle is never an email address; accounts get a keyed, stable, case-insensitive handle", () => {
   const a = must(buildSecurityEvent("login_failed", { ctx, attemptedEmail: "Victim@Example.org" }));
   const b = must(buildSecurityEvent("login_failed", { ctx, attemptedEmail: "victim@example.org" }));
   const c = must(buildSecurityEvent("login_failed", { ctx, attemptedEmail: "other@example.org" }));
-  expect(a.event.metadata.username).toMatch(/^unknown-[0-9a-f]{16}$/);
+  expect(a.event.metadata.username).toMatch(/^acct-[0-9a-f]{16}$/);
   expect(a.event.metadata.username).toBe(b.event.metadata.username);
   expect(a.event.metadata.username).not.toBe(c.event.metadata.username);
   expect(JSON.stringify(a.event)).not.toMatch(/victim|example\.org/i);
+  const known = must(buildSecurityEvent("login_succeeded", { ctx, userId: "u_1", attemptedEmail: "VICTIM@example.org" }));
+  expect(known.event.metadata.username, "success and failure for one account share a handle").toBe(a.event.metadata.username);
   const odd = must(buildSecurityEvent("login_failed", { ctx, userId: "someone@example.org" }));
   expect(String(odd.event.metadata.username)).not.toContain("@");
   // The handle depends on a secret: a different key gives a different handle (not reversible by dictionary alone).
-  const before = unknownAccountHandle("x@example.org");
+  const before = accountHandle("x@example.org");
   env.SOC_PSEUDONYM_SECRET = "another-secret-value";
-  try { expect(unknownAccountHandle("x@example.org")).not.toBe(before); } finally { delete env.SOC_PSEUDONYM_SECRET; }
+  try { expect(accountHandle("x@example.org")).not.toBe(before); } finally { delete env.SOC_PSEUDONYM_SECRET; }
 });
 
 test("descriptions are fixed text: hostile user input cannot reach them or any non-allow-listed field", () => {

@@ -73,7 +73,7 @@ Exactly the fields SOC-Lite accepts, nothing else: `timestamp`, `category`, `act
 
 - **`description`** is a fixed sentence per event type. It never contains user input, so it cannot carry personal data or injected text.
 - **`metadata`** is allow-listed **per event type**: keys not on the list are dropped, strings are cut to 200 characters, and secret-shaped values are replaced by `[redacted]` (section 4.4).
-- **`username`** is always a pseudonymous account handle (APORIA's internal user id) or, when there is no account, `unknown-<16 hex>` = a keyed HMAC of the attempted login. **Never an email address.**
+- **`username`** is always `acct-<16 hex>`, a keyed HMAC (`SOC_PSEUDONYM_SECRET`, else the auth secret) of the lower-cased login email. It is identical for failed and successful logins and for known and unknown accounts, so SOC-Lite's failures-then-success rule correlates per account. **Never an email address.** To find the account behind a handle, run `pnpm soc:handle <email>` and compare (it needs the same secret).
 
 ### 4.2 Event catalogue
 
@@ -132,6 +132,30 @@ Passwords, password hashes, reset or verification tokens, session cookies or IDs
 Delivery **never claims success it did not get**: only a `2xx` with the row's index absent from `errors` marks it `SENT`. Duplicates are safe because SOC-Lite de-duplicates by (key, fingerprint) and the fingerprint is fixed at creation.
 
 Drain: after any request that produced an event, `after()` flushes a batch. `POST /api/internal/soc/drain` (protected by `CRON_SECRET`) lets a scheduler flush a backlog. Batches are ≤ 100 events and flushed every few seconds at most, well inside SOC-Lite's 600 events/min/key limit; the producer additionally throttles floods per (action, IP) so an attacker cannot turn APORIA into an event cannon.
+
+## 5a. Where each event is produced (23.4)
+
+All reporting is **fail-open** (a reporting error can never change a response) and runs after the outcome is known.
+
+| Event | Produced by | Notes |
+|---|---|---|
+| `login_succeeded`, `login_failed` | Better Auth `hooks.after` (`src/lib/auth/security-hooks.ts`) | Only 401s are reported as failures (a malformed request is not a credential guess). Same `acct-` handle for both, so SOC-Lite's failures-then-success rule works per account. |
+| `account_registered` | same hook, `/sign-up/email` success | Email *domain* and marketing opt-in only. Refused sign-ups (validation, duplicate email) are not events. |
+| `password_reset_requested/completed/failed` | same hook | A request is reported whether or not the account exists (the endpoint answers identically). |
+| `auth_rate_limited` | `src/app/api/auth/[...all]/route.ts` | Better Auth refuses before any hook runs, so the route wrapper reports HTTP 429s. |
+| `email_verified`, `email_verification_failed` | `confirmEmail` action | Fires on the single-use consume, never on merely opening the link. |
+| `admin_access_denied` | `requirePermissionPage` / `requireStaffPage` | Signed-in non-staff user on an admin page. Anonymous visitors are redirected by the proxy and are not events (ordinary scanning). One event per request (layout and page both authorize). |
+| `admin_action_denied` | `assertPermission` | A customer, or a session the server cannot match, calling an admin action. A request with no cookie at all never reaches the action (proxy gate). |
+| `customer_resource_access_denied` | order pages, `cancelMyOrder`, address actions, checkout address | Only when the id **exists under another account**. A mistyped or stale id is not an attempt. |
+| `admin_action` | after each admin transaction commits (`src/modules/admin/actions.ts`, `orders/actions.ts`) | Never inside the transaction, so a rollback or a refused change cannot report. Severity `medium` for archive, order cancel and stock removal. |
+| `checkout_failed` | `placeOrderAction` | Reason code only (`price_changed`, `out_of_stock`, `address`, ...). |
+| `checkout_flagged` | `src/lib/soc/domain.ts` | (a) the 3rd failed checkout by one account in 10 minutes; (b) a first order of at least ₹50,000 from an account under 15 minutes old. These heuristics live in APORIA because SOC-Lite has no e-commerce rules. They read the outbox, so they only run while SOC-Lite reporting is configured. |
+| `inventory_manipulation_attempt` | cart actions | Quantities the storefront cannot send: fractions, negatives, above the per-line cap of 10. |
+| `order_transition_rejected` | order actions | Illegal or forbidden transitions; `medium` when a customer attempts a staff-only one. Races (`CONFLICT`) are not reported. |
+
+Not instrumented, deliberately: ordinary browsing, coupons (there are none), payments (orders are test orders), session anomalies (no data to measure them).
+
+`metadata.path` is a route template (id-like segments become `{id}`), taken from a request header the proxy sets on private routes (`x-aporia-path`).
 
 ## 6. SOC-Lite setup an admin performs (no key is created by this code)
 

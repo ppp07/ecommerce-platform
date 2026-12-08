@@ -32,8 +32,25 @@ export function clientIpFrom(headers: Headers): string | null {
   return validIp(headers.get("x-real-ip"));
 }
 
+/** Header set by proxy.ts on private routes: the request pathname. Untrusted on other routes (the producer validates it). */
+export const PATH_HEADER = "x-aporia-path";
+
+/** Turns a pathname into a route template: id-like segments (uuid, cuid, long tokens) become {id}. */
+export function templatePath(pathname: string): string {
+  return pathname
+    .split("/")
+    .map((seg) => (/^[0-9a-f-]{16,}$/i.test(seg) || /^c[a-z0-9]{20,}$/.test(seg) || seg.length >= 24 ? "{id}" : seg))
+    .join("/");
+}
+
 export function contextFromHeaders(headers: Headers, extra: Pick<RequestContext, "method" | "path" | "statusCode"> = {}): RequestContext {
   const requestId = headers.get("x-vercel-id") ?? headers.get("x-request-id") ?? undefined;
+  const forwardedPath = headers.get(PATH_HEADER);
+  extra = {
+    ...extra,
+    path: extra.path ?? (forwardedPath && forwardedPath.startsWith("/") ? templatePath(forwardedPath.split(/[?#]/)[0]) : undefined),
+    method: extra.method ?? (headers.get("next-action") ? "POST" : undefined),
+  };
   return {
     ip: clientIpFrom(headers),
     userAgent: headers.get("user-agent") ?? undefined,
