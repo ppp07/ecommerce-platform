@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { SignOutButton } from "@/components/account/auth-forms";
 import { cn } from "@/lib/utils";
 
 const items = [
@@ -23,6 +24,7 @@ export function AccountNav() {
           </Link>
         );
       })}
+      <SignOutButton className="inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-mute hover:bg-sand hover:text-ink" />
     </nav>
   );
 }

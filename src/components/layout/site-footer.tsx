@@ -37,6 +37,11 @@ export function SiteFooter() {
                   Cart
                 </Link>
               </li>
+              <li>
+                <Link href="/privacy" className={linkClass}>
+                  Privacy
+                </Link>
+              </li>
             </ul>
           </nav>
         </div>

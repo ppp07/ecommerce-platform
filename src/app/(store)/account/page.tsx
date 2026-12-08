@@ -1,41 +1,28 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { PaymentBadge, StatusBadge } from "@/components/account/order-ui";
-import { Price } from "@/components/store/price";
 import { buttonVariants } from "@/components/ui/button";
-import { DEMO_ACCOUNT, ordersFor } from "@/modules/accounts/demo-customers";
+import { requireUser } from "@/lib/auth/session";
 
 export const metadata: Metadata = { title: "My account" };
 
-export default function AccountPage() {
-  const orders = ordersFor(DEMO_ACCOUNT.id);
+export default async function AccountPage() {
+  const user = await requireUser();
   return (
     <>
       <h1 className="display-lg text-display-lg">My account</h1>
       <section aria-labelledby="profile-title" className="rounded-(--radius-tile) bg-sand p-6">
-        <h2 id="profile-title" className="font-display text-xl font-bold">Profile (sample)</h2>
+        <h2 id="profile-title" className="font-display text-xl font-bold">Profile</h2>
         <dl className="mt-3 grid gap-2 sm:grid-cols-2">
-          <div><dt className="spec text-mute">Name</dt><dd>{DEMO_ACCOUNT.name}</dd></div>
-          <div><dt className="spec text-mute">Email</dt><dd>{DEMO_ACCOUNT.email}</dd></div>
+          <div><dt className="spec text-mute">Name</dt><dd>{user.name}</dd></div>
+          <div><dt className="spec text-mute">Email</dt><dd>{user.email} <span className="spec ml-1 rounded-full bg-ink px-2 py-0.5 text-ivory">{user.emailVerified ? "Verified" : "Not verified"}</span></dd></div>
+          <div><dt className="spec text-mute">Marketing email</dt><dd>{user.marketingConsent ? "Subscribed" : "Off"}</dd></div>
         </dl>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Link href="/login" className={buttonVariants({ variant: "outline", size: "sm" })}>Sign in</Link>
-          <Link href="/register" className={buttonVariants({ variant: "ghost", size: "sm" })}>Create account</Link>
-        </div>
       </section>
       <section aria-labelledby="recent-title">
-        <div className="flex items-baseline justify-between"><h2 id="recent-title" className="display-md text-display-md">Recent orders</h2><Link href="/account/orders" className="underline underline-offset-4">All orders</Link></div>
-        <ul className="mt-4 divide-y divide-line border-y border-line">
-          {orders.map((o) => (
-            <li key={o.id}>
-              <Link href={`/account/orders/${o.id}`} className="flex flex-wrap items-center justify-between gap-3 py-4 hover:bg-sand/60">
-                <span><span className="font-medium">{o.number}</span> <span className="spec text-mute">· {o.placedAt}</span></span>
-                <span className="flex items-center gap-2"><StatusBadge status={o.status} /><PaymentBadge status={o.paymentStatus} /><Price paise={o.totalPaise} /></span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <h2 id="recent-title" className="display-md text-display-md">Recent orders</h2>
+        <p className="mt-3 text-mute">No orders yet.</p>
+        <Link href="/shop" className={`${buttonVariants({ variant: "outline", size: "sm" })} mt-4`}>Browse the shop</Link>
       </section>
     </>
   );

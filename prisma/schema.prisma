@@ -116,3 +116,96 @@ model InventoryItem {
 
   @@map("inventory_items")
 }
+
+// ---------------------------------------------------------------------------------------------
+// Authentication (Better Auth, Prisma adapter). Model names must stay User/Session/Account/
+// Verification/RateLimit so the adapter finds the delegates; tables are snake_case via @@map.
+// Passwords are hashed by the library (scrypt) and live ONLY in accounts.password.
+// ---------------------------------------------------------------------------------------------
+
+model User {
+  id            String   @id
+  name          String
+  /// Stored lower-case. A unique index on lower(email) is added in the migration SQL.
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  /// CUSTOMER | STAFF | ADMIN (CHECK constraint in the migration). Never settable from the client.
+  role          String   @default("CUSTOMER")
+  phone         String?
+  /// Optional marketing consent: OFF by default, timestamped when granted.
+  marketingConsent   Boolean   @default(false)
+  marketingConsentAt DateTime?
+  /// Set server-side at registration: the user accepted the privacy notice.
+  privacyAcceptedAt  DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  sessions Session[]
+  accounts Account[]
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  ipAddress String?
+  userAgent String?
+  userId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  /// scrypt hash for providerId = "credential". Never selected by application queries.
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@map("accounts")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@index([expiresAt])
+  @@map("verifications")
+}
+
+/// Database-backed rate limiter (the app is serverless, so counters cannot live in memory).
+model RateLimit {
+  id          String @id @default(cuid())
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+
+  @@map("rate_limits")
+}

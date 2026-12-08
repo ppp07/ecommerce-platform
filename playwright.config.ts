@@ -17,10 +17,18 @@ export default defineConfig({
         url: `http://localhost:${PORT}`,
         reuseExistingServer: !process.env.CI,
         timeout: 240_000,
+        // Test-only values. BETTER_AUTH_SECRET here is a throwaway constant, never a real secret.
+        env: {
+          BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET ?? "e2e-only-secret-not-for-production-0123456789abcdef",
+          BETTER_AUTH_URL: `http://localhost:${PORT}`,
+          EMAIL_OUTBOX: "1", // write emails to .data/outbox instead of sending
+        },
       },
   projects: [
     { name: "desktop", testDir: "./tests/e2e", use: { ...devices["Desktop Chrome"], } },
     { name: "mobile", testDir: "./tests/e2e", use: { ...devices["Pixel 7"], } },
+    // Stateful end-to-end journeys (accounts, admin, cart, checkout). Real database, desktop browser.
+    { name: "journeys", testDir: "./tests/journeys", use: { ...devices["Desktop Chrome"] } },
     // Database-backed catalogue tests: `pnpm test:db` (Neon dev branch only; skipped without DATABASE_URL).
     { name: "db", testDir: "./tests/db" },
   ],
