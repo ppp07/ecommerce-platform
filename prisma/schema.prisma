@@ -18,6 +18,14 @@ enum ProductStatus {
   ARCHIVED  // hidden from the storefront, kept for order history
 }
 
+enum OrderStatus {
+  PENDING    // placed, not yet picked
+  PROCESSING // being prepared
+  SHIPPED
+  DELIVERED
+  CANCELLED  // stock returned to inventory
+}
+
 enum ImageKind {
   RENDER // original procedural 3D render (object-contain on the studio backdrop)
   PHOTO  // photograph (object-cover)
@@ -71,6 +79,7 @@ model Product {
   inventory InventoryItem?
   movements InventoryMovement[]
   cartItems     CartItem[]
+  orderItems    OrderItem[]
   wishlistItems WishlistItem[]
 
   @@index([status])
@@ -156,6 +165,7 @@ model User {
   cart      Cart?
   wishlist  WishlistItem[]
   addresses Address[]
+  orders    Order[]
   accounts Account[]
 
   @@map("users")
@@ -329,4 +339,83 @@ model Address {
 
   @@index([userId])
   @@map("addresses")
+}
+
+// ---------------------------------------------------------------------------------------------
+// Orders. TEST CHECKOUT ONLY: no payment is processed. paymentMode is always TEST and paymentStatus
+// always NOT_COLLECTED (enforced by CHECK), so nothing in the system can claim money was received.
+// Orders hold SNAPSHOTS (names, SKUs, unit prices, address) so later catalogue or profile edits never rewrite history.
+// ---------------------------------------------------------------------------------------------
+
+model Order {
+  id             String      @id @default(cuid())
+  /// Human-readable, unique, unguessable enough to not leak volume (APO-XXXXXXXX).
+  number         String      @unique
+  userId         String
+  status         OrderStatus @default(PENDING)
+  /// Client-generated key for one checkout attempt: submitting twice returns the same order.
+  idempotencyKey String
+  contactEmail   String
+  subtotalPaise  Int
+  shippingPaise  Int
+  /// GST already included in the total (informational).
+  taxPaise       Int
+  totalPaise     Int
+  paymentMode    String      @default("TEST")
+  paymentStatus  String      @default("NOT_COLLECTED")
+  shipName       String
+  shipPhone      String
+  shipLine1      String
+  shipLine2      String?
+  shipLandmark   String?
+  shipCity       String
+  shipState      String
+  shipPincode    String
+  cancelledAt    DateTime?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  user   User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+  items  OrderItem[]
+  events OrderEvent[]
+
+  @@unique([userId, idempotencyKey])
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@map("orders")
+}
+
+model OrderItem {
+  id             String  @id @default(cuid())
+  orderId        String
+  /// Kept as a reference for restocking; null if the product row is ever removed.
+  productId      String?
+  sku            String
+  name           String
+  brand          String
+  unitPricePaise Int
+  quantity       Int
+  lineTotalPaise Int
+
+  order   Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@map("order_items")
+}
+
+model OrderEvent {
+  id         String       @id @default(cuid())
+  orderId    String
+  fromStatus OrderStatus?
+  toStatus   OrderStatus
+  actorId    String?
+  actorEmail String?
+  note       String?
+  createdAt  DateTime     @default(now())
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, createdAt])
+  @@map("order_events")
 }

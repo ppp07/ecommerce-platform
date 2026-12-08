@@ -3,7 +3,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { PASSWORD, captureAction, newContext, register, registerVerified, replay, roleContext, signIn, tamper } from "../helpers/auth";
 import { cleanupTestData, testDb, testSku, uniqueEmail } from "../helpers/db";
 
-test.afterAll(cleanupTestData);
+test.afterAll(() => cleanupTestData());
 
 const P1 = { id: "prod_001", name: "Open-back studio headphones" };
 const P2 = { id: "prod_002", name: "" };

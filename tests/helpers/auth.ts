@@ -77,7 +77,7 @@ export async function captureAction(page: Page, trigger: () => Promise<void>, ma
     } else await route.continue();
   });
   await trigger();
-  await expect.poll(() => captured).toBeTruthy();
+  await expect.poll(() => captured, { timeout: 20_000 }).toBeTruthy(); // cart adds fire after a fly-to-cart animation
   await page.unroute("**/*");
   return captured!;
 }

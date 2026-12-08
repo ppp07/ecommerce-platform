@@ -43,7 +43,7 @@ test("product page has specs, demo notice and unknown slugs 404", async ({ page 
 test("cart drawer, quantity and remove", async ({ page }) => {
   await page.goto("/shop");
   await page.getByRole("button", { name: "Add Open-back studio headphones to cart" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "added to your preview cart" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "added to your cart" })).toBeVisible();
   await page.goto("/cart");
   await expect(page.getByText("Open-back studio headphones").first()).toBeVisible();
   await page.getByRole("button", { name: /remove/i }).first().click();

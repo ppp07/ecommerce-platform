@@ -32,26 +32,41 @@ export const randomIp = () => `10.${Math.floor(Math.random() * 250) + 1}.${Math.
  * Removes ONLY test accounts (emails at TEST_DOMAIN) and everything they own. Orders are restocked first,
  * so inventory on the dev branch is exactly what it was before the test ran.
  */
-export async function cleanupTestData(): Promise<void> {
+export async function cleanupTestData(opts: { all?: boolean } = {}): Promise<void> {
   const db = testDb();
   // Only this worker's accounts (pid in the address) plus stale ones from crashed runs (older than 1 hour),
   // so parallel workers never delete each other's in-flight users.
   const stale = new Date(Date.now() - 3_600_000);
   const users = await db.user.findMany({
-    where: { email: { endsWith: `@${TEST_DOMAIN}` }, OR: [{ email: { contains: `-p${process.pid}-` } }, { createdAt: { lt: stale } }] },
+    where: { email: { endsWith: `@${TEST_DOMAIN}` }, ...(opts.all ? {} : { OR: [{ email: { contains: `-p${process.pid}-` } }, { createdAt: { lt: stale } }] }) },
     select: { id: true },
   });
   // Products created by tests carry a SKU of the form TST-<pid>-...; they cascade to images, specs, stock, movements.
-  await db.product.deleteMany({ where: { OR: [{ sku: { startsWith: `TST-${process.pid}-` } }, { sku: { startsWith: "TST-" }, createdAt: { lt: stale } }] } });
-  await db.category.deleteMany({ where: { slug: { startsWith: `tst-${process.pid}-` }, products: { none: {} } } });
-  await db.auditLog.deleteMany({ where: { actorEmail: { endsWith: `@${TEST_DOMAIN}` }, OR: [{ actorEmail: { contains: `-p${process.pid}-` } }, { createdAt: { lt: stale } }] } });
+  const mine = opts.all ? {} : { OR: [{ sku: { startsWith: `TST-${process.pid}-` } }, { createdAt: { lt: stale } }] };
+  await db.product.deleteMany({ where: { sku: { startsWith: "TST-" }, ...mine } });
+  await db.category.deleteMany({ where: { slug: { startsWith: opts.all ? "tst-" : `tst-${process.pid}-` }, products: { none: {} } } });
+  await db.auditLog.deleteMany({ where: { actorEmail: { endsWith: `@${TEST_DOMAIN}` }, ...(opts.all ? {} : { OR: [{ actorEmail: { contains: `-p${process.pid}-` } }, { createdAt: { lt: stale } }] }) } });
   const ids = users.map((u) => u.id);
   if (ids.length === 0) return;
   await cleanupOrders(ids);
   await db.user.deleteMany({ where: { id: { in: ids } } });
 }
 
-/** Replaced with real order cleanup (restocking) when the orders tables arrive in Stage 22.9. */
+/**
+ * Deletes test users' orders. Orders that still hold stock (not cancelled) are restocked first, so inventory on
+ * the dev branch is exactly what it was before the test ran. Only orders of the given (test) users are touched.
+ */
 export async function cleanupOrders(userIds: string[]): Promise<void> {
-  void userIds;
+  const db = testDb();
+  const orders = await db.order.findMany({ where: { userId: { in: userIds } }, include: { items: true } });
+  for (const o of orders) {
+    if (o.status !== "CANCELLED") {
+      for (const i of o.items) {
+        if (i.productId) await db.inventoryItem.updateMany({ where: { productId: i.productId }, data: { quantity: { increment: i.quantity } } });
+      }
+    }
+  }
+  await db.order.deleteMany({ where: { userId: { in: userIds } } });
+  // Restocking by hand leaves ledger rows from the test's own orders: remove those for test actors only.
+  await db.inventoryMovement.deleteMany({ where: { actorId: { in: userIds } } });
 }

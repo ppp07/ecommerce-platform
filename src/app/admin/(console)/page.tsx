@@ -1,19 +1,24 @@
 import Link from "next/link";
 
 import { AdminHeader, Card, Metric } from "@/components/admin/ui";
+import { formatINR } from "@/lib/money";
 import { requireStaffPage } from "@/lib/auth/session";
 import { can } from "@/lib/permissions";
-import { catalogueStats, listAdminProducts, recentAudit } from "@/modules/admin/queries";
+import { StatusBadge } from "@/components/account/order-ui";
+import { Price } from "@/components/store/price";
+import { catalogueStats, listAdminProducts, orderStats, recentAudit, recentOrders } from "@/modules/admin/queries";
 
 export const metadata = { title: "Overview" };
 const when = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" });
 
 export default async function AdminOverview() {
   const user = await requireStaffPage();
-  const [stats, attention, audit] = await Promise.all([
+  const [stats, attention, audit, orders, recent] = await Promise.all([
     catalogueStats(),
     listAdminProducts({ low: true, status: "PUBLISHED" }),
     can(user.role, "audit:read") ? recentAudit(10) : Promise.resolve([]),
+    orderStats(),
+    recentOrders(),
   ]);
   return (
     <>
@@ -23,8 +28,27 @@ export default async function AdminOverview() {
         <Metric label="Units on hand" value={stats.units.toLocaleString("en-IN")} note="published products" />
         <Metric label="Low stock" value={String(stats.low)} note="at or under threshold" />
         <Metric label="Sold out" value={String(stats.soldOut)} note="nothing available" />
+        <Metric label="Orders" value={String(orders.total)} note={`${orders.pending} pending · ${orders.processing} processing`} />
+        <Metric label="Test order value" value={formatINR(orders.valuePaise)} note="excludes cancelled · no payments taken" />
       </section>
       <div className="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-[1.2fr_1fr]">
+        <section aria-labelledby="recent-orders">
+          <h2 id="recent-orders" className="mb-3 font-display text-xl font-bold">Recent orders</h2>
+          <Card className="p-0">
+            {recent.length === 0 ? <p className="px-5 py-4 text-mute">No orders yet.</p> : (
+              <ul className="divide-y divide-line">
+                {recent.map((o) => (
+                  <li key={o.id}>
+                    <Link href={`/admin/orders/${o.id}`} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 hover:bg-sand/60">
+                      <span className="font-medium">{o.number}</span>
+                      <span className="flex items-center gap-2"><StatusBadge status={o.status} /><Price paise={o.totalPaise} /></span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+        </section>
         <section aria-labelledby="inventory">
           <h2 id="inventory" className="mb-3 font-display text-xl font-bold">Inventory: needs attention</h2>
           <Card className="p-0">

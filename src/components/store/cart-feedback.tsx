@@ -125,7 +125,7 @@ export function CartFeedbackProvider({ children }: { children: React.ReactNode }
               className="on-ink pointer-events-auto flex max-w-sm items-center gap-4 rounded-(--radius-tile) bg-ink p-4 text-ivory shadow-xl"
             >
               <p className="text-sm">
-                <b className="font-semibold">{toast.name}</b> added to your preview cart. Checkout arrives in a later milestone.
+                <b className="font-semibold">{toast.name}</b> added to your cart.
               </p>
               <Link href="/cart" className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-lime px-4 text-sm font-medium text-ink hover:bg-ivory">
                 View cart

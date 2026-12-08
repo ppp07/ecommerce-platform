@@ -81,7 +81,7 @@ test.describe("product cards", () => {
     await expect(cart).toHaveAttribute("aria-label", "Cart, 0 items");
     await page.getByRole("button", { name: /^Add Open-back studio headphones to cart/ }).click();
     await expect(cart).toHaveAttribute("aria-label", "Cart, 1 item", { timeout: 4000 });
-    await expect(page.getByRole("status")).toContainText("added to your preview cart");
+    await expect(page.getByRole("status")).toContainText("added to your cart");
     await expect(page.getByRole("status").getByRole("link", { name: "View cart" })).toBeVisible();
   });
 });

@@ -4,7 +4,7 @@ import { PASSWORD, newContext, register, signIn, verifyEmail } from "../helpers/
 import { cleanupTestData, randomIp, testDb, uniqueEmail } from "../helpers/db";
 import { linkIn, waitForEmail } from "../helpers/mail";
 
-test.afterAll(cleanupTestData);
+test.afterAll(() => cleanupTestData());
 
 test.describe("registration, verification, sessions", () => {
   test("register, verify by email, sign out, sign back in; the session survives reloads", async ({ browser }) => {

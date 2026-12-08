@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { captureAction, newContext, replay, roleContext, signIn, PASSWORD, register } from "../helpers/auth";
 import { cleanupTestData, testDb, testSku, uniqueEmail } from "../helpers/db";
 
-test.afterAll(cleanupTestData);
+test.afterAll(() => cleanupTestData());
 
 const qty = async (id: string) => (await testDb().inventoryItem.findUniqueOrThrow({ where: { productId: id } })).quantity;
 const IMAGE = "/products/10000-mah-slim-power-bank-a.png | Slim power bank, front view";

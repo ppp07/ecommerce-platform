@@ -30,7 +30,7 @@ export function CartDrawer() {
               <X className="size-6" aria-hidden="true" />
             </Dialog.Close>
           </div>
-          <Dialog.Description className="sr-only">Items in your preview cart, with quantity controls.</Dialog.Description>
+          <Dialog.Description className="sr-only">Items in your cart, with quantity controls.</Dialog.Description>
 
           <div className="flex-1 overflow-y-auto px-5">
             <p className="spec my-4 rounded-(--radius-card) bg-sand px-3 py-2 text-mute">
@@ -63,10 +63,10 @@ export function CartDrawer() {
                 <Link href="/cart" onClick={close} className={buttonVariants({ variant: "outline", size: "md" })}>
                   View full cart
                 </Link>
-                <button type="button" disabled className={cn(buttonVariants({ size: "md" }))} aria-describedby="checkout-note">
+                <Link href="/checkout" onClick={close} className={cn(buttonVariants({ size: "md" }))} aria-describedby="checkout-note">
                   Checkout
-                </button>
-                <p id="checkout-note" className="spec text-center text-mute">Checkout arrives in a later milestone.</p>
+                </Link>
+                <p id="checkout-note" className="spec text-center text-mute">Test checkout: no payment is taken.</p>
               </div>
             </div>
           )}

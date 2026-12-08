@@ -44,3 +44,15 @@ export async function catalogueStats() {
     units: inv.reduce((n, i) => n + i.quantity, 0),
   };
 }
+
+export async function orderStats() {
+  const db = getDb();
+  const [byStatus, value] = await Promise.all([
+    db.order.groupBy({ by: ["status"], _count: true }),
+    db.order.aggregate({ where: { status: { not: "CANCELLED" } }, _sum: { totalPaise: true } }),
+  ]);
+  const count = (st: string) => byStatus.find((b) => b.status === st)?._count ?? 0;
+  return { total: byStatus.reduce((n, b) => n + b._count, 0), pending: count("PENDING"), processing: count("PROCESSING"), valuePaise: value._sum.totalPaise ?? 0 };
+}
+
+export const recentOrders = (take = 6) => getDb().order.findMany({ orderBy: { createdAt: "desc" }, take, select: { id: true, number: true, status: true, totalPaise: true, contactEmail: true } });
