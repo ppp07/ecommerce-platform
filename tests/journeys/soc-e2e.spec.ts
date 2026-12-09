@@ -218,7 +218,7 @@ test("health route is staff-only and exposes no secrets; the drain route stays c
   expect(res.status()).toBe(200);
   const text = await res.text();
   const body = JSON.parse(text);
-  expect(body).toMatchObject({ state: "on", environment: "test", endpointHost: "127.0.0.1:18090" });
+  expect(body).toMatchObject({ state: "on", environment: "test", endpointHost: new URL(process.env.SOC_E2E_URL ?? "http://127.0.0.1:18090").host });
   for (const secret of [file("SOC_E2E_KEY_FILE"), file("SOC_E2E_CRON_FILE")]) expect(text).not.toContain(secret);
   console.log(`EVIDENCE health: state=${body.state} outbox=${JSON.stringify(body.outbox?.byStatus ?? body.outbox)}`);
   await anon.close(); await cust.ctx.close(); await adm.ctx.close();
