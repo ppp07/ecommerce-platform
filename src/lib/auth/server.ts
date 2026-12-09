@@ -8,6 +8,7 @@ import { sendEmail } from "@/lib/email";
 import { resetPasswordEmail, verificationEmail } from "@/lib/email/templates";
 import { confirmationLink, issueVerificationToken } from "./email-verification";
 import { validatePassword } from "./password-policy";
+import { authSecurityHook } from "./security-hooks";
 
 /**
  * Better Auth, self-hosted: users, sessions, accounts and verification tokens live in our Neon database.
@@ -108,6 +109,7 @@ function createAuth() {
           if (problem) throw new APIError("BAD_REQUEST", { message: problem });
         }
       }),
+      after: authSecurityHook,
     },
 
     databaseHooks: {

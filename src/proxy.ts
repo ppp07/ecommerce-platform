@@ -17,7 +17,10 @@ export function proxy(request: NextRequest) {
     redirect.headers.set("Cache-Control", "private, no-store");
     return redirect;
   }
-  const res = NextResponse.next();
+  // The pathname (no query) travels as a request header so security events can name the route they came from.
+  const forwarded = new Headers(request.headers);
+  forwarded.set("x-aporia-path", pathname);
+  const res = NextResponse.next({ request: { headers: forwarded } });
   res.headers.set("Cache-Control", "private, no-store");
   return res;
 }

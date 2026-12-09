@@ -1,6 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 3100;
+// `pnpm test:soc` points the app at a local receiver (tests/helpers/soc-mock.ts) so security events can be observed on the wire.
+const SOC_MOCK_PORT = 18991;
 
 export default defineConfig({
   globalTeardown: "./tests/helpers/global-teardown.ts",
@@ -25,6 +27,7 @@ export default defineConfig({
           BETTER_AUTH_URL: `http://localhost:${PORT}`,
           EMAIL_OUTBOX: "1", // write emails to .data/outbox instead of sending
           DATABASE_POOL_MAX: "20", // journeys fire bursts of concurrent requests
+          ...(process.env.PW_SOC ? { SOC_LITE_URL: `http://127.0.0.1:${SOC_MOCK_PORT}`, SOC_LITE_API_KEY: "test-ingest-key-0123456789abcdef", SOC_LITE_ENV: "test" } : {}),
         },
       },
   projects: [

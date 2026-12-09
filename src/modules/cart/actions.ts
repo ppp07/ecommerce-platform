@@ -5,6 +5,8 @@ import { z } from "zod";
 import { AuthError, assertUser } from "@/lib/auth/session";
 import { MAX_WISHLIST, listWishlist, mergeWishlist, setWishlisted } from "@/modules/wishlist/server";
 import { cartAdd, cartClear, cartMerge, cartRemove, cartSetQty, getCartSnapshot, type CartSnapshot } from "./server";
+import { getCurrentUser } from "@/lib/auth/session";
+import { reportImpossibleQuantity } from "@/lib/soc/domain";
 import { MAX_QTY_PER_LINE } from "./types";
 
 /**
@@ -29,17 +31,28 @@ async function run<T extends { ok: true }>(fn: (userId: string) => Promise<T>): 
 
 const bad = { ok: false as const, error: "That request was not valid." };
 
+/** The storefront only ever sends whole numbers within the per-line cap, so anything else is a hand-made request. */
+async function impossible(productId: unknown, requested: unknown) {
+  if (typeof requested === "number" || typeof requested === "string") {
+    const user = await getCurrentUser().catch(() => null);
+    await reportImpossibleQuantity(user, productId, typeof requested === "number" ? requested : Number(requested), MAX_QTY_PER_LINE);
+  }
+  return bad;
+}
+
 export const fetchCart = async (): Promise<CartResult> => run(async (u) => ({ ok: true as const, cart: await getCartSnapshot(u) }));
 
 export async function addToCart(id: unknown, n: unknown): Promise<CartResult> {
   const p = productId.safeParse(id), q = qty.safeParse(n);
-  if (!p.success || !q.success || q.data < 1) return bad;
+  if (!q.success || q.data < 1) return impossible(id, n);
+  if (!p.success) return bad;
   return run(async (u) => ({ ok: true as const, cart: await cartAdd(u, p.data, q.data) }));
 }
 
 export async function setCartQty(id: unknown, n: unknown): Promise<CartResult> {
   const p = productId.safeParse(id), q = qty.safeParse(n);
-  if (!p.success || !q.success) return bad;
+  if (!q.success) return impossible(id, n);
+  if (!p.success) return bad;
   return run(async (u) => ({ ok: true as const, cart: await cartSetQty(u, p.data, q.data) }));
 }
 

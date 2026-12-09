@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { AuthError, assertPermission, assertUser, assertVerifiedUser } from "@/lib/auth/session";
+import { reportAdminAction, reportCheckoutFailed, reportOrderPlaced, reportOrderTransitionRejected } from "@/lib/soc/domain";
+import { reportIfForeign } from "@/lib/soc/ownership";
 import { CATALOGUE_TAG } from "@/modules/catalog/repository";
 import { CheckoutError, TransitionFailure, placeOrder, transitionOrder } from "./server";
 import { isOrderStatus } from "./transitions";
@@ -33,7 +35,10 @@ export async function placeOrderAction(_prev: OrderActionResult | null, fd: Form
     throw e;
   }
   const parsed = placeSchema.safeParse({ addressId: fd.get("addressId"), idempotencyKey: fd.get("idempotencyKey"), expectedTotalPaise: fd.get("expectedTotalPaise") });
-  if (!parsed.success) return { ok: false, error: "Choose a delivery address and try again.", code: "ADDRESS" };
+  if (!parsed.success) {
+    await reportCheckoutFailed(user, "invalid_input");
+    return { ok: false, error: "Choose a delivery address and try again.", code: "ADDRESS" };
+  }
 
   let orderId: string;
   try {
@@ -41,24 +46,34 @@ export async function placeOrderAction(_prev: OrderActionResult | null, fd: Form
     orderId = res.orderId;
     if (res.created) refreshStock(res.productSlugs);
   } catch (e) {
+    if (e instanceof CheckoutError) {
+      await reportCheckoutFailed(user, e.code);
+      if (e.code === "ADDRESS") await reportIfForeign(user, "address", parsed.data.addressId);
+    }
     if (e instanceof CheckoutError) return { ok: false, error: e.message, code: e.code, totalPaise: typeof e.detail?.totalPaise === "number" ? e.detail.totalPaise : undefined };
     throw e;
   }
+  await reportOrderPlaced(user, orderId);
   revalidatePath("/account/orders");
   redirect(`/checkout/confirmation/${orderId}`);
 }
 
 export async function cancelMyOrder(orderId: unknown): Promise<OrderActionResult> {
   if (typeof orderId !== "string" || !orderId) return { ok: false, error: "That order does not exist." };
+  let user: Awaited<ReturnType<typeof assertUser>> | undefined;
   try {
-    const user = await assertUser();
+    user = await assertUser();
     const res = await transitionOrder(orderId, "CANCELLED", { id: user.id, email: user.email, kind: "customer" }, { ownerId: user.id });
     refreshStock(res.productSlugs);
     revalidatePath("/account/orders");
     return { ok: true, message: "Order cancelled. The items are back in stock." };
   } catch (e) {
     if (e instanceof AuthError) return { ok: false, error: "Sign in again to continue." };
-    if (e instanceof TransitionFailure) return { ok: false, error: e.message, code: e.code };
+    if (e instanceof TransitionFailure) {
+      if (user && e.code === "NOT_FOUND") await reportIfForeign(user, "order", orderId);
+      else if (user && e.code !== "CONFLICT") await reportOrderTransitionRejected(user, "customer", orderId, "CANCELLED", e.code);
+      return { ok: false, error: e.message, code: e.code };
+    }
     throw e;
   }
 }
@@ -66,9 +81,11 @@ export async function cancelMyOrder(orderId: unknown): Promise<OrderActionResult
 /** Staff status change (order:update). */
 export async function updateOrderStatus(orderId: unknown, to: unknown): Promise<OrderActionResult> {
   if (typeof orderId !== "string" || !orderId || !isOrderStatus(to)) return { ok: false, error: "That request was not valid." };
+  let actor: Awaited<ReturnType<typeof assertPermission>> | undefined;
   try {
-    const actor = await assertPermission("order:update");
+    actor = await assertPermission("order:update");
     const res = await transitionOrder(orderId, to, { id: actor.id, email: actor.email, kind: "admin" });
+    await reportAdminAction(actor, `order.${to.toLowerCase()}`, "order", orderId, to === "CANCELLED" ? "medium" : undefined);
     if (to === "CANCELLED") refreshStock(res.productSlugs);
     revalidatePath("/admin/orders");
     revalidatePath(`/admin/orders/${orderId}`);
@@ -76,7 +93,10 @@ export async function updateOrderStatus(orderId: unknown, to: unknown): Promise<
     return { ok: true, message: `Order marked ${to.toLowerCase()}.` };
   } catch (e) {
     if (e instanceof AuthError) return { ok: false, error: e.code === "UNAUTHENTICATED" ? "Sign in again to continue." : "You do not have permission to do that." };
-    if (e instanceof TransitionFailure) return { ok: false, error: e.message, code: e.code };
+    if (e instanceof TransitionFailure) {
+      if (actor && e.code !== "CONFLICT" && e.code !== "NOT_FOUND") await reportOrderTransitionRejected(actor, "admin", orderId, to, e.code);
+      return { ok: false, error: e.message, code: e.code };
+    }
     throw e;
   }
 }

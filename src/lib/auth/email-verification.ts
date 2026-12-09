@@ -35,20 +35,23 @@ export async function isVerificationTokenValid(token: unknown): Promise<boolean>
 }
 
 /**
- * Marks the token's user as verified and burns the token. Returns false for an unknown, expired or already used token.
+ * Marks the token's user as verified and burns the token. Returns null for an unknown, expired or already used token,
+ * else who was verified (the caller reports it; the email is only ever hashed into a handle).
  * The delete-by-id is the single-use guard: of two concurrent requests only one sees `count === 1`.
  */
-export async function consumeVerificationToken(token: unknown): Promise<boolean> {
-  if (!looksLikeToken(token)) return false;
+export async function consumeVerificationToken(token: unknown): Promise<{ userId: string; email: string } | null> {
+  if (!looksLikeToken(token)) return null;
   const db = getDb();
   return db.$transaction(async (tx) => {
     const row = await tx.verification.findFirst({ where: { identifier: PREFIX + hash(token), expiresAt: { gt: new Date() } } });
-    if (!row) return false;
+    if (!row) return null;
     const burned = await tx.verification.deleteMany({ where: { id: row.id } });
-    if (burned.count !== 1) return false;
+    if (burned.count !== 1) return null;
     const updated = await tx.user.updateMany({ where: { id: row.value }, data: { emailVerified: true } });
     await tx.verification.deleteMany({ where: { identifier: { startsWith: PREFIX }, value: row.value } });
-    return updated.count === 1;
+    if (updated.count !== 1) return null;
+    const user = await tx.user.findUnique({ where: { id: row.value }, select: { email: true } });
+    return user ? { userId: row.value, email: user.email } : null;
   });
 }
 

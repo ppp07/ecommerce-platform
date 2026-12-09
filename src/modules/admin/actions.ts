@@ -7,6 +7,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import { Prisma } from "@/generated/prisma/client";
 import { AuthError, assertPermission, type SessionUser } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
+import { reportAdminAction } from "@/lib/soc/domain";
 import { getCollection } from "@/lib/collections";
 import type { Permission } from "@/lib/permissions";
 import { CATALOGUE_TAG } from "@/modules/catalog/repository";
@@ -107,6 +108,7 @@ export async function createProduct(_prev: ActionResult | null, fd: FormData): P
     throw e;
   }
   refreshStorefront();
+  await reportAdminAction(actor, "product.create", "product", id);
   return { ok: true, message: "Product created as a draft. Publish it when it is ready.", id };
 }
 
@@ -142,6 +144,7 @@ export async function updateProduct(productId: string, _prev: ActionResult | nul
     throw e;
   }
   refreshStorefront();
+  await reportAdminAction(actor, "product.update", "product", existing.id);
   return { ok: true, message: "Product saved.", id: existing.id };
 }
 
@@ -162,6 +165,7 @@ export async function setProductStatus(productId: string, status: "DRAFT" | "PUB
     await writeAudit(tx, actor, `product.${status.toLowerCase()}`, "product", product.id, { from: product.status, to: status });
   });
   refreshStorefront();
+  await reportAdminAction(actor, `product.${status.toLowerCase()}`, "product", product.id, status === "ARCHIVED" ? "medium" : undefined);
   return { ok: true, message: status === "PUBLISHED" ? "Published to the storefront." : status === "ARCHIVED" ? "Archived. It is hidden from the storefront and kept for order history." : "Moved back to draft." };
 }
 
@@ -191,6 +195,7 @@ export async function saveCategory(categoryId: string | null, _prev: ActionResul
     throw e;
   }
   refreshStorefront();
+  await reportAdminAction(actor, categoryId ? "category.update" : "category.create", "category", categoryId);
   return { ok: true, message: "Category saved." };
 }
 
@@ -219,6 +224,7 @@ export async function setInventory(_prev: ActionResult | null, fd: FormData): Pr
     return fail(`${cur.reserved} units are reserved by open orders, so stock cannot go below ${cur.reserved}.`, { quantity: "Below reserved units." });
   }
   refreshStorefront();
+  await reportAdminAction(actor, "inventory.set", "product", productId, quantity < expected ? "medium" : undefined);
   return { ok: true, message: `Stock set to ${quantity}.` };
 }
 
@@ -242,6 +248,7 @@ export async function adjustInventory(_prev: ActionResult | null, fd: FormData):
   });
   if (after === null) return fail("Not enough stock to remove that many units (or the product has no stock record).");
   refreshStorefront();
+  await reportAdminAction(actor, "inventory.adjust", "product", productId, delta < 0 ? "medium" : undefined);
   return { ok: true, message: `Stock is now ${after}.` };
 }
 
@@ -255,5 +262,6 @@ export async function setLowStockThreshold(_prev: ActionResult | null, fd: FormD
     await tx.inventoryItem.update({ where: { productId: parsed.data.productId }, data: { lowStockThreshold: parsed.data.lowStockThreshold } });
     await writeAudit(tx, actor, "inventory.threshold", "product", parsed.data.productId, { threshold: parsed.data.lowStockThreshold });
   });
+  await reportAdminAction(actor, "inventory.threshold", "product", parsed.data.productId);
   return { ok: true, message: "Low-stock threshold saved." };
 }

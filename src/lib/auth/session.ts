@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 
 import { can, isRole, isStaffRole, type Permission, type Role } from "@/lib/permissions";
+import { reportSecurityEvent, requestContext } from "@/lib/soc/emit";
 import { getAuth } from "./server";
 
 /**
@@ -41,6 +42,24 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
   };
 });
 
+/**
+ * Authorization-failure reporting. A layout and its page both authorize, so one denied request would report twice:
+ * the per-request cache keeps it to one event per (kind, user). Fail-open and never awaited by callers' logic.
+ */
+const reported = cache(() => new Set<string>());
+async function reportDenied(kind: "admin_access_denied" | "admin_action_denied", user: SessionUser | null, extra: { permission?: string; reason: string }) {
+  try {
+    const key = `${kind}|${user?.id ?? "anon"}`;
+    const seen = reported();
+    if (seen.has(key)) return;
+    seen.add(key);
+    const ctx = await requestContext();
+    await reportSecurityEvent(kind, { ctx, userId: user?.id, attemptedEmail: user?.email, reason: extra.reason, meta: { role: user?.role, permission: extra.permission } });
+  } catch {
+    // never affect the authorization decision
+  }
+}
+
 /* ---- Pages and layouts: redirect or 404 ---- */
 
 export async function requireUser(next = "/account"): Promise<SessionUser> {
@@ -59,14 +78,20 @@ export async function requireVerifiedUser(next = "/checkout"): Promise<SessionUs
 export async function requirePermissionPage(permission: Permission): Promise<SessionUser> {
   const user = await getCurrentUser();
   if (!user) redirect("/admin/login");
-  if (!can(user.role, permission)) notFound();
+  if (!can(user.role, permission)) {
+    await reportDenied("admin_access_denied", user, { reason: "forbidden", permission });
+    notFound();
+  }
   return user;
 }
 
 export async function requireStaffPage(): Promise<SessionUser> {
   const user = await getCurrentUser();
   if (!user) redirect("/admin/login");
-  if (!isStaffRole(user.role)) notFound();
+  if (!isStaffRole(user.role)) {
+    await reportDenied("admin_access_denied", user, { reason: "forbidden" });
+    notFound();
+  }
   return user;
 }
 
@@ -85,7 +110,14 @@ export async function assertVerifiedUser(): Promise<SessionUser> {
 }
 
 export async function assertPermission(permission: Permission): Promise<SessionUser> {
-  const user = await assertUser();
-  if (!can(user.role, permission)) throw new AuthError("FORBIDDEN");
+  const user = await getCurrentUser();
+  if (!user) {
+    await reportDenied("admin_action_denied", null, { reason: "unauthenticated", permission });
+    throw new AuthError("UNAUTHENTICATED");
+  }
+  if (!can(user.role, permission)) {
+    await reportDenied("admin_action_denied", user, { reason: "forbidden", permission });
+    throw new AuthError("FORBIDDEN");
+  }
   return user;
 }
