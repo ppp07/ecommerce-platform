@@ -89,15 +89,15 @@ Severity is chosen by APORIA. "Rules" = how SOC-Lite's existing pipeline treats 
 | `password_reset_requested` | authentication | unknown | info | reset requested (outcome `unknown`, so login rules ignore it) | ignored by auth rules |
 | `password_reset_completed` | other | success | info | password reset finished (other sessions revoked) | stored only |
 | `password_reset_failed` | other | failure | low | reset token invalid or expired | stored only |
-| `auth_rate_limited` | web | failure | medium | APORIA's own limiter answered 429 on an auth endpoint (a measurable repeated-attempt signal) | `events.high_volume` only |
-| `admin_access_denied` | web | failure | medium | a signed-in non-staff user requested an admin page | `access.repeated_denied` (action contains `denied`) |
-| `admin_action_denied` | web | failure | medium | an admin Server Action was refused (anonymous, or role lacks the permission, e.g. forged replay) | `access.repeated_denied` |
-| `customer_resource_access_denied` | web | failure | medium | a customer asked for another customer's order or address | `access.repeated_denied` |
+| `auth_rate_limited` | web | failure | medium | APORIA's own limiter answered 429 on an auth endpoint (a measurable repeated-attempt signal) | `events.high_volume`, `ecommerce.auth_rate_limit_abuse` (3 low, 10 medium, 30 high per 10 min, per account else address) |
+| `admin_access_denied` | web | failure | medium | a signed-in non-staff user requested an admin page | `access.repeated_denied` (action contains `denied`), `ecommerce.admin_access_abuse` (3 medium, 10 high per 10 min, per account) |
+| `admin_action_denied` | web | failure | medium | an admin Server Action was refused (anonymous, or role lacks the permission, e.g. forged replay) | `access.repeated_denied`, `ecommerce.admin_access_abuse` (shares the count with `admin_access_denied`) |
+| `customer_resource_access_denied` | web | failure | medium | a customer asked for another customer's order or address | `access.repeated_denied`, `ecommerce.resource_access_probing` (3 medium, 10 high per 10 min, per account) |
 | `admin_action` | system | success | info → medium | a privileged admin change committed (product, category, stock, order status). Raised to medium for destructive changes (archive, cancel, stock removal) | stored only |
-| `checkout_failed` | other | failure | low | an order was not placed (stale price, out of stock, unverified email, empty cart, bad address) | stored only |
-| `checkout_flagged` | other | unknown | medium | APORIA's own heuristic fired: ≥ 3 failed checkouts by one account in 10 min, or a high-value first order from a brand-new account | stored only |
-| `inventory_manipulation_attempt` | other | failure | medium | a cart request with an impossible quantity (not a positive integer, or above the per-line maximum): cannot come from the UI | stored only |
-| `order_transition_rejected` | other | failure | low / medium | an order status change was refused; medium when a **customer** attempts a staff-only transition (forged request) | stored only |
+| `checkout_failed` | other | failure | low | an order was not placed (stale price, out of stock, unverified email, empty cart, bad address) | `ecommerce.checkout_failure_burst` (3 low, 6 medium, 12 high per 10 min, per account) |
+| `checkout_flagged` | other | unknown | medium | APORIA's own heuristic fired: ≥ 3 failed checkouts by one account in 10 min, or a high-value first order from a brand-new account | `ecommerce.checkout_flagged` (medium) for a new-account high-value flag; the `repeated_failures` flag is deliberately not alerted a second time, its failures are covered by `checkout_failure_burst` |
+| `inventory_manipulation_attempt` | other | failure | medium | a cart request with an impossible quantity (not a positive integer, or above the per-line maximum): cannot come from the UI | `ecommerce.inventory_manipulation` (2 low, 5 medium, 15 high per 10 min, per account) |
+| `order_transition_rejected` | other | failure | low / medium | an order status change was refused; medium when a **customer** attempts a staff-only transition (forged request) | `ecommerce.order_transition_abuse` (3 low, 6 medium, 15 high per 10 min, per account) |
 | `integration_check` | system | success | info | operator ran the connectivity check | stored only |
 
 Not implemented, because the feature does not exist in APORIA: **coupons** (no coupon abuse events), **session anomaly** detection, **payment failures** (the checkout is a test and takes no payment). Logout and ordinary browsing are deliberately not reported.
@@ -167,11 +167,11 @@ Detailed steps, configuration variables, the local test procedure and the record
 
 ## 7. Known limitations
 
-- SOC-Lite has **no e-commerce-specific rules** (contract section 11). Checkout, admin and inventory events are stored and searchable; only authentication, denial and volume rules react. APORIA's own heuristics (`checkout_flagged`) therefore run on the APORIA side.
+- Since Day 24 SOC-Lite has seven e-commerce rules (see `docs/DAY-24-DETECTION-VALIDATION.md` and SOC-Lite's `docs/ecommerce-detection-coverage.md`). They group by the pseudonymous handle, never across accounts, and are alert-only. They need a SOC-Lite build that contains them; an older SOC-Lite still stores the events and runs only its original rules. Registration, verification, password-reset events, `admin_action` and `integration_check` are stored and searchable only: no rule is justified for them, and `admin_action` volume would need SOC-Lite to expose `audit_action`. APORIA's own heuristics (`checkout_flagged`) still run on the APORIA side.
 - The per-key idempotency namespace changes on key rotation; finish draining the outbox before retiring an old key.
 - SOC-Lite's ingest rate limiter is in memory and resets on restart.
 - Detection runs on SOC-Lite's schedule (or on demand), so alerts appear after the next run, not instantly.
-- Of SOC-Lite's rules, only `auth.repeated_failed_login` and `access.repeated_denied` were exercised end to end. `auth.success_after_failures` needs 10 preceding failures from one address, which APORIA's own sign-in limiter (5 per minute) makes slow to produce; the shared handle that rule needs was verified instead.
+- End to end (Day 23 and Day 24) the following fired from real storefront behaviour: `auth.repeated_failed_login`, `access.repeated_denied` and all seven `ecommerce.*` rules. `auth.success_after_failures` needs 10 failures from one address in 10 minutes; APORIA's sign-in limiter (5 per minute) makes that reachable in about two minutes, not impossible, so it is slow rather than unreachable. It was not driven end to end; the shared handle it needs (the same `acct-` value on failure and success) was verified instead.
 - `checkout_flagged` and the other APORIA-side heuristics read the outbox, so they do not run while the integration is unconfigured or disabled.
 - Anonymous requests to `/admin` are turned away by the proxy gate and are not reported (they would be constant internet scanning noise); a forged or expired session cookie is.
 - Customer-visible logins through the Better Auth REST endpoints are covered by the hook; any future sign-in method (social login, magic link) needs its own path added to `src/lib/auth/security-hooks.ts`.
