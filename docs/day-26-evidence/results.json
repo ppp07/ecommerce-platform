@@ -1,0 +1,1279 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-10T13:57:15.233Z",
+  "environment": {
+    "soc_lite": "http://127.0.0.1:18093",
+    "aporia": "http://localhost:3100",
+    "correlation": "POST /incidents/correlate (admin, on demand); window 1 h, lookback 24 h",
+    "detection": "POST /detection/run (on demand)"
+  },
+  "scenarios": [
+    {
+      "id": "B",
+      "group": "Correlation",
+      "title": "Mixed e-commerce attack: refused admin access, order probing and checkout abuse by one account become one incident",
+      "expected": "PASSED",
+      "verdict": "PASSED",
+      "checks": [
+        {
+          "name": "three alerts for the account, named after the three behaviours",
+          "passed": true,
+          "detail": "ecommerce.admin_access_abuse, ecommerce.checkout_failure_burst, ecommerce.resource_access_probing"
+        },
+        {
+          "name": "no incident exists before correlation runs (it is on demand)",
+          "passed": true
+        },
+        {
+          "name": "correlation created an incident",
+          "passed": true,
+          "detail": "{\"alerts_considered\":3,\"alerts_truncated\":false,\"incidents_created\":1,\"alerts_attached\":0,\"incidents_reopened\":0,\"conflicts\":0,\"errors\":0,\"left_ungrouped\":0}"
+        },
+        {
+          "name": "exactly one incident for the account",
+          "passed": true,
+          "detail": "1"
+        },
+        {
+          "name": "incident holds all 3 alerts, automatic, new",
+          "passed": true,
+          "detail": "3 auto open"
+        },
+        {
+          "name": "incident severity is the highest alert severity (medium)",
+          "passed": true,
+          "detail": "medium"
+        },
+        {
+          "name": "incident names the account and the address",
+          "passed": true
+        },
+        {
+          "name": "every alert has a recorded reason",
+          "passed": true,
+          "detail": "seed,related,supporting"
+        },
+        {
+          "name": "reasons name the shared account and address",
+          "passed": true
+        },
+        {
+          "name": "the low checkout alert joined as supporting evidence",
+          "passed": true,
+          "detail": "seed,related,supporting"
+        },
+        {
+          "name": "running correlation again changes nothing",
+          "passed": true,
+          "detail": "{\"alerts_considered\":0,\"alerts_truncated\":false,\"incidents_created\":0,\"alerts_attached\":0,\"incidents_reopened\":0,\"conflicts\":0,\"errors\":0,\"left_ungrouped\":0}"
+        },
+        {
+          "name": "no sensitive data in the incident",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "ids": {
+        "soc_events": [
+          "6b1aaeac0ed1bd72b784e709",
+          "6b1aaeac0ed1bd72b784e708",
+          "6b1aaeaa0ed1bd72b784e707",
+          "6b1aaea90ed1bd72b784e706",
+          "6b1aaea70ed1bd72b784e705",
+          "6b1aaea70ed1bd72b784e704",
+          "6b1aaea60ed1bd72b784e703",
+          "6b1aaea60ed1bd72b784e702",
+          "6b1aaea60ed1bd72b784e701",
+          "6b1aaea40ed1bd72b784e700",
+          "6b1aaea20ed1bd72b784e6ff",
+          "6b1aaea10ed1bd72b784e6fe"
+        ],
+        "alerts": [
+          "6b1aaead0ed1bd72b784e70c",
+          "6b1aaead0ed1bd72b784e70b",
+          "6b1aaead0ed1bd72b784e70a"
+        ],
+        "incidents": [
+          "6b1aaead0ed1bd72b784e70e"
+        ],
+        "incident_references": [
+          "INC-0001"
+        ]
+      },
+      "notes": [],
+      "timings_ms": {
+        "delivery": 1981,
+        "attack_end_to_delivered": 1989,
+        "correlate": 27
+      },
+      "started_at": "2026-12-10T13:52:21.236Z",
+      "ended_at": "2026-12-10T13:52:45.260Z"
+    },
+    {
+      "id": "C",
+      "group": "Correlation",
+      "title": "Unrelated accounts: the same attack by two accounts on different addresses stays two incidents",
+      "expected": "PASSED",
+      "verdict": "PASSED",
+      "checks": [
+        {
+          "name": "two different account handles",
+          "passed": true
+        },
+        {
+          "name": "each account has exactly one incident",
+          "passed": true,
+          "detail": "1/1"
+        },
+        {
+          "name": "the two incidents are different",
+          "passed": true
+        },
+        {
+          "name": "neither incident mentions the other account or address",
+          "passed": true
+        },
+        {
+          "name": "each holds its own three alerts",
+          "passed": true
+        }
+      ],
+      "ids": {
+        "incidents": [
+          "6b1aaece0ed1bd72b784e73b",
+          "6b1aaece0ed1bd72b784e745"
+        ],
+        "incident_references": [
+          "INC-0002",
+          "INC-0003"
+        ]
+      },
+      "notes": [],
+      "timings_ms": {},
+      "started_at": "2026-12-10T13:52:45.274Z",
+      "ended_at": "2026-12-10T13:53:18.853Z"
+    },
+    {
+      "id": "D",
+      "group": "Correlation",
+      "title": "Shared source address: two accounts behind one address",
+      "expected": "PARTIALLY VALIDATED",
+      "verdict": "PARTIALLY VALIDATED",
+      "checks": [
+        {
+          "name": "two account handles behind the one address",
+          "passed": true
+        },
+        {
+          "name": "e-commerce alerts stay per account: four alerts, none mixes the two accounts",
+          "passed": true,
+          "detail": "1,1,1,1"
+        },
+        {
+          "name": "the only alert that names both accounts is the address-keyed one (access.repeated_denied)",
+          "passed": true,
+          "detail": "access.repeated_denied"
+        },
+        {
+          "name": "the grouping reason is shown and is the shared address, not an account",
+          "passed": true
+        }
+      ],
+      "ids": {
+        "alerts": [
+          "6b1aaee30ed1bd72b784e766",
+          "6b1aaee30ed1bd72b784e765",
+          "6b1aaee30ed1bd72b784e764",
+          "6b1aaee30ed1bd72b784e763",
+          "6b1aaee30ed1bd72b784e762"
+        ],
+        "incidents": [
+          "6b1aaee30ed1bd72b784e768"
+        ]
+      },
+      "notes": [
+        "actual: 1 incident(s) for the address; one incident holds both accounts; reason signals: source_ip, account"
+      ],
+      "limitation": "Incidents are linked by a shared source address OR a shared account, so two unrelated accounts behind one address (an office or carrier NAT) are grouped into one incident. The alerts stay per account and the reason names the address, but the incident itself is not account-scoped.",
+      "timings_ms": {},
+      "started_at": "2026-12-10T13:53:18.867Z",
+      "ended_at": "2026-12-10T13:53:39.666Z"
+    },
+    {
+      "id": "E",
+      "group": "Correlation",
+      "title": "One account used from two addresses: grouped by the account, with both addresses shown",
+      "expected": "PARTIALLY VALIDATED",
+      "verdict": "PARTIALLY VALIDATED",
+      "checks": [
+        {
+          "name": "the same account handle on both addresses",
+          "passed": true
+        },
+        {
+          "name": "two alerts, one per behaviour, on different addresses",
+          "passed": true,
+          "detail": "ecommerce.resource_access_probing:10.149.250.155 ecommerce.admin_access_abuse:10.184.116.182"
+        },
+        {
+          "name": "one incident groups them through the account",
+          "passed": true,
+          "detail": "1"
+        },
+        {
+          "name": "the incident lists both addresses",
+          "passed": true
+        },
+        {
+          "name": "the reason is the shared account",
+          "passed": true
+        }
+      ],
+      "ids": {
+        "alerts": [
+          "6b1aaef30ed1bd72b784e783",
+          "6b1aaef30ed1bd72b784e782"
+        ],
+        "incidents": [
+          "6b1aaef30ed1bd72b784e785"
+        ],
+        "incident_references": [
+          "INC-0005"
+        ]
+      },
+      "notes": [],
+      "limitation": "Account-level grouping works only for alerts that carry the account handle. Alerts keyed on an address alone (access.repeated_denied, ecommerce.auth_rate_limit_abuse, per-address sign-in rules) join the account's incident only through a shared address.",
+      "timings_ms": {},
+      "started_at": "2026-12-10T13:53:39.681Z",
+      "ended_at": "2026-12-10T13:53:55.230Z"
+    },
+    {
+      "id": "A",
+      "group": "Correlation",
+      "title": "Related authentication alerts: guessing, then a correct sign-in, become one incident (a weak alert alone never does)",
+      "expected": "PASSED",
+      "verdict": "PASSED",
+      "checks": [
+        {
+          "name": "5 wrong passwords rejected",
+          "passed": true,
+          "detail": "401,401,401,401,401"
+        },
+        {
+          "name": "the failed-login alert exists but is only low and weak",
+          "passed": true,
+          "detail": "auth.repeated_failed_login:low"
+        },
+        {
+          "name": "a weak low alert alone does not create an incident",
+          "passed": true
+        },
+        {
+          "name": "5 more wrong passwords rejected",
+          "passed": true
+        },
+        {
+          "name": "the correct password is then accepted",
+          "passed": true
+        },
+        {
+          "name": "failed-login alert escalated to medium and success-after-failures is high",
+          "passed": true,
+          "detail": "auth.success_after_failures:high:11,auth.repeated_failed_login:medium:10"
+        },
+        {
+          "name": "one incident groups both authentication alerts",
+          "passed": true,
+          "detail": "1"
+        },
+        {
+          "name": "the high alert seeded it and the weak alert is supporting",
+          "passed": true,
+          "detail": "supporting,seed"
+        },
+        {
+          "name": "the failed-login alert is the same record that grew from 5 to 10 events (not a second alert)",
+          "passed": true
+        }
+      ],
+      "ids": {
+        "alerts": [
+          "6b1aaf7d0ed1bd72b784e79e",
+          "6b1aaefb0ed1bd72b784e795"
+        ],
+        "incidents": [
+          "6b1aaf7d0ed1bd72b784e7a0"
+        ],
+        "incident_references": [
+          "INC-0006"
+        ]
+      },
+      "notes": [],
+      "timings_ms": {},
+      "started_at": "2026-12-10T13:53:55.244Z",
+      "ended_at": "2026-12-10T13:56:13.911Z"
+    },
+    {
+      "id": "F",
+      "group": "Correlation",
+      "title": "Duplicate delivery: re-sent events do not inflate alerts or create incidents",
+      "expected": "PASSED",
+      "verdict": "PASSED",
+      "checks": [
+        {
+          "name": "all 12 re-sent events were answered as duplicates",
+          "passed": true,
+          "detail": "+12 of 12"
+        },
+        {
+          "name": "no event stored twice",
+          "passed": true
+        },
+        {
+          "name": "alert ids and counts unchanged after repeated detection runs",
+          "passed": true
+        },
+        {
+          "name": "correlation after the duplicates creates and attaches nothing",
+          "passed": true,
+          "detail": "{\"alerts_considered\":0,\"alerts_truncated\":false,\"incidents_created\":0,\"alerts_attached\":0,\"incidents_reopened\":0,\"conflicts\":0,\"errors\":0,\"left_ungrouped\":0}"
+        },
+        {
+          "name": "the incident is unchanged",
+          "passed": true
+        }
+      ],
+      "ids": {
+        "incidents": [
+          "6b1aaead0ed1bd72b784e70e"
+        ]
+      },
+      "notes": [],
+      "timings_ms": {},
+      "started_at": "2026-12-10T13:56:13.938Z",
+      "ended_at": "2026-12-10T13:56:14.968Z"
+    },
+    {
+      "id": "G1",
+      "group": "Correlation",
+      "title": "Delayed and out-of-order events (labelled synthetic): same incident as in-order delivery",
+      "expected": "PASSED",
+      "verdict": "PASSED",
+      "checks": [
+        {
+          "name": "first, partial delivery accepted",
+          "passed": true,
+          "detail": "{\"accepted\":4,\"duplicates\":0,\"rejected\":0,\"failed\":0,\"errors\":[],\"errors_truncated\":false}"
+        },
+        {
+          "name": "after the partial delivery there is no incident yet (one medium alert alone is not enough)",
+          "passed": true
+        },
+        {
+          "name": "the older, late events are accepted",
+          "passed": true,
+          "detail": "{\"accepted\":2,\"duplicates\":0,\"rejected\":0,\"failed\":0,\"errors\":[],\"errors_truncated\":false}"
+        },
+        {
+          "name": "reference actor delivered in order",
+          "passed": true
+        },
+        {
+          "name": "both actors have one incident",
+          "passed": true
+        },
+        {
+          "name": "late delivery produced the same alerts as in-order delivery",
+          "passed": true,
+          "detail": "ecommerce.admin_access_abuse:3,ecommerce.resource_access_probing:3"
+        },
+        {
+          "name": "and the same incident shape",
+          "passed": true,
+          "detail": "2/2"
+        },
+        {
+          "name": "incident times follow the events, not the delivery",
+          "passed": true,
+          "detail": "2026-12-10T13:04:14.982000Z"
+        }
+      ],
+      "ids": {
+        "alerts": [
+          "6b1aaf7f0ed1bd72b784e7c1",
+          "6b1aaf7f0ed1bd72b784e7bc"
+        ],
+        "incidents": [
+          "6b1aaf7f0ed1bd72b784e7c3"
+        ],
+        "incident_references": [
+          "INC-0007"
+        ]
+      },
+      "notes": [],
+      "timings_ms": {},
+      "started_at": "2026-12-10T13:56:14.982Z",
+      "ended_at": "2026-12-10T13:56:15.244Z"
+    },
+    {
+      "id": "G2",
+      "group": "Correlation",
+      "title": "SOC-Lite outage: customers keep working, queued events arrive late and form the same incident",
+      "expected": "PASSED",
+      "verdict": "PASSED",
+      "checks": [
+        {
+          "name": "SOC-Lite is really down",
+          "passed": true
+        },
+        {
+          "name": "a normal customer registered and completed a purchase during the outage",
+          "passed": true
+        },
+        {
+          "name": "the attacker's security events were queued, not lost",
+          "passed": true,
+          "detail": "12 pending"
+        },
+        {
+          "name": "the same three alerts and one incident form after recovery",
+          "passed": true,
+          "detail": "3/1"
+        },
+        {
+          "name": "incident timing follows the attack, not the late delivery",
+          "passed": true
+        }
+      ],
+      "ids": {
+        "alerts": [
+          "6b1aafa9d4bbc7bca4fac6f7",
+          "6b1aafa9d4bbc7bca4fac6f6",
+          "6b1aafa9d4bbc7bca4fac6f5"
+        ],
+        "incidents": [
+          "6b1aafa9d4bbc7bca4fac6f9"
+        ],
+        "incident_references": [
+          "INC-0009"
+        ]
+      },
+      "notes": [],
+      "timings_ms": {
+        "outage_ms": 28886,
+        "recovery_delivery": 446
+      },
+      "started_at": "2026-12-10T13:56:15.259Z",
+      "ended_at": "2026-12-10T13:56:57.606Z"
+    },
+    {
+      "id": "H1",
+      "group": "Correlation",
+      "title": "Independent incidents: the same account attacking again hours later is a separate incident",
+      "expected": "PASSED",
+      "verdict": "PASSED",
+      "checks": [
+        {
+          "name": "first attack formed one incident",
+          "passed": true,
+          "detail": "1"
+        },
+        {
+          "name": "the second attack, 2 h later, is its own incident (gap beyond the 1 h window)",
+          "passed": true,
+          "detail": "2,2"
+        },
+        {
+          "name": "the first incident was not modified",
+          "passed": true
+        }
+      ],
+      "ids": {
+        "incidents": [
+          "6b1aafa9d4bbc7bca4fac71f",
+          "6b1aafa9d4bbc7bca4fac70d"
+        ]
+      },
+      "notes": [],
+      "timings_ms": {},
+      "started_at": "2026-12-10T13:56:57.641Z",
+      "ended_at": "2026-12-10T13:56:57.915Z"
+    },
+    {
+      "id": "H2",
+      "group": "Correlation",
+      "title": "Continuation: a related alert shortly after resolution reopens the incident",
+      "expected": "PASSED",
+      "verdict": "PASSED",
+      "checks": [
+        {
+          "name": "an analyst resolved it",
+          "passed": true,
+          "detail": "200"
+        },
+        {
+          "name": "the resolved incident was reopened, not duplicated",
+          "passed": true,
+          "detail": "{\"alerts_considered\":2,\"alerts_truncated\":false,\"incidents_created\":0,\"alerts_attached\":2,\"incidents_reopened\":1,\"conflicts\":0,\"errors\":0,\"left_ungrouped\":0}"
+        },
+        {
+          "name": "it now holds the new alerts too and is active again",
+          "passed": true,
+          "detail": "4 investigating"
+        },
+        {
+          "name": "the timeline records the reopening",
+          "passed": true
+        }
+      ],
+      "ids": {
+        "incidents": [
+          "6b1aafaad4bbc7bca4fac731"
+        ],
+        "incident_references": [
+          "INC-0012"
+        ]
+      },
+      "notes": [],
+      "timings_ms": {},
+      "started_at": "2026-12-10T13:56:57.936Z",
+      "ended_at": "2026-12-10T13:56:58.193Z"
+    },
+    {
+      "id": "L",
+      "group": "Alert lifecycle",
+      "title": "Alert creation, evidence, state changes, history and persistence",
+      "expected": "PASSED",
+      "verdict": "PASSED",
+      "checks": [
+        {
+          "name": "detection created one alert for the rule, severity and account",
+          "passed": true,
+          "detail": "{\"r\":\"ecommerce.checkout_failure_burst\",\"s\":\"low\",\"c\":3}"
+        },
+        {
+          "name": "evidence points at the 3 matching events, each readable",
+          "passed": true,
+          "detail": "200,200,200"
+        },
+        {
+          "name": "repeated detection runs leave one alert with the same count",
+          "passed": true
+        },
+        {
+          "name": "a new alert starts as new and unassigned",
+          "passed": true,
+          "detail": "new"
+        },
+        {
+          "name": "a viewer cannot acknowledge (403)",
+          "passed": true
+        },
+        {
+          "name": "nobody can without signing in (401)",
+          "passed": true
+        },
+        {
+          "name": "an analyst acknowledges it",
+          "passed": true
+        },
+        {
+          "name": "acknowledging twice is refused (409), not repeated",
+          "passed": true
+        },
+        {
+          "name": "assignment to an analyst works",
+          "passed": true
+        },
+        {
+          "name": "moves to in progress",
+          "passed": true
+        },
+        {
+          "name": "closing without a resolution is refused (422)",
+          "passed": true
+        },
+        {
+          "name": "a note is recorded",
+          "passed": true
+        },
+        {
+          "name": "resolved with a reason",
+          "passed": true
+        },
+        {
+          "name": "resolved cannot jump back to acknowledged (409)",
+          "passed": true
+        },
+        {
+          "name": "reopening needs a reason (422)",
+          "passed": true
+        },
+        {
+          "name": "reopened with a reason, back in progress",
+          "passed": true
+        },
+        {
+          "name": "a detection run does not undo the analyst's state",
+          "passed": true
+        },
+        {
+          "name": "history lists each step in order with the acting analyst",
+          "passed": true,
+          "detail": "reopened,status_changed,note,status_changed,assigned,acknowledged"
+        },
+        {
+          "name": "state and history survive a backend restart",
+          "passed": true,
+          "detail": "{\"s\":\"in_progress\",\"n\":6} / {\"s\":\"in_progress\",\"n\":6}"
+        },
+        {
+          "name": "alert, evidence and count survive too",
+          "passed": true
+        },
+        {
+          "name": "the audit log recorded the analyst's actions on the alert",
+          "passed": true,
+          "detail": "6"
+        }
+      ],
+      "ids": {
+        "alerts": [
+          "6b1aafaad4bbc7bca4fac752"
+        ],
+        "soc_events": [
+          "6b1aafaad4bbc7bca4fac74f",
+          "6b1aafaad4bbc7bca4fac750",
+          "6b1aafaad4bbc7bca4fac751"
+        ]
+      },
+      "notes": [],
+      "timings_ms": {},
+      "started_at": "2026-12-10T13:56:58.209Z",
+      "ended_at": "2026-12-10T13:57:03.171Z"
+    },
+    {
+      "id": "R1",
+      "group": "Security",
+      "title": "Incident authorization: viewers read, analysts manage, only admins correlate; nobody without a session does anything",
+      "expected": "PASSED",
+      "verdict": "PASSED",
+      "checks": [
+        {
+          "name": "an analyst creates a manual incident from an alert",
+          "passed": true,
+          "detail": "201"
+        },
+        {
+          "name": "viewer cannot create (403) and a stranger gets 401",
+          "passed": true,
+          "detail": "403/401"
+        },
+        {
+          "name": "viewer cannot edit (403) and a stranger gets 401",
+          "passed": true,
+          "detail": "403/401"
+        },
+        {
+          "name": "viewer cannot assign (403) and a stranger gets 401",
+          "passed": true,
+          "detail": "403/401"
+        },
+        {
+          "name": "viewer cannot status (403) and a stranger gets 401",
+          "passed": true,
+          "detail": "403/401"
+        },
+        {
+          "name": "viewer cannot note (403) and a stranger gets 401",
+          "passed": true,
+          "detail": "403/401"
+        },
+        {
+          "name": "viewer cannot link (403) and a stranger gets 401",
+          "passed": true,
+          "detail": "403/401"
+        },
+        {
+          "name": "viewer cannot unlink (403) and a stranger gets 401",
+          "passed": true,
+          "detail": "403/401"
+        },
+        {
+          "name": "an analyst cannot run correlation (admin only, 403)",
+          "passed": true
+        },
+        {
+          "name": "a viewer can read the incident list and detail",
+          "passed": true
+        },
+        {
+          "name": "nobody can read incidents without a session (401)",
+          "passed": true
+        },
+        {
+          "name": "none of the refused attempts changed the incident",
+          "passed": true
+        },
+        {
+          "name": "the audit log recorded the creation",
+          "passed": true
+        }
+      ],
+      "ids": {
+        "incidents": [
+          "6b1aafaf5d166bfd6b3f537e"
+        ]
+      },
+      "notes": [],
+      "timings_ms": {},
+      "started_at": "2026-12-10T13:57:03.212Z",
+      "ended_at": "2026-12-10T13:57:03.355Z"
+    },
+    {
+      "id": "R2",
+      "group": "Security",
+      "title": "Invalid identifiers, malformed bodies and duplicate or concurrent operations",
+      "expected": "PASSED",
+      "verdict": "PASSED",
+      "checks": [
+        {
+          "name": "GET /incidents/not-an-id is 404 or 422, never 500",
+          "passed": true,
+          "detail": "404"
+        },
+        {
+          "name": "GET /incidents/123 is 404 or 422, never 500",
+          "passed": true,
+          "detail": "404"
+        },
+        {
+          "name": "GET /incidents/000000000000000000000000 is 404 or 422, never 500",
+          "passed": true,
+          "detail": "404"
+        },
+        {
+          "name": "GET /incidents/000000000000000000000000/timeline is 404 or 422, never 500",
+          "passed": true,
+          "detail": "404"
+        },
+        {
+          "name": "changing the status of a missing incident is 404",
+          "passed": true
+        },
+        {
+          "name": "linking a missing alert is refused",
+          "passed": true
+        },
+        {
+          "name": "a malformed alert id is 422",
+          "passed": true
+        },
+        {
+          "name": "duplicate alert ids in one request are 422",
+          "passed": true
+        },
+        {
+          "name": "an unknown field is rejected (422)",
+          "passed": true
+        },
+        {
+          "name": "a too-short title is rejected (422)",
+          "passed": true
+        },
+        {
+          "name": "resolving without details is rejected (422)",
+          "passed": true
+        },
+        {
+          "name": "linking an alert already in this incident is refused (409)",
+          "passed": true
+        },
+        {
+          "name": "an unknown assignee is refused",
+          "passed": true
+        },
+        {
+          "name": "resolving twice: first succeeds, second is refused (409)",
+          "passed": true,
+          "detail": "200/409"
+        },
+        {
+          "name": "the timeline shows one resolution",
+          "passed": true,
+          "detail": "status_changed,created"
+        },
+        {
+          "name": "reopened for the concurrency test",
+          "passed": true
+        },
+        {
+          "name": "two simultaneous resolves: exactly one wins, the other is refused (409)",
+          "passed": true,
+          "detail": "409/200"
+        },
+        {
+          "name": "simultaneous edits never produce a server error",
+          "passed": true,
+          "detail": "409/200"
+        },
+        {
+          "name": "final state is consistent: one title, resolved once",
+          "passed": true,
+          "detail": "Edited by analyst two / resolved"
+        }
+      ],
+      "ids": {},
+      "notes": [],
+      "timings_ms": {},
+      "started_at": "2026-12-10T13:57:03.371Z",
+      "ended_at": "2026-12-10T13:57:03.558Z"
+    },
+    {
+      "id": "R3",
+      "group": "Security",
+      "title": "Malformed evidence is rejected at ingestion and never becomes an alert",
+      "expected": "PASSED",
+      "verdict": "PASSED",
+      "checks": [
+        {
+          "name": "malformed event (10 fields) is not accepted",
+          "passed": true,
+          "detail": "422 {\"accepted\":0,\"duplicates\":0,\"rejected\":1,\"failed\":0,\"errors\":[{\"index\":0,\"error"
+        },
+        {
+          "name": "malformed event (10 fields) is not accepted",
+          "passed": true,
+          "detail": "422 {\"accepted\":0,\"duplicates\":0,\"rejected\":1,\"failed\":0,\"errors\":[{\"index\":0,\"error"
+        },
+        {
+          "name": "malformed event (11 fields) is not accepted",
+          "passed": true,
+          "detail": "422 {\"accepted\":0,\"duplicates\":0,\"rejected\":1,\"failed\":0,\"errors\":[{\"index\":0,\"error"
+        },
+        {
+          "name": "malformed event (10 fields) is not accepted",
+          "passed": true,
+          "detail": "422 {\"accepted\":0,\"duplicates\":0,\"rejected\":1,\"failed\":0,\"errors\":[{\"index\":0,\"error"
+        },
+        {
+          "name": "a bad event beside a good one does not block the good one",
+          "passed": true,
+          "detail": "{\"accepted\":1,\"duplicates\":0,\"rejected\":1,\"failed\":0,\"errors\":[{\"index\":1,\"errors\":[{\"loc\":[\"source_ip\"],\"msg\":\"Value er"
+        },
+        {
+          "name": "only the good event is stored",
+          "passed": true
+        },
+        {
+          "name": "no ingest without a key (401/403)",
+          "passed": true
+        }
+      ],
+      "ids": {},
+      "notes": [],
+      "timings_ms": {},
+      "started_at": "2026-12-10T13:57:03.574Z",
+      "ended_at": "2026-12-10T13:57:03.623Z"
+    },
+    {
+      "id": "W",
+      "group": "Analyst workflow",
+      "title": "Complete investigation of the mixed attack: open, assign, investigate, note, contain, resolve, close, reopen; with the analyst UI",
+      "expected": "PARTIALLY VALIDATED",
+      "verdict": "PARTIALLY VALIDATED",
+      "checks": [
+        {
+          "name": "1. the incident appeared after correlation, open and unassigned",
+          "passed": true
+        },
+        {
+          "name": "2-3. the affected account and address are identifiable",
+          "passed": true
+        },
+        {
+          "name": "4. the three alerts are listed with rule, severity and status",
+          "passed": true,
+          "detail": "ecommerce.admin_access_abuse:medium,ecommerce.resource_access_probing:medium,ecommerce.checkout_failure_burst:low"
+        },
+        {
+          "name": "5. every evidence event referenced by the alerts is readable and is this account's activity",
+          "passed": true,
+          "detail": "9 refs"
+        },
+        {
+          "name": "6. the incident says why it was created (signals and time gap per alert)",
+          "passed": true
+        },
+        {
+          "name": "recommended investigation steps are given on each alert",
+          "passed": true,
+          "detail": "onsider reviewing or resetting its credentials. Nothing is locked automatically. | (es). Review the account and the addresses used; the records were not disclosed. | adata.reason), and check whether the same address is failing for other accounts."
+        },
+        {
+          "name": "7. assignment works and is recorded",
+          "passed": true
+        },
+        {
+          "name": "8. open -> investigating",
+          "passed": true
+        },
+        {
+          "name": "9. an investigation note is recorded",
+          "passed": true
+        },
+        {
+          "name": "UI: reference, status and severity are visible",
+          "passed": true
+        },
+        {
+          "name": "UI: the account handle and address are shown",
+          "passed": true
+        },
+        {
+          "name": "UI: names the detection \"Repeated refused administrative access\"",
+          "passed": true
+        },
+        {
+          "name": "UI: names the detection \"Repeated access to other customers' records\"",
+          "passed": true
+        },
+        {
+          "name": "UI: names the detection \"Repeated checkout failures\"",
+          "passed": true
+        },
+        {
+          "name": "UI: each alert shows why it joined (shared address and account, time apart)",
+          "passed": true
+        },
+        {
+          "name": "UI: states that grouping is advisory and nothing was done automatically",
+          "passed": true
+        },
+        {
+          "name": "UI: the analyst's note and assignee are visible",
+          "passed": true
+        },
+        {
+          "name": "UI: nothing sensitive on the page",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "closing straight from investigating is refused (409)",
+          "passed": true
+        },
+        {
+          "name": "investigating -> contained (an analyst's label; SOC-Lite contains nothing)",
+          "passed": true
+        },
+        {
+          "name": "10. resolved with structured details; resolved time recorded",
+          "passed": true
+        },
+        {
+          "name": "closing needs a note (422)",
+          "passed": true
+        },
+        {
+          "name": "resolved -> closed with a note; closed time recorded",
+          "passed": true
+        },
+        {
+          "name": "a closed incident is immutable for analysts (edit, note, link refused)",
+          "passed": true
+        },
+        {
+          "name": "an analyst cannot reopen a closed incident (403)",
+          "passed": true
+        },
+        {
+          "name": "an admin must give a reason to reopen (422)",
+          "passed": true,
+          "detail": "422"
+        },
+        {
+          "name": "an admin reopens it with a reason; resolution and closure cleared",
+          "passed": true
+        },
+        {
+          "name": "11. state persists across a backend restart",
+          "passed": true
+        },
+        {
+          "name": "12. the timeline holds the whole story in order",
+          "passed": true,
+          "detail": "created,assigned,status_changed,note,status_changed,status_changed,status_changed,reopened"
+        },
+        {
+          "name": "12. the audit log has the lifecycle, including the refused reopen",
+          "passed": true,
+          "detail": "incident.reopen:success,authz.denied:denied,incident.close:success,incident.resolve:success,incident.status_change:success,incident.note_add:success,incident.status_change:success,incident.assign:success,incident.auto_create:success"
+        }
+      ],
+      "ids": {
+        "incidents": [
+          "6b1aaead0ed1bd72b784e70e"
+        ],
+        "incident_references": [
+          "INC-0001"
+        ]
+      },
+      "notes": [],
+      "limitation": "The incident detail has no recommended-steps text of its own; the advice lives in each alert's description.",
+      "timings_ms": {},
+      "started_at": "2026-12-10T13:57:03.644Z",
+      "ended_at": "2026-12-10T13:57:12.221Z"
+    },
+    {
+      "id": "DB",
+      "group": "Dashboard",
+      "title": "Dashboard totals, severities, series and incident counts agree with the stored alerts, incidents and events",
+      "expected": "PASSED",
+      "verdict": "PASSED",
+      "checks": [
+        {
+          "name": "open alerts = stored alerts that are new, acknowledged or in progress",
+          "passed": true,
+          "detail": "34 vs 34"
+        },
+        {
+          "name": "open incidents = stored incidents that are open, investigating or contained (resolved and closed excluded)",
+          "passed": true,
+          "detail": "12 vs 12"
+        },
+        {
+          "name": "alerts created in the window with severity critical",
+          "passed": true,
+          "detail": "0 vs 0"
+        },
+        {
+          "name": "alerts created in the window with severity high",
+          "passed": true,
+          "detail": "1 vs 1"
+        },
+        {
+          "name": "alerts created in the window with severity medium",
+          "passed": true,
+          "detail": "27 vs 27"
+        },
+        {
+          "name": "alerts created in the window with severity low",
+          "passed": true,
+          "detail": "6 vs 6"
+        },
+        {
+          "name": "alerts created in the window with severity info",
+          "passed": true,
+          "detail": "0 vs 0"
+        },
+        {
+          "name": "critical alerts KPI matches the critical count",
+          "passed": true
+        },
+        {
+          "name": "events total = events stored with a timestamp in the window",
+          "passed": true,
+          "detail": "138 vs 138"
+        },
+        {
+          "name": "mean time to resolve matches the resolved incidents (or is unavailable when there are none)",
+          "passed": true,
+          "detail": "0 vs 0.005 (n=1)"
+        },
+        {
+          "name": "events series: 24 ordered hourly points, and its total equals the stored events",
+          "passed": true,
+          "detail": "138 vs 138"
+        },
+        {
+          "name": "alerts series: per-severity totals equal the stored alerts in the same hours",
+          "passed": true,
+          "detail": "0,1,27,6,0 vs 0,1,27,6,0"
+        },
+        {
+          "name": "the top account's count equals its stored events in the window",
+          "passed": true,
+          "detail": "13 vs 13"
+        },
+        {
+          "name": "alert filter severity=medium returns exactly the medium alerts",
+          "passed": true
+        },
+        {
+          "name": "incident filter status=open returns exactly the open incidents",
+          "passed": true
+        },
+        {
+          "name": "incident filter origin=manual returns exactly the manual incidents",
+          "passed": true
+        },
+        {
+          "name": "three refreshes with no new data are identical",
+          "passed": true
+        },
+        {
+          "name": "a new low alert adds 1 open alert, 1 low alert and 3 events",
+          "passed": true,
+          "detail": "1/1/3"
+        },
+        {
+          "name": "resolving it removes it from open alerts but not from the window's severity counts",
+          "passed": true
+        },
+        {
+          "name": "two medium alerts and their incident add 2 open alerts, 2 medium and 1 open incident",
+          "passed": true,
+          "detail": "2/2/1"
+        },
+        {
+          "name": "resolving the incident removes it from open incidents and adds one to the resolved sample",
+          "passed": true,
+          "detail": "12 / n=2"
+        }
+      ],
+      "ids": {
+        "incidents": [
+          "6b1aafb8e9d8745825b6185b"
+        ]
+      },
+      "notes": [],
+      "timings_ms": {},
+      "started_at": "2026-12-10T13:57:12.257Z",
+      "ended_at": "2026-12-10T13:57:12.830Z"
+    },
+    {
+      "id": "UI",
+      "group": "Analyst UI",
+      "title": "Long histories, a phone-sized screen and empty states stay usable",
+      "expected": "PASSED",
+      "verdict": "PASSED",
+      "checks": [
+        {
+          "name": "60 notes plus history are stored",
+          "passed": true,
+          "detail": "61"
+        },
+        {
+          "name": "phone: the incident list does not scroll sideways",
+          "passed": true,
+          "detail": "0"
+        },
+        {
+          "name": "phone: the incident detail does not scroll sideways",
+          "passed": true,
+          "detail": "0"
+        },
+        {
+          "name": "a 60-note history renders (newest first), and either shows all or offers more",
+          "passed": true,
+          "detail": "50 shown, 1 'more' controls"
+        },
+        {
+          "name": "the newest note is the first one shown",
+          "passed": true
+        },
+        {
+          "name": "an empty filter result says so instead of showing a blank table",
+          "passed": true
+        }
+      ],
+      "ids": {
+        "incidents": [
+          "6b1aafb8e9d8745825b6186b"
+        ],
+        "incident_references": [
+          "INC-0015"
+        ]
+      },
+      "notes": [
+        "long history: 50 of 60 notes rendered at once, with a control for the rest"
+      ],
+      "timings_ms": {},
+      "started_at": "2026-12-10T13:57:12.846Z",
+      "ended_at": "2026-12-10T13:57:14.896Z"
+    },
+    {
+      "id": "PV",
+      "group": "Security",
+      "title": "Nothing sensitive in any alert, incident, timeline or event the suite produced",
+      "expected": "PASSED",
+      "verdict": "PASSED",
+      "checks": [
+        {
+          "name": "alerts carry no emails, passwords, tokens or keys",
+          "passed": true,
+          "detail": "38 alerts; "
+        },
+        {
+          "name": "incident summaries carry none",
+          "passed": true,
+          "detail": "15 incidents"
+        },
+        {
+          "name": "incident details and timelines carry none",
+          "passed": true,
+          "detail": "0/0"
+        },
+        {
+          "name": "stored events carry none",
+          "passed": true,
+          "detail": "150 events"
+        },
+        {
+          "name": "every account in an alert or incident is a pseudonym, never an address",
+          "passed": true
+        },
+        {
+          "name": "synthetic and test activity is identifiable",
+          "passed": true
+        }
+      ],
+      "ids": {},
+      "notes": [
+        "The lab's own analyst accounts use example.com addresses; those appear only in the user directory, never in alert, incident or event data."
+      ],
+      "timings_ms": {},
+      "started_at": "2026-12-10T13:57:14.922Z",
+      "ended_at": "2026-12-10T13:57:15.212Z"
+    }
+  ],
+  "not_tested": [
+    {
+      "id": "X1",
+      "verdict": "NOT SUPPORTED",
+      "title": "Recommended investigation steps on the incident itself",
+      "reason": "Advice exists on every alert; the incident page has none of its own (scenario W)."
+    },
+    {
+      "id": "X2",
+      "verdict": "NOT SUPPORTED",
+      "title": "Account-scoped incidents behind a shared address (NAT)",
+      "reason": "Incidents link by shared source address OR shared account, so unrelated accounts behind one address can share an incident (scenario D)."
+    },
+    {
+      "id": "X3",
+      "verdict": "NOT SUPPORTED",
+      "title": "Cross-account and distributed-attack correlation",
+      "reason": "Nothing groups different accounts on different addresses; not claimed."
+    },
+    {
+      "id": "X4",
+      "verdict": "NOT TESTED",
+      "title": "Automatic correlation after each scheduled detection run",
+      "reason": "Off by default (an operator setting). This suite uses the on-demand admin call; SOC-Lite's own integration tests cover the automatic hook."
+    },
+    {
+      "id": "X5",
+      "verdict": "NOT TESTED",
+      "title": "Alert-level concurrent updates",
+      "reason": "Covered by SOC-Lite's own race tests; this suite exercises concurrency on incidents only."
+    },
+    {
+      "id": "X6",
+      "verdict": "NOT TESTED",
+      "title": "Correlation of alerts more than 24 hours apart",
+      "reason": "Outside the correlation lookback by design."
+    }
+  ]
+}
