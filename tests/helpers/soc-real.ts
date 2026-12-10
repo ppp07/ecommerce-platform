@@ -28,7 +28,7 @@ export const api = async (method: string, path: string, body?: unknown, headers:
 export class Soc {
   token = "";
   async login() {
-    const r = await api("POST", "/auth/login", { username: "e2eadmin", password: readSecret("SOC_E2E_ADMIN_FILE") });
+    const r = await api("POST", "/auth/login", { username: E.SOC_E2E_ADMIN_USER ?? "e2eadmin", password: readSecret("SOC_E2E_ADMIN_FILE") });
     expect(r.status).toBe(200);
     this.token = String(r.json.access_token);
   }
