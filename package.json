@@ -23,6 +23,8 @@
     "test:soc": "PW_SOC=1 playwright test --project=journeys soc-events",
     "test:attack": "PW_ATTACK_SIM=1 playwright test --project=journeys attack-simulation attack-ui-analyst",
     "attack:report": "tsx tests/attack-sim/report.ts",
+    "test:incidents": "PW_INCIDENT_LAB=1 playwright test --project=journeys incident-lifecycle",
+    "incident:report": "tsx tests/incident-lifecycle/report.ts",
     "soc:check": "tsx scripts/soc/check.ts",
     "soc:handle": "tsx scripts/soc/handle.ts"
   },
