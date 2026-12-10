@@ -17,7 +17,7 @@ export const compose = (...args: string[]) =>
   execFileSync("docker", ["compose", "-p", E.SOC_E2E_PROJECT ?? "", "--env-file", E.SOC_E2E_ENV_FILE ?? "", ...args], { cwd: E.SOC_E2E_DIR, stdio: "pipe", encoding: "utf8" });
 
 export type SocEvent = { id: string; category: string; action: string; outcome: string; severity: string; source_ip: string; source_app: string; metadata: Record<string, unknown> };
-export type SocAlert = { id: string; rule_key: string; severity: string; count: number; title: string; description: string; severity_reason: string; evidence_event_ids: string[]; entities: { ips: string[]; users: string[] } };
+export type SocAlert = { id: string; rule_key: string; severity: string; count: number; title: string; description: string; severity_reason: string; evidence_event_ids: string[]; created_at: string; entities: { ips: string[]; users: string[] } };
 type Json = Record<string, unknown>;
 
 export const api = async (method: string, path: string, body?: unknown, headers: Record<string, string> = {}) => {
@@ -54,6 +54,21 @@ export class Soc {
   /** Alerts that involve this address or account handle. */
   async alertsFor(who: { ip?: string; handle?: string }) {
     return (await this.alerts()).filter((a) => (who.ip && a.entities.ips.includes(who.ip)) || (who.handle && a.entities.users.includes(who.handle)));
+  }
+  /** Direct ingest with the throwaway stack's key: only for CLEARLY LABELLED synthetic events (tests/attack-sim/synthetic.ts). */
+  async send(events: Json[]) {
+    return api("POST", "/ingest/events", { events }, { "x-api-key": readSecret("SOC_E2E_KEY_FILE") });
+  }
+  correlate = () => this.admin("POST", "/incidents/correlate");
+  async incidents() {
+    const r = await this.admin("GET", "/incidents?limit=200");
+    expect(r.status).toBe(200);
+    return r.json.items as { id: string; alert_count: number; severity?: string; entities: { users: string[]; ips: string[] } }[];
+  }
+  async sourceStats() {
+    const r = await this.admin("GET", "/sources");
+    const src = (r.json.items as { name: string; stats?: Record<string, number> }[]).find((x) => x.name === "aporia-test");
+    return src?.stats ?? {};
   }
   async handleOf(ip: string, action: string) {
     const [e] = await this.events({ source_ip: ip, action });
