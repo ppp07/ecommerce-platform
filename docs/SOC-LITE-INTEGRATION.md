@@ -73,7 +73,7 @@ Exactly the fields SOC-Lite accepts, nothing else: `timestamp`, `category`, `act
 
 - **`description`** is a fixed sentence per event type. It never contains user input, so it cannot carry personal data or injected text.
 - **`metadata`** is allow-listed **per event type**: keys not on the list are dropped, strings are cut to 200 characters, and secret-shaped values are replaced by `[redacted]` (section 4.4).
-- **`username`** is always `acct-<16 hex>`, a keyed HMAC (`SOC_PSEUDONYM_SECRET`, else the auth secret) of the lower-cased login email. It is identical for failed and successful logins and for known and unknown accounts, so SOC-Lite's failures-then-success rule correlates per account. **Never an email address.** To find the account behind a handle, run `pnpm soc:handle <email>` and compare (it needs the same secret).
+- **`username`** is always `acct-<16 hex>` on events that have an account (events with no account, such as `auth_rate_limited`, `password_reset_completed`, `password_reset_failed`, `email_verification_failed` and unauthenticated `admin_action_denied`, carry no `username`), a keyed HMAC (`SOC_PSEUDONYM_SECRET`, else the auth secret) of the lower-cased login email. It is identical for failed and successful logins and for known and unknown accounts, so SOC-Lite's failures-then-success rule correlates per account. **Never an email address.** To find the account behind a handle, run `pnpm soc:handle <email>` and compare (it needs the same secret).
 
 ### 4.2 Event catalogue
 
@@ -123,15 +123,16 @@ Passwords, password hashes, reset or verification tokens, session cookies or IDs
 | `201` | rows marked `SENT` |
 | `207` | stored/duplicate rows `SENT`; `rejected` rows quarantined as `DEAD` (retrying cannot succeed; error **locations** are logged, never values); `failed` rows retried |
 | `422` / schema errors | all rows `DEAD`; fix is a code change |
+| `400`, `403`, `404`, `405` and any other unexpected status | held for 15 minutes like `401` (`http_<status>`); an operator must fix the URL or key |
 | `401` | **no tight loop** (SOC-Lite locks an IP after 20 failures/min): rows are held for 15 minutes and the health check reports `auth_rejected` |
 | `413` | batch is halved and retried; a single oversized event is `DEAD` |
 | `429` | wait at least `Retry-After` |
-| `503`, `502`, `504`, network error, timeout | exponential backoff 1 s → 60 s with up to 100 % jitter, same fingerprints |
-| Giving up | after 24 h or 50 attempts a row is `DEAD`; the outbox is capped (oldest low-severity events dropped first, counted) |
+| `503`, `502`, `504`, network error, timeout | exponential backoff `min(60 s, 1 s × 2ⁿ) × (1 + random 0..1)`, so up to about 120 s, same fingerprints |
+| Giving up | after 24 h or 50 attempts a row is `DEAD`; the outbox is capped (`SOC_OUTBOX_MAX_PENDING`, default 5,000 per environment): when full, a new info or low event is itself dropped (`overflow`, counted), while a medium-or-higher event evicts up to 20 of the oldest pending info/low rows |
 
 Delivery **never claims success it did not get**: only a `2xx` with the row's index absent from `errors` marks it `SENT`. Duplicates are safe because SOC-Lite de-duplicates by (key, fingerprint) and the fingerprint is fixed at creation.
 
-Drain: after any request that produced an event, `after()` flushes a batch. `POST /api/internal/soc/drain` (protected by `CRON_SECRET`) lets a scheduler flush a backlog. Batches are ≤ 100 events and flushed every few seconds at most, well inside SOC-Lite's 600 events/min/key limit; the producer additionally throttles floods per (action, IP) so an attacker cannot turn APORIA into an event cannon.
+Drain: after any request that produced an event, `after()` flushes a batch. `/api/internal/soc/drain` (GET or POST, protected by `CRON_SECRET`; answers 404 when `CRON_SECRET` is unset or shorter than 16 characters) lets a scheduler flush a backlog. Batches are ≤ 100 events and flushed every few seconds at most, well inside SOC-Lite's 600 events/min/key limit; the producer additionally throttles floods per (action, IP) so an attacker cannot turn APORIA into an event cannon.
 
 ## 5a. Where each event is produced (23.4)
 

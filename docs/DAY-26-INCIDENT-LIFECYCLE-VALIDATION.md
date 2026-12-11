@@ -45,7 +45,7 @@ One real defect was found and fixed in tests (the dashboard hour-boundary flake,
 | Supporting alerts | Low or weak alerts join only if related to a core member of a qualifying group. |
 | Attaching | A later related alert joins an existing automatic incident unless it is closed. A core alert within 24 hours of a resolution reopens a resolved incident; a closed one is never touched. |
 | Reasons | Each alert records its role (`seed`, `related`, `supporting`, `attached`), the shared signals and the time gap. |
-| When it runs | On demand through `POST /incidents/correlate` (admin) or `python -m app.cli correlate`; an optional hook after scheduled detection is off by default (`incident_correlation_enabled`). Lookback 24 hours; at most 500 alerts per incident. |
+| When it runs | On demand through `POST /incidents/correlate` (admin) or `python -m app.cli correlate`; an optional hook after scheduled detection is off in the code defaults (`incident_correlation_enabled`), but SOC-Lite's Compose file and `.env.example` enable it; this lab used on-demand detection and explicit correlation. Lookback 24 hours; at most 500 alerts per incident. |
 
 **Incident lifecycle:** `open` to `investigating` to `contained` to `resolved` to `closed`. Resolving needs structured details; closing needs a note and freezes the record; reopening a resolved incident needs a note; reopening a closed one needs an admin and a note. "Contained" is a label an analyst sets; SOC-Lite contains nothing. Roles: viewers read, analysts manage, admins also correlate and reopen closed incidents.
 
