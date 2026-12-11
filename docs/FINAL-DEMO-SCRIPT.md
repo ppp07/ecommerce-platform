@@ -103,7 +103,7 @@ Expected three alerts for one account, **titles** in plain words:
 Open one: severity and the reason for it, the evidence events, the time window and the suggested next step. Click **Acknowledge**; expect "Alert acknowledged." and the status badge to change. Explain the handle: it is a keyed pseudonym (HMAC of the email). Only the APORIA operator who holds the secret can confirm whose it is, with `pnpm soc:handle <email>`; SOC-Lite cannot. (In this lab the secret is random per start and discarded, so there is nothing to look up; that is the point.)
 
 ### Step 5. Incident (SOC-Lite → Incidents)
-Detection alone does not create incidents; correlation does (an admin call, or an operator-enabled schedule that is off by default). The command in Step 3 has already called it. If you instead attacked by hand, call it yourself:
+Detection alone does not create incidents; correlation does (an admin call, or the automatic hook after scheduled detection: off in the code defaults, on in SOC-Lite's Compose file, but the lab runs detection on demand). The command in Step 3 has already called it. If you instead attacked by hand, call it yourself:
 
 ```bash
 # in another terminal: sign in to the API as the lab admin and ask for correlation (admin only)

@@ -51,7 +51,7 @@ To drain a backlog without waiting for traffic, set `CRON_SECRET` and call `POST
 { "crons": [{ "path": "/api/internal/soc/drain", "schedule": "*/5 * * * *" }] }
 ```
 
-The route answers 404 when `CRON_SECRET` is unset and 401 for a wrong secret; it returns counts only.
+The route answers 404 when `CRON_SECRET` is unset or shorter than 16 characters and 401 for a wrong secret; it returns counts only.
 
 ## 4. Running the tests
 

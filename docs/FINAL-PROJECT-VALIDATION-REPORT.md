@@ -226,7 +226,7 @@ A group qualifies with at least two *core* alerts (severity at least medium, not
 alerts join if related ("supporting"). Existing automatic incidents absorb new related alerts unless closed; a core alert
 within 24 hours of resolution reopens; closed incidents are never touched. Every membership records its reason (role,
 signals, time gap), which the UI shows under "Why these alerts are grouped". Correlation is advisory, runs on demand
-(`POST /incidents/correlate`, admin) or after scheduled detection (an operator setting, off by default).
+(`POST /incidents/correlate`, admin) or after scheduled detection (an operator setting: off in the code defaults, on in SOC-Lite's Compose file and `.env.example`; this validation used on-demand detection).
 
 Observed in the final demo: the mixed attack by one account produced `INC-0001`, severity medium, three alerts, one account,
 one address; the bystander (one typo, low alert threshold not reached) and the normal shopper raised nothing and are absent.
@@ -327,7 +327,7 @@ SOC-Lite (`main`, no changes in this milestone):
 5. **No incident-level recommendations**: advice exists on every alert; the incident page has none of its own (Day 26 W).
 6. **Cross-account distributed attacks are not claimed to be detected** (T4).
 7. `admin_action` events are stored but no rule reads them (T1); coupons, payments, session anomalies do not exist (T2, T3).
-8. Correlation is on demand unless the operator enables the schedule (off by default).
+8. Correlation is on demand in the backend's code defaults; SOC-Lite's Compose stack enables scheduled detection (60 s) and automatic correlation by default. This validation ran with detection on demand.
 9. UI sessions in SOC-Lite are in memory: a page reload signs the user out.
 10. Dashboard time-range control is a disabled placeholder; "Time to resolve" is *Unavailable* until a resolution exists.
 11. The sign-in rate limiter and the event throttle are in-process (per server instance).
