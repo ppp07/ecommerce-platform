@@ -19,7 +19,7 @@ test("analyst can see, read and trust the simulated attacks", async ({ page }) =
   const nav = async (name: string) => { await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: new RegExp(`^${name}\\b`) }).click(); };
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${SOC}/login`);
-  await page.getByLabel("Username").fill("e2eadmin");
+  await page.getByLabel("Username").fill(process.env.SOC_E2E_ADMIN_USER ?? "e2eadmin");
   await page.getByLabel("Password").fill(readSecret("SOC_E2E_ADMIN_FILE").split("\n")[0]);
   await page.getByRole("button", { name: /sign in/i }).click();
   await expect(page).toHaveURL(/dashboard/);

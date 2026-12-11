@@ -23,7 +23,7 @@ Every attack was refused by the application itself (404, 401/429, server-side va
 - APORIA: Next.js production build on port 3100, Postgres (Neon dev branch), events reported through the Day 23 outbox and drained by `POST /api/internal/soc/drain`.
 - SOC-Lite: Day 24 `main` (`83bdfa9`), built into a private image and run as its own compose project with its own MongoDB. 22 detection rules, all defaults. Detection was on demand (`POST /detection/run`) for correctness runs and automatic (15 s interval) for the latency run.
 - No SOC-Lite code changed on Day 25, so there is no SOC-Lite branch. The APORIA work is stacked on `feat/day-24-detection-validation` because APORIA PR #5 is not merged yet.
-- Framework: `tests/attack-sim/` (types, runner, scenarios, synthetic events, report generator), `tests/journeys/attack-simulation.spec.ts`, `tests/journeys/attack-analyst-ui.spec.ts`.
+- Framework: `tests/attack-sim/` (types, runner, scenarios, synthetic events, report generator), `tests/journeys/attack-simulation.spec.ts`, `tests/journeys/attack-ui-analyst.spec.ts`.
 
 ## 3. Scenario catalogue
 
@@ -107,7 +107,7 @@ G1: three alerts for one account (admin refusals, foreign-order probing, checkou
 
 ## 14. Known limitations
 
-- No cross-account or distributed correlation: e-commerce rules never combine accounts or addresses beyond one handle. We do not claim detection of coordinated multi-account attacks (T4).
+- No cross-account or distributed correlation: e-commerce rules never combine accounts or addresses beyond one handle. (Day 26 refinement: that holds for alerts. Incident grouping can link different accounts that share a source address; see `DAY-26-INCIDENT-LIFECYCLE-VALIDATION.md`, scenario D.) We do not claim detection of coordinated multi-account attacks (T4).
 - One account over many addresses **is** correlated for checkout failures and multiple-IP sign-ins (V1); failed sign-ins are per address (L1).
 - Not tested: T1 abuse by a compromised admin (`admin_action` has no rule), T2 payment fraud and coupons (no such features), T3 session hijack and impossible travel (no events, geo rules off), T4 coordinated distributed attacks, T5 denial of service or real takeover (out of scope).
 - Test traffic is distinguishable by source (`aporia-test` source, `environment: test` in event metadata, unique handles and addresses) but the SOC-Lite UI does not surface the environment field. The evidence table's description column clips on a 1440 px viewport. Both are cosmetic; no SOC-Lite change was made.
