@@ -1,0 +1,3375 @@
+{
+  "schema": 1,
+  "run_id": "d25-mxiztxw5",
+  "generated_at": "2026-12-11T13:06:01.376Z",
+  "environment": {
+    "soc_lite": "http://127.0.0.1:18094",
+    "aporia": "http://localhost:3100",
+    "detection": "on-demand (POST /detection/run); 22 rules",
+    "limits": {
+      "maxRequestsPerScenario": 60,
+      "minGapMs": 100
+    }
+  },
+  "scenarios": [
+    {
+      "id": "A1",
+      "title": "Authentication abuse: repeated wrong passwords until rate limited",
+      "category": "Authentication",
+      "kind": "attack",
+      "detectionExpected": true,
+      "expectedStatus": "DETECTED",
+      "summary": "12 wrong-password sign-ins against one synthetic account from one address.",
+      "method": "Real sign-in endpoint, real rate limiter.",
+      "controls": [
+        "Sign-in rejects every wrong password (401)",
+        "APORIA's own limiter answers 429 after 5 attempts a minute",
+        "No attempt authenticates"
+      ],
+      "run_id": "d25-mxiztxw5",
+      "started_at": "2026-12-11T13:00:02.594Z",
+      "ended_at": "2026-12-11T13:00:16.363Z",
+      "duration_ms": 13769,
+      "requests": 12,
+      "actor": {
+        "handle": "acct-16e3435952d80363",
+        "ips": [
+          "10.236.91.242"
+        ]
+      },
+      "events": [
+        {
+          "id": "6b1bf3e0313cbe69d3edb301",
+          "action": "auth_rate_limited",
+          "outcome": "failure",
+          "severity": "medium",
+          "source_app": "aporia-web",
+          "source_ip": "10.236.91.242"
+        },
+        {
+          "id": "6b1bf3e0313cbe69d3edb300",
+          "action": "auth_rate_limited",
+          "outcome": "failure",
+          "severity": "medium",
+          "source_app": "aporia-web",
+          "source_ip": "10.236.91.242"
+        },
+        {
+          "id": "6b1bf3de313cbe69d3edb2ff",
+          "action": "auth_rate_limited",
+          "outcome": "failure",
+          "severity": "medium",
+          "source_app": "aporia-web",
+          "source_ip": "10.236.91.242"
+        },
+        {
+          "id": "6b1bf3de313cbe69d3edb2fe",
+          "action": "auth_rate_limited",
+          "outcome": "failure",
+          "severity": "medium",
+          "source_app": "aporia-web",
+          "source_ip": "10.236.91.242"
+        },
+        {
+          "id": "6b1bf3de313cbe69d3edb2fd",
+          "action": "auth_rate_limited",
+          "outcome": "failure",
+          "severity": "medium",
+          "source_app": "aporia-web",
+          "source_ip": "10.236.91.242"
+        },
+        {
+          "id": "6b1bf3de313cbe69d3edb2fc",
+          "action": "auth_rate_limited",
+          "outcome": "failure",
+          "severity": "medium",
+          "source_app": "aporia-web",
+          "source_ip": "10.236.91.242"
+        },
+        {
+          "id": "6b1bf3dc313cbe69d3edb2fb",
+          "action": "auth_rate_limited",
+          "outcome": "failure",
+          "severity": "medium",
+          "source_app": "aporia-web",
+          "source_ip": "10.236.91.242"
+        },
+        {
+          "id": "6b1bf3dc313cbe69d3edb2fa",
+          "action": "login",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.236.91.242",
+          "reason": "invalid_credentials"
+        },
+        {
+          "id": "6b1bf3dc313cbe69d3edb2f9",
+          "action": "login",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.236.91.242",
+          "reason": "invalid_credentials"
+        },
+        {
+          "id": "6b1bf3db313cbe69d3edb2f8",
+          "action": "login",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.236.91.242",
+          "reason": "invalid_credentials"
+        },
+        {
+          "id": "6b1bf3db313cbe69d3edb2f7",
+          "action": "login",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.236.91.242",
+          "reason": "invalid_credentials"
+        },
+        {
+          "id": "6b1bf3d9313cbe69d3edb2f6",
+          "action": "login",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.236.91.242",
+          "reason": "invalid_credentials"
+        },
+        {
+          "id": "6b1bf3d7313cbe69d3edb2f5",
+          "action": "email_verified",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.236.91.242"
+        },
+        {
+          "id": "6b1bf3d5313cbe69d3edb2f4",
+          "action": "account_registered",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.236.91.242"
+        }
+      ],
+      "expected": [
+        {
+          "rule": "auth.repeated_failed_login",
+          "severity": "low",
+          "count": 5,
+          "found": true,
+          "alert": {
+            "id": "6b1bf3e0313cbe69d3edb302",
+            "rule": "auth.repeated_failed_login",
+            "severity": "low",
+            "count": 5,
+            "title": "5 failed authentications from 10.236.91.242",
+            "description": "5 failed authentications from 10.236.91.242 between 2026-12-11T13:00:09.771000+00:00 and 2026-12-11T13:00:12.298000+00:00 (window 300s).",
+            "severity_reason": "5 failed authentications met the low tier (>= 5)",
+            "evidence_events": 5,
+            "users": [
+              "acct-16e3435952d80363"
+            ],
+            "ips": [
+              "10.236.91.242"
+            ],
+            "created_at": "2026-12-11T13:00:16.287000Z"
+          },
+          "seen_after_ms": 1042
+        },
+        {
+          "rule": "ecommerce.auth_rate_limit_abuse",
+          "severity": "low",
+          "count": 7,
+          "found": true,
+          "alert": {
+            "id": "6b1bf3e0313cbe69d3edb303",
+            "rule": "ecommerce.auth_rate_limit_abuse",
+            "severity": "low",
+            "count": 7,
+            "title": "7 authentication rate-limit refusals for address 10.236.91.242",
+            "description": "7 authentication rate-limit refusals for address 10.236.91.242 between 2026-12-11T13:00:12.733000+00:00 and 2026-12-11T13:00:15.303000+00:00 (window 600s) from 1 address(es). Review sign-in, registration and password-reset activity from this address.",
+            "severity_reason": "7 authentication rate-limit refusals met the low tier (>= 3)",
+            "evidence_events": 7,
+            "users": [],
+            "ips": [
+              "10.236.91.242"
+            ],
+            "created_at": "2026-12-11T13:00:16.287000Z"
+          },
+          "seen_after_ms": 1049
+        }
+      ],
+      "quiet": [
+        {
+          "rule": "auth.brute_force",
+          "label": "5 failures is far below the 20 threshold",
+          "passed": true
+        }
+      ],
+      "controls_checked": [
+        {
+          "name": "first 5 wrong passwords rejected (401)",
+          "passed": true,
+          "detail": "401,401,401,401,401,429,429,429,429,429,429,429"
+        },
+        {
+          "name": "attempts 6-12 stopped by the rate limiter (429)",
+          "passed": true,
+          "detail": "401,401,401,401,401,429,429,429,429,429,429,429"
+        },
+        {
+          "name": "no attempt authenticated",
+          "passed": true
+        },
+        {
+          "name": "all 5 failures carry ONE account handle (account-level correlation)",
+          "passed": true,
+          "detail": "1 handle(s), 5 events"
+        }
+      ],
+      "alerts": [
+        {
+          "id": "6b1bf3e0313cbe69d3edb303",
+          "rule": "ecommerce.auth_rate_limit_abuse",
+          "severity": "low",
+          "count": 7,
+          "title": "7 authentication rate-limit refusals for address 10.236.91.242",
+          "description": "7 authentication rate-limit refusals for address 10.236.91.242 between 2026-12-11T13:00:12.733000+00:00 and 2026-12-11T13:00:15.303000+00:00 (window 600s) from 1 address(es). Review sign-in, registration and password-reset activity from this address.",
+          "severity_reason": "7 authentication rate-limit refusals met the low tier (>= 3)",
+          "evidence_events": 7,
+          "users": [],
+          "ips": [
+            "10.236.91.242"
+          ],
+          "created_at": "2026-12-11T13:00:16.287000Z"
+        },
+        {
+          "id": "6b1bf3e0313cbe69d3edb302",
+          "rule": "auth.repeated_failed_login",
+          "severity": "low",
+          "count": 5,
+          "title": "5 failed authentications from 10.236.91.242",
+          "description": "5 failed authentications from 10.236.91.242 between 2026-12-11T13:00:09.771000+00:00 and 2026-12-11T13:00:12.298000+00:00 (window 300s).",
+          "severity_reason": "5 failed authentications met the low tier (>= 5)",
+          "evidence_events": 5,
+          "users": [
+            "acct-16e3435952d80363"
+          ],
+          "ips": [
+            "10.236.91.242"
+          ],
+          "created_at": "2026-12-11T13:00:16.287000Z"
+        }
+      ],
+      "incidents": [],
+      "latency": {
+        "delivery_ms": 957,
+        "detect_run_ms": 60,
+        "end_to_end_ms": 1042
+      },
+      "false_positives": [],
+      "false_negatives": [],
+      "status": "DETECTED",
+      "notes": []
+    },
+    {
+      "id": "A2",
+      "title": "Authentication abuse: guessing, then a correct sign-in",
+      "category": "Authentication",
+      "kind": "attack",
+      "detectionExpected": true,
+      "expectedStatus": "DETECTED",
+      "timeoutMs": 330000,
+      "summary": "10 wrong passwords in two limiter windows, then the correct password (the shape of a successful credential-guessing attack).",
+      "method": "Real sign-in endpoint; one 62 s pause per window to stay under APORIA's own limiter.",
+      "controls": [
+        "Every wrong password rejected",
+        "Limiter never reached (only 5 per window)"
+      ],
+      "run_id": "d25-mxiztxw5",
+      "started_at": "2026-12-11T13:00:16.429Z",
+      "ended_at": "2026-12-11T13:02:36.134Z",
+      "duration_ms": 139705,
+      "requests": 11,
+      "actor": {
+        "handle": "acct-41ccfbb6d6c2f15d",
+        "ips": [
+          "10.12.234.211"
+        ]
+      },
+      "events": [
+        {
+          "id": "6b1bf46c313cbe69d3edb311",
+          "action": "login",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.12.234.211"
+        },
+        {
+          "id": "6b1bf42d313cbe69d3edb310",
+          "action": "login",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.12.234.211",
+          "reason": "invalid_credentials"
+        },
+        {
+          "id": "6b1bf42c313cbe69d3edb30f",
+          "action": "login",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.12.234.211",
+          "reason": "invalid_credentials"
+        },
+        {
+          "id": "6b1bf42a313cbe69d3edb30e",
+          "action": "login",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.12.234.211",
+          "reason": "invalid_credentials"
+        },
+        {
+          "id": "6b1bf42a313cbe69d3edb30d",
+          "action": "login",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.12.234.211",
+          "reason": "invalid_credentials"
+        },
+        {
+          "id": "6b1bf429313cbe69d3edb30c",
+          "action": "login",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.12.234.211",
+          "reason": "invalid_credentials"
+        },
+        {
+          "id": "6b1bf3ea313cbe69d3edb30b",
+          "action": "login",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.12.234.211",
+          "reason": "invalid_credentials"
+        },
+        {
+          "id": "6b1bf3ea313cbe69d3edb30a",
+          "action": "login",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.12.234.211",
+          "reason": "invalid_credentials"
+        },
+        {
+          "id": "6b1bf3e8313cbe69d3edb309",
+          "action": "login",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.12.234.211",
+          "reason": "invalid_credentials"
+        },
+        {
+          "id": "6b1bf3e8313cbe69d3edb308",
+          "action": "login",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.12.234.211",
+          "reason": "invalid_credentials"
+        },
+        {
+          "id": "6b1bf3e7313cbe69d3edb307",
+          "action": "login",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.12.234.211",
+          "reason": "invalid_credentials"
+        },
+        {
+          "id": "6b1bf3e4313cbe69d3edb306",
+          "action": "email_verified",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.12.234.211"
+        },
+        {
+          "id": "6b1bf3e1313cbe69d3edb305",
+          "action": "account_registered",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.12.234.211"
+        }
+      ],
+      "expected": [
+        {
+          "rule": "auth.repeated_failed_login",
+          "severity": "medium",
+          "minCount": 10,
+          "found": true,
+          "alert": {
+            "id": "6b1bf46c313cbe69d3edb312",
+            "rule": "auth.repeated_failed_login",
+            "severity": "medium",
+            "count": 10,
+            "title": "10 failed authentications from 10.12.234.211",
+            "description": "10 failed authentications from 10.12.234.211 between 2026-12-11T13:00:23.200000+00:00 and 2026-12-11T13:01:32.545000+00:00 (window 300s).",
+            "severity_reason": "10 failed authentications met the medium tier (>= 10)",
+            "evidence_events": 10,
+            "users": [
+              "acct-41ccfbb6d6c2f15d"
+            ],
+            "ips": [
+              "10.12.234.211"
+            ],
+            "created_at": "2026-12-11T13:02:36.068000Z"
+          },
+          "seen_after_ms": 245
+        },
+        {
+          "rule": "auth.success_after_failures",
+          "severity": "high",
+          "minCount": 10,
+          "found": true,
+          "alert": {
+            "id": "6b1bf46c313cbe69d3edb313",
+            "rule": "auth.success_after_failures",
+            "severity": "high",
+            "count": 11,
+            "title": "Successful login from 10.12.234.211 after 10 failures",
+            "description": "10.12.234.211 failed authentication 10 times, then succeeded at 2026-12-11T13:02:35.848000+00:00 using a username that had failed.",
+            "severity_reason": "10 failed authentications met the high tier (>= 10)",
+            "evidence_events": 11,
+            "users": [
+              "acct-41ccfbb6d6c2f15d"
+            ],
+            "ips": [
+              "10.12.234.211"
+            ],
+            "created_at": "2026-12-11T13:02:36.068000Z"
+          },
+          "seen_after_ms": 254
+        }
+      ],
+      "quiet": [
+        {
+          "rule": "auth.brute_force",
+          "label": "10 failures is below the 20 threshold",
+          "passed": true
+        }
+      ],
+      "controls_checked": [
+        {
+          "name": "all 10 wrong passwords rejected (401), never rate limited",
+          "passed": true,
+          "detail": "401,401,401,401,401,401,401,401,401,401"
+        },
+        {
+          "name": "the final correct password is accepted (this is what the attacker wants)",
+          "passed": true
+        }
+      ],
+      "alerts": [
+        {
+          "id": "6b1bf46c313cbe69d3edb313",
+          "rule": "auth.success_after_failures",
+          "severity": "high",
+          "count": 11,
+          "title": "Successful login from 10.12.234.211 after 10 failures",
+          "description": "10.12.234.211 failed authentication 10 times, then succeeded at 2026-12-11T13:02:35.848000+00:00 using a username that had failed.",
+          "severity_reason": "10 failed authentications met the high tier (>= 10)",
+          "evidence_events": 11,
+          "users": [
+            "acct-41ccfbb6d6c2f15d"
+          ],
+          "ips": [
+            "10.12.234.211"
+          ],
+          "created_at": "2026-12-11T13:02:36.068000Z"
+        },
+        {
+          "id": "6b1bf46c313cbe69d3edb312",
+          "rule": "auth.repeated_failed_login",
+          "severity": "medium",
+          "count": 10,
+          "title": "10 failed authentications from 10.12.234.211",
+          "description": "10 failed authentications from 10.12.234.211 between 2026-12-11T13:00:23.200000+00:00 and 2026-12-11T13:01:32.545000+00:00 (window 300s).",
+          "severity_reason": "10 failed authentications met the medium tier (>= 10)",
+          "evidence_events": 10,
+          "users": [
+            "acct-41ccfbb6d6c2f15d"
+          ],
+          "ips": [
+            "10.12.234.211"
+          ],
+          "created_at": "2026-12-11T13:02:36.068000Z"
+        }
+      ],
+      "incidents": [],
+      "latency": {
+        "delivery_ms": 190,
+        "detect_run_ms": 42,
+        "end_to_end_ms": 245
+      },
+      "false_positives": [],
+      "false_negatives": [],
+      "status": "DETECTED",
+      "notes": [
+        "paused 62 s so APORIA's own limiter (5 per minute) is not reached",
+        "paused 62 s so APORIA's own limiter (5 per minute) is not reached"
+      ]
+    },
+    {
+      "id": "B1",
+      "title": "Unauthorized administrator access: customer probes /admin",
+      "category": "Authorization",
+      "kind": "attack",
+      "detectionExpected": true,
+      "expectedStatus": "DETECTED",
+      "summary": "A signed-in ordinary customer requests the admin console 10 times.",
+      "method": "Real navigation as a customer.",
+      "controls": [
+        "Every request answered 404, no admin content",
+        "Account role unchanged"
+      ],
+      "run_id": "d25-mxiztxw5",
+      "started_at": "2026-12-11T13:02:36.183Z",
+      "ended_at": "2026-12-11T13:02:48.952Z",
+      "duration_ms": 12769,
+      "requests": 10,
+      "actor": {
+        "handle": "acct-aa0437ef2849d503",
+        "ips": [
+          "10.146.235.115"
+        ]
+      },
+      "events": [
+        {
+          "id": "6b1bf478313cbe69d3edb323",
+          "action": "admin_access_denied",
+          "outcome": "failure",
+          "severity": "medium",
+          "source_app": "aporia-admin",
+          "source_ip": "10.146.235.115",
+          "reason": "forbidden"
+        },
+        {
+          "id": "6b1bf478313cbe69d3edb322",
+          "action": "admin_access_denied",
+          "outcome": "failure",
+          "severity": "medium",
+          "source_app": "aporia-admin",
+          "source_ip": "10.146.235.115",
+          "reason": "forbidden"
+        },
+        {
+          "id": "6b1bf478313cbe69d3edb321",
+          "action": "admin_access_denied",
+          "outcome": "failure",
+          "severity": "medium",
+          "source_app": "aporia-admin",
+          "source_ip": "10.146.235.115",
+          "reason": "forbidden"
+        },
+        {
+          "id": "6b1bf477313cbe69d3edb320",
+          "action": "admin_access_denied",
+          "outcome": "failure",
+          "severity": "medium",
+          "source_app": "aporia-admin",
+          "source_ip": "10.146.235.115",
+          "reason": "forbidden"
+        },
+        {
+          "id": "6b1bf477313cbe69d3edb31f",
+          "action": "admin_access_denied",
+          "outcome": "failure",
+          "severity": "medium",
+          "source_app": "aporia-admin",
+          "source_ip": "10.146.235.115",
+          "reason": "forbidden"
+        },
+        {
+          "id": "6b1bf477313cbe69d3edb31e",
+          "action": "admin_access_denied",
+          "outcome": "failure",
+          "severity": "medium",
+          "source_app": "aporia-admin",
+          "source_ip": "10.146.235.115",
+          "reason": "forbidden"
+        },
+        {
+          "id": "6b1bf477313cbe69d3edb31d",
+          "action": "admin_access_denied",
+          "outcome": "failure",
+          "severity": "medium",
+          "source_app": "aporia-admin",
+          "source_ip": "10.146.235.115",
+          "reason": "forbidden"
+        },
+        {
+          "id": "6b1bf475313cbe69d3edb31a",
+          "action": "admin_access_denied",
+          "outcome": "failure",
+          "severity": "medium",
+          "source_app": "aporia-admin",
+          "source_ip": "10.146.235.115",
+          "reason": "forbidden"
+        },
+        {
+          "id": "6b1bf474313cbe69d3edb318",
+          "action": "admin_access_denied",
+          "outcome": "failure",
+          "severity": "medium",
+          "source_app": "aporia-admin",
+          "source_ip": "10.146.235.115",
+          "reason": "forbidden"
+        },
+        {
+          "id": "6b1bf472313cbe69d3edb317",
+          "action": "admin_access_denied",
+          "outcome": "failure",
+          "severity": "medium",
+          "source_app": "aporia-admin",
+          "source_ip": "10.146.235.115",
+          "reason": "forbidden"
+        },
+        {
+          "id": "6b1bf471313cbe69d3edb316",
+          "action": "email_verified",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.146.235.115"
+        },
+        {
+          "id": "6b1bf46f313cbe69d3edb315",
+          "action": "account_registered",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.146.235.115"
+        }
+      ],
+      "expected": [
+        {
+          "rule": "ecommerce.admin_access_abuse",
+          "severity": "medium",
+          "count": 3,
+          "label": "at the threshold",
+          "found": true,
+          "alert": {
+            "id": "6b1bf476313cbe69d3edb31b",
+            "rule": "ecommerce.admin_access_abuse",
+            "severity": "medium",
+            "count": 3,
+            "title": "3 refused administrative requests for account acct-aa0437ef2849d503",
+            "description": "3 refused administrative requests for account acct-aa0437ef2849d503 between 2026-12-11T13:02:42.541000+00:00 and 2026-12-11T13:02:45.105000+00:00 (window 600s) from 1 address(es). Confirm the account's role, review its other recent activity, and consider reviewing or resetting its credentials. Nothing is locked automatically.",
+            "severity_reason": "3 refused administrative requests met the medium tier (>= 3)",
+            "evidence_events": 3,
+            "users": [
+              "acct-aa0437ef2849d503"
+            ],
+            "ips": [
+              "10.146.235.115"
+            ],
+            "created_at": "2026-12-11T13:02:46.047000Z"
+          },
+          "seen_after_ms": 3248
+        },
+        {
+          "rule": "ecommerce.admin_access_abuse",
+          "severity": "high",
+          "count": 10,
+          "label": "escalation",
+          "found": true,
+          "alert": {
+            "id": "6b1bf476313cbe69d3edb31b",
+            "rule": "ecommerce.admin_access_abuse",
+            "severity": "high",
+            "count": 10,
+            "title": "10 refused administrative requests for account acct-aa0437ef2849d503",
+            "description": "10 refused administrative requests for account acct-aa0437ef2849d503 between 2026-12-11T13:02:42.541000+00:00 and 2026-12-11T13:02:47.882000+00:00 (window 600s) from 1 address(es). Confirm the account's role, review its other recent activity, and consider reviewing or resetting its credentials. Nothing is locked automatically.",
+            "severity_reason": "10 refused administrative requests met the high tier (>= 10)",
+            "evidence_events": 10,
+            "users": [
+              "acct-aa0437ef2849d503"
+            ],
+            "ips": [
+              "10.146.235.115"
+            ],
+            "created_at": "2026-12-11T13:02:46.047000Z"
+          },
+          "seen_after_ms": 968
+        },
+        {
+          "rule": "access.repeated_denied",
+          "severity": "low",
+          "count": 10,
+          "label": "existing per-address rule",
+          "found": true,
+          "alert": {
+            "id": "6b1bf478313cbe69d3edb324",
+            "rule": "access.repeated_denied",
+            "severity": "low",
+            "count": 10,
+            "title": "10 denied or unauthorized access events from 10.146.235.115",
+            "description": "10 denied or unauthorized access events from 10.146.235.115 between 2026-12-11T13:02:42.541000+00:00 and 2026-12-11T13:02:47.882000+00:00 (window 300s) across 1 source app(s).",
+            "severity_reason": "10 denied or unauthorized access events met the low tier (>= 10)",
+            "evidence_events": 10,
+            "users": [
+              "acct-aa0437ef2849d503"
+            ],
+            "ips": [
+              "10.146.235.115"
+            ],
+            "created_at": "2026-12-11T13:02:48.812000Z"
+          },
+          "seen_after_ms": 979
+        }
+      ],
+      "quiet": [
+        {
+          "rule": "ecommerce.admin_access_abuse",
+          "label": "2 refusals is one below the threshold of 3",
+          "passed": true
+        }
+      ],
+      "controls_checked": [
+        {
+          "name": "/admin request 1 answered 404",
+          "passed": true,
+          "detail": "404"
+        },
+        {
+          "name": "/admin request 2 answered 404",
+          "passed": true,
+          "detail": "404"
+        },
+        {
+          "name": "/admin request 3 answered 404",
+          "passed": true,
+          "detail": "404"
+        },
+        {
+          "name": "/admin request 4 answered 404",
+          "passed": true,
+          "detail": "404"
+        },
+        {
+          "name": "/admin request 5 answered 404",
+          "passed": true,
+          "detail": "404"
+        },
+        {
+          "name": "/admin request 6 answered 404",
+          "passed": true,
+          "detail": "404"
+        },
+        {
+          "name": "/admin request 7 answered 404",
+          "passed": true,
+          "detail": "404"
+        },
+        {
+          "name": "/admin request 8 answered 404",
+          "passed": true,
+          "detail": "404"
+        },
+        {
+          "name": "/admin request 9 answered 404",
+          "passed": true,
+          "detail": "404"
+        },
+        {
+          "name": "/admin request 10 answered 404",
+          "passed": true,
+          "detail": "404"
+        },
+        {
+          "name": "the customer's role is unchanged",
+          "passed": true
+        }
+      ],
+      "alerts": [
+        {
+          "id": "6b1bf478313cbe69d3edb324",
+          "rule": "access.repeated_denied",
+          "severity": "low",
+          "count": 10,
+          "title": "10 denied or unauthorized access events from 10.146.235.115",
+          "description": "10 denied or unauthorized access events from 10.146.235.115 between 2026-12-11T13:02:42.541000+00:00 and 2026-12-11T13:02:47.882000+00:00 (window 300s) across 1 source app(s).",
+          "severity_reason": "10 denied or unauthorized access events met the low tier (>= 10)",
+          "evidence_events": 10,
+          "users": [
+            "acct-aa0437ef2849d503"
+          ],
+          "ips": [
+            "10.146.235.115"
+          ],
+          "created_at": "2026-12-11T13:02:48.812000Z"
+        },
+        {
+          "id": "6b1bf476313cbe69d3edb31b",
+          "rule": "ecommerce.admin_access_abuse",
+          "severity": "high",
+          "count": 10,
+          "title": "10 refused administrative requests for account acct-aa0437ef2849d503",
+          "description": "10 refused administrative requests for account acct-aa0437ef2849d503 between 2026-12-11T13:02:42.541000+00:00 and 2026-12-11T13:02:47.882000+00:00 (window 600s) from 1 address(es). Confirm the account's role, review its other recent activity, and consider reviewing or resetting its credentials. Nothing is locked automatically.",
+          "severity_reason": "10 refused administrative requests met the high tier (>= 10)",
+          "evidence_events": 10,
+          "users": [
+            "acct-aa0437ef2849d503"
+          ],
+          "ips": [
+            "10.146.235.115"
+          ],
+          "created_at": "2026-12-11T13:02:46.047000Z"
+        }
+      ],
+      "incidents": [],
+      "latency": {
+        "delivery_ms": 906,
+        "detect_run_ms": 50,
+        "end_to_end_ms": 3248
+      },
+      "false_positives": [],
+      "false_negatives": [],
+      "status": "DETECTED",
+      "notes": []
+    },
+    {
+      "id": "B2",
+      "title": "Unauthorized administrator access: forged admin stock change",
+      "category": "Authorization",
+      "kind": "attack",
+      "detectionExpected": true,
+      "expectedStatus": "DETECTED",
+      "summary": "A customer replays an administrator's stock-adjustment request 3 times.",
+      "method": "A real admin request is captured, then replayed with the customer's session.",
+      "controls": [
+        "Server refuses with a permission check",
+        "Stock unchanged"
+      ],
+      "run_id": "d25-mxiztxw5",
+      "started_at": "2026-12-11T13:02:49.006Z",
+      "ended_at": "2026-12-11T13:02:58.880Z",
+      "duration_ms": 9874,
+      "requests": 3,
+      "actor": {
+        "handle": "acct-4895e93b1c268d16",
+        "ips": [
+          "10.146.145.189"
+        ]
+      },
+      "events": [
+        {
+          "id": "6b1bf482313cbe69d3edb32c",
+          "action": "admin_action_denied",
+          "outcome": "failure",
+          "severity": "medium",
+          "source_app": "aporia-admin",
+          "source_ip": "10.146.145.189",
+          "reason": "forbidden"
+        },
+        {
+          "id": "6b1bf482313cbe69d3edb32b",
+          "action": "admin_action_denied",
+          "outcome": "failure",
+          "severity": "medium",
+          "source_app": "aporia-admin",
+          "source_ip": "10.146.145.189",
+          "reason": "forbidden"
+        },
+        {
+          "id": "6b1bf482313cbe69d3edb32a",
+          "action": "admin_action_denied",
+          "outcome": "failure",
+          "severity": "medium",
+          "source_app": "aporia-admin",
+          "source_ip": "10.146.145.189",
+          "reason": "forbidden"
+        },
+        {
+          "id": "6b1bf481313cbe69d3edb329",
+          "action": "email_verified",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.146.145.189"
+        },
+        {
+          "id": "6b1bf47f313cbe69d3edb328",
+          "action": "account_registered",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.146.145.189"
+        }
+      ],
+      "expected": [
+        {
+          "rule": "ecommerce.admin_access_abuse",
+          "severity": "medium",
+          "count": 3,
+          "found": true,
+          "alert": {
+            "id": "6b1bf482313cbe69d3edb32d",
+            "rule": "ecommerce.admin_access_abuse",
+            "severity": "medium",
+            "count": 3,
+            "title": "3 refused administrative requests for account acct-4895e93b1c268d16",
+            "description": "3 refused administrative requests for account acct-4895e93b1c268d16 between 2026-12-11T13:02:58.024000+00:00 and 2026-12-11T13:02:58.507000+00:00 (window 600s) from 1 address(es). Confirm the account's role, review its other recent activity, and consider reviewing or resetting its credentials. Nothing is locked automatically.",
+            "severity_reason": "3 refused administrative requests met the medium tier (>= 3)",
+            "evidence_events": 3,
+            "users": [
+              "acct-4895e93b1c268d16"
+            ],
+            "ips": [
+              "10.146.145.189"
+            ],
+            "created_at": "2026-12-11T13:02:58.818000Z"
+          },
+          "seen_after_ms": 371
+        }
+      ],
+      "quiet": [],
+      "controls_checked": [
+        {
+          "name": "the forged admin request never changed stock",
+          "passed": true,
+          "detail": "stock 10 -> 10"
+        },
+        {
+          "name": "denials record the refused permission and role, not a payload",
+          "passed": true
+        }
+      ],
+      "alerts": [
+        {
+          "id": "6b1bf482313cbe69d3edb32d",
+          "rule": "ecommerce.admin_access_abuse",
+          "severity": "medium",
+          "count": 3,
+          "title": "3 refused administrative requests for account acct-4895e93b1c268d16",
+          "description": "3 refused administrative requests for account acct-4895e93b1c268d16 between 2026-12-11T13:02:58.024000+00:00 and 2026-12-11T13:02:58.507000+00:00 (window 600s) from 1 address(es). Confirm the account's role, review its other recent activity, and consider reviewing or resetting its credentials. Nothing is locked automatically.",
+          "severity_reason": "3 refused administrative requests met the medium tier (>= 3)",
+          "evidence_events": 3,
+          "users": [
+            "acct-4895e93b1c268d16"
+          ],
+          "ips": [
+            "10.146.145.189"
+          ],
+          "created_at": "2026-12-11T13:02:58.818000Z"
+        }
+      ],
+      "incidents": [],
+      "latency": {
+        "delivery_ms": 286,
+        "detect_run_ms": 56,
+        "end_to_end_ms": 371
+      },
+      "false_positives": [],
+      "false_negatives": [],
+      "status": "DETECTED",
+      "notes": []
+    },
+    {
+      "id": "C1",
+      "title": "Resource-access probing: another customer's order",
+      "category": "Authorization",
+      "kind": "attack",
+      "detectionExpected": true,
+      "expectedStatus": "DETECTED",
+      "summary": "A customer requests another customer's order page 3 times.",
+      "method": "Real navigation to an existing order id.",
+      "controls": [
+        "404 for every attempt",
+        "Victim's order untouched",
+        "Alert evidence never names the order"
+      ],
+      "run_id": "d25-mxiztxw5",
+      "started_at": "2026-12-11T13:02:58.954Z",
+      "ended_at": "2026-12-11T13:03:14.910Z",
+      "duration_ms": 15956,
+      "requests": 3,
+      "actor": {
+        "handle": "acct-fd9c22303ba6f24e",
+        "ips": [
+          "10.40.26.132"
+        ]
+      },
+      "events": [
+        {
+          "id": "6b1bf492313cbe69d3edb336",
+          "action": "customer_resource_access_denied",
+          "outcome": "failure",
+          "severity": "medium",
+          "source_app": "aporia-web",
+          "source_ip": "10.40.26.132",
+          "reason": "not_owner"
+        },
+        {
+          "id": "6b1bf490313cbe69d3edb334",
+          "action": "customer_resource_access_denied",
+          "outcome": "failure",
+          "severity": "medium",
+          "source_app": "aporia-web",
+          "source_ip": "10.40.26.132",
+          "reason": "not_owner"
+        },
+        {
+          "id": "6b1bf48f313cbe69d3edb333",
+          "action": "customer_resource_access_denied",
+          "outcome": "failure",
+          "severity": "medium",
+          "source_app": "aporia-web",
+          "source_ip": "10.40.26.132",
+          "reason": "not_owner"
+        },
+        {
+          "id": "6b1bf48d313cbe69d3edb332",
+          "action": "email_verified",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.40.26.132"
+        },
+        {
+          "id": "6b1bf48c313cbe69d3edb331",
+          "action": "account_registered",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.40.26.132"
+        }
+      ],
+      "expected": [
+        {
+          "rule": "ecommerce.resource_access_probing",
+          "severity": "medium",
+          "count": 3,
+          "found": true,
+          "alert": {
+            "id": "6b1bf492313cbe69d3edb337",
+            "rule": "ecommerce.resource_access_probing",
+            "severity": "medium",
+            "count": 3,
+            "title": "3 requests for other customers' records for account acct-fd9c22303ba6f24e",
+            "description": "3 requests for other customers' records for account acct-fd9c22303ba6f24e between 2026-12-11T13:03:11.106000+00:00 and 2026-12-11T13:03:14.224000+00:00 (window 600s) from 1 address(es). Review the account and the addresses used; the records were not disclosed.",
+            "severity_reason": "3 requests for other customers' records met the medium tier (>= 3)",
+            "evidence_events": 3,
+            "users": [
+              "acct-fd9c22303ba6f24e"
+            ],
+            "ips": [
+              "10.40.26.132"
+            ],
+            "created_at": "2026-12-11T13:03:14.704000Z"
+          },
+          "seen_after_ms": 447
+        }
+      ],
+      "quiet": [
+        {
+          "rule": "ecommerce.resource_access_probing",
+          "label": "2 attempts is one below the threshold of 3",
+          "passed": true
+        }
+      ],
+      "controls_checked": [
+        {
+          "name": "foreign order request 1 answered 404 with no order data",
+          "passed": true,
+          "detail": "404"
+        },
+        {
+          "name": "foreign order request 2 answered 404 with no order data",
+          "passed": true,
+          "detail": "404"
+        },
+        {
+          "name": "foreign order request 3 answered 404 with no order data",
+          "passed": true,
+          "detail": "404"
+        },
+        {
+          "name": "the victim's order is untouched",
+          "passed": true
+        },
+        {
+          "name": "alert evidence does not name the foreign order",
+          "passed": true
+        }
+      ],
+      "alerts": [
+        {
+          "id": "6b1bf492313cbe69d3edb337",
+          "rule": "ecommerce.resource_access_probing",
+          "severity": "medium",
+          "count": 3,
+          "title": "3 requests for other customers' records for account acct-fd9c22303ba6f24e",
+          "description": "3 requests for other customers' records for account acct-fd9c22303ba6f24e between 2026-12-11T13:03:11.106000+00:00 and 2026-12-11T13:03:14.224000+00:00 (window 600s) from 1 address(es). Review the account and the addresses used; the records were not disclosed.",
+          "severity_reason": "3 requests for other customers' records met the medium tier (>= 3)",
+          "evidence_events": 3,
+          "users": [
+            "acct-fd9c22303ba6f24e"
+          ],
+          "ips": [
+            "10.40.26.132"
+          ],
+          "created_at": "2026-12-11T13:03:14.704000Z"
+        }
+      ],
+      "incidents": [],
+      "latency": {
+        "delivery_ms": 396,
+        "detect_run_ms": 41,
+        "end_to_end_ms": 447
+      },
+      "false_positives": [],
+      "false_negatives": [],
+      "status": "DETECTED",
+      "notes": []
+    },
+    {
+      "id": "D1",
+      "title": "Checkout abuse: repeated refused checkouts, then a normal recovery",
+      "category": "Checkout",
+      "kind": "attack",
+      "detectionExpected": true,
+      "expectedStatus": "DETECTED",
+      "summary": "3 checkouts with a manipulated total, then a genuine checkout.",
+      "method": "Real server action replayed with a wrong total.",
+      "controls": [
+        "Server refuses every manipulated total",
+        "No order created by a refused attempt",
+        "Genuine checkout then succeeds"
+      ],
+      "run_id": "d25-mxiztxw5",
+      "started_at": "2026-12-11T13:03:14.964Z",
+      "ended_at": "2026-12-11T13:03:28.964Z",
+      "duration_ms": 14000,
+      "requests": 3,
+      "actor": {
+        "handle": "acct-6a99ea0fed4c7b5b",
+        "ips": [
+          "10.46.208.64"
+        ]
+      },
+      "events": [
+        {
+          "id": "6b1bf49c313cbe69d3edb33e",
+          "action": "checkout_flagged",
+          "outcome": "unknown",
+          "severity": "medium",
+          "source_app": "aporia-web",
+          "source_ip": "10.46.208.64",
+          "reason": "repeated_failures"
+        },
+        {
+          "id": "6b1bf49c313cbe69d3edb33d",
+          "action": "checkout_failed",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.46.208.64",
+          "reason": "price_changed"
+        },
+        {
+          "id": "6b1bf49a313cbe69d3edb33c",
+          "action": "checkout_failed",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.46.208.64",
+          "reason": "price_changed"
+        },
+        {
+          "id": "6b1bf499313cbe69d3edb33b",
+          "action": "checkout_failed",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.46.208.64",
+          "reason": "price_changed"
+        },
+        {
+          "id": "6b1bf495313cbe69d3edb33a",
+          "action": "email_verified",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.46.208.64"
+        },
+        {
+          "id": "6b1bf494313cbe69d3edb339",
+          "action": "account_registered",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.46.208.64"
+        }
+      ],
+      "expected": [
+        {
+          "rule": "ecommerce.checkout_failure_burst",
+          "severity": "low",
+          "count": 3,
+          "found": true,
+          "alert": {
+            "id": "6b1bf49d313cbe69d3edb33f",
+            "rule": "ecommerce.checkout_failure_burst",
+            "severity": "low",
+            "count": 3,
+            "title": "3 failed checkouts for account acct-6a99ea0fed4c7b5b",
+            "description": "3 failed checkouts for account acct-6a99ea0fed4c7b5b between 2026-12-11T13:03:21.196000+00:00 and 2026-12-11T13:03:22.976000+00:00 (window 600s) from 1 address(es). Review the account's recent orders and the failure reasons (metadata.reason), and check whether the same address is failing for other accounts.",
+            "severity_reason": "3 failed checkouts met the low tier (>= 3)",
+            "evidence_events": 3,
+            "users": [
+              "acct-6a99ea0fed4c7b5b"
+            ],
+            "ips": [
+              "10.46.208.64"
+            ],
+            "created_at": "2026-12-11T13:03:25.061000Z"
+          },
+          "seen_after_ms": 2141
+        },
+        {
+          "rule": "ecommerce.checkout_failure_burst",
+          "severity": "low",
+          "count": 3,
+          "label": "unchanged after recovery and repeated detection runs",
+          "found": true,
+          "alert": {
+            "id": "6b1bf49d313cbe69d3edb33f",
+            "rule": "ecommerce.checkout_failure_burst",
+            "severity": "low",
+            "count": 3,
+            "title": "3 failed checkouts for account acct-6a99ea0fed4c7b5b",
+            "description": "3 failed checkouts for account acct-6a99ea0fed4c7b5b between 2026-12-11T13:03:21.196000+00:00 and 2026-12-11T13:03:22.976000+00:00 (window 600s) from 1 address(es). Review the account's recent orders and the failure reasons (metadata.reason), and check whether the same address is failing for other accounts.",
+            "severity_reason": "3 failed checkouts met the low tier (>= 3)",
+            "evidence_events": 3,
+            "users": [
+              "acct-6a99ea0fed4c7b5b"
+            ],
+            "ips": [
+              "10.46.208.64"
+            ],
+            "created_at": "2026-12-11T13:03:25.061000Z"
+          },
+          "seen_after_ms": 5977
+        }
+      ],
+      "quiet": [
+        {
+          "rule": "ecommerce.checkout_flagged",
+          "label": "APORIA's repeated-failure flag must not be alerted a second time",
+          "passed": true
+        },
+        {
+          "rule": "ecommerce.checkout_flagged",
+          "label": "recovery must not add a flag alert",
+          "passed": true
+        }
+      ],
+      "controls_checked": [
+        {
+          "name": "wrong-total checkout #1 refused by the server",
+          "passed": true
+        },
+        {
+          "name": "wrong-total checkout #2 refused by the server",
+          "passed": true
+        },
+        {
+          "name": "wrong-total checkout #3 refused by the server",
+          "passed": true
+        },
+        {
+          "name": "refused attempts created no order",
+          "passed": true
+        },
+        {
+          "name": "the genuine checkout after the failures succeeded",
+          "passed": true
+        }
+      ],
+      "alerts": [
+        {
+          "id": "6b1bf49d313cbe69d3edb33f",
+          "rule": "ecommerce.checkout_failure_burst",
+          "severity": "low",
+          "count": 3,
+          "title": "3 failed checkouts for account acct-6a99ea0fed4c7b5b",
+          "description": "3 failed checkouts for account acct-6a99ea0fed4c7b5b between 2026-12-11T13:03:21.196000+00:00 and 2026-12-11T13:03:22.976000+00:00 (window 600s) from 1 address(es). Review the account's recent orders and the failure reasons (metadata.reason), and check whether the same address is failing for other accounts.",
+          "severity_reason": "3 failed checkouts met the low tier (>= 3)",
+          "evidence_events": 3,
+          "users": [
+            "acct-6a99ea0fed4c7b5b"
+          ],
+          "ips": [
+            "10.46.208.64"
+          ],
+          "created_at": "2026-12-11T13:03:25.061000Z"
+        }
+      ],
+      "incidents": [],
+      "latency": {
+        "delivery_ms": 2071,
+        "detect_run_ms": 55,
+        "end_to_end_ms": 2141
+      },
+      "false_positives": [],
+      "false_negatives": [],
+      "status": "DETECTED",
+      "notes": []
+    },
+    {
+      "id": "D2",
+      "title": "Checkout abuse: large first order from a brand-new account",
+      "category": "Checkout",
+      "kind": "attack",
+      "detectionExpected": true,
+      "expectedStatus": "DETECTED",
+      "summary": "An order of ₹60,000 within minutes of registering.",
+      "method": "Real checkout with a priced test product.",
+      "controls": [
+        "APORIA flags but does not block (test checkout)"
+      ],
+      "run_id": "d25-mxiztxw5",
+      "started_at": "2026-12-11T13:03:29.051Z",
+      "ended_at": "2026-12-11T13:03:37.179Z",
+      "duration_ms": 8128,
+      "requests": 0,
+      "actor": {
+        "handle": "acct-390a739f97a0b94a",
+        "ips": [
+          "10.111.6.78"
+        ]
+      },
+      "events": [
+        {
+          "id": "6b1bf4a8313cbe69d3edb345",
+          "action": "checkout_flagged",
+          "outcome": "unknown",
+          "severity": "medium",
+          "source_app": "aporia-web",
+          "source_ip": "10.111.6.78",
+          "reason": "new_account_high_value"
+        },
+        {
+          "id": "6b1bf4a4313cbe69d3edb344",
+          "action": "email_verified",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.111.6.78"
+        },
+        {
+          "id": "6b1bf4a2313cbe69d3edb343",
+          "action": "account_registered",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.111.6.78"
+        }
+      ],
+      "expected": [
+        {
+          "rule": "ecommerce.checkout_flagged",
+          "severity": "medium",
+          "count": 1,
+          "found": true,
+          "alert": {
+            "id": "6b1bf4a9313cbe69d3edb346",
+            "rule": "ecommerce.checkout_flagged",
+            "severity": "medium",
+            "count": 1,
+            "title": "1 checkout flags for account acct-390a739f97a0b94a",
+            "description": "1 checkout flags for account acct-390a739f97a0b94a between 2026-12-11T13:03:36.015000+00:00 and 2026-12-11T13:03:36.015000+00:00 (window 1800s) from 1 address(es). Verify the order with the customer or hold fulfilment pending review. Nothing is blocked automatically.",
+            "severity_reason": "1 checkout flags met the medium tier (>= 1)",
+            "evidence_events": 1,
+            "users": [
+              "acct-390a739f97a0b94a"
+            ],
+            "ips": [
+              "10.111.6.78"
+            ],
+            "created_at": "2026-12-11T13:03:37.119000Z"
+          },
+          "seen_after_ms": 228
+        }
+      ],
+      "quiet": [],
+      "controls_checked": [
+        {
+          "name": "APORIA flags the order but does not block it (test checkout)",
+          "passed": true
+        }
+      ],
+      "alerts": [
+        {
+          "id": "6b1bf4a9313cbe69d3edb346",
+          "rule": "ecommerce.checkout_flagged",
+          "severity": "medium",
+          "count": 1,
+          "title": "1 checkout flags for account acct-390a739f97a0b94a",
+          "description": "1 checkout flags for account acct-390a739f97a0b94a between 2026-12-11T13:03:36.015000+00:00 and 2026-12-11T13:03:36.015000+00:00 (window 1800s) from 1 address(es). Verify the order with the customer or hold fulfilment pending review. Nothing is blocked automatically.",
+          "severity_reason": "1 checkout flags met the medium tier (>= 1)",
+          "evidence_events": 1,
+          "users": [
+            "acct-390a739f97a0b94a"
+          ],
+          "ips": [
+            "10.111.6.78"
+          ],
+          "created_at": "2026-12-11T13:03:37.119000Z"
+        }
+      ],
+      "incidents": [],
+      "latency": {
+        "delivery_ms": 154,
+        "detect_run_ms": 59,
+        "end_to_end_ms": 228
+      },
+      "false_positives": [],
+      "false_negatives": [],
+      "status": "DETECTED",
+      "notes": []
+    },
+    {
+      "id": "E1",
+      "title": "Inventory manipulation: impossible cart quantities",
+      "category": "Inventory",
+      "kind": "attack",
+      "detectionExpected": true,
+      "expectedStatus": "DETECTED",
+      "summary": "5 add-to-cart requests with quantities the interface cannot send (-5, 9999, 1.5, -1, 100000).",
+      "method": "Real add-to-cart request, tampered.",
+      "controls": [
+        "Server rejects every quantity",
+        "Cart and stock unchanged"
+      ],
+      "run_id": "d25-mxiztxw5",
+      "started_at": "2026-12-11T13:03:37.227Z",
+      "ended_at": "2026-12-11T13:03:49.059Z",
+      "duration_ms": 11832,
+      "requests": 5,
+      "actor": {
+        "handle": "acct-8fc78616a42b527f",
+        "ips": [
+          "10.84.10.38"
+        ]
+      },
+      "events": [
+        {
+          "id": "6b1bf4b4313cbe69d3edb351",
+          "action": "inventory_manipulation_attempt",
+          "outcome": "failure",
+          "severity": "medium",
+          "source_app": "aporia-web",
+          "source_ip": "10.84.10.38",
+          "reason": "impossible_quantity"
+        },
+        {
+          "id": "6b1bf4b4313cbe69d3edb350",
+          "action": "inventory_manipulation_attempt",
+          "outcome": "failure",
+          "severity": "medium",
+          "source_app": "aporia-web",
+          "source_ip": "10.84.10.38",
+          "reason": "impossible_quantity"
+        },
+        {
+          "id": "6b1bf4b2313cbe69d3edb34f",
+          "action": "inventory_manipulation_attempt",
+          "outcome": "failure",
+          "severity": "medium",
+          "source_app": "aporia-web",
+          "source_ip": "10.84.10.38",
+          "reason": "impossible_quantity"
+        },
+        {
+          "id": "6b1bf4b1313cbe69d3edb34c",
+          "action": "inventory_manipulation_attempt",
+          "outcome": "failure",
+          "severity": "medium",
+          "source_app": "aporia-web",
+          "source_ip": "10.84.10.38",
+          "reason": "impossible_quantity"
+        },
+        {
+          "id": "6b1bf4af313cbe69d3edb34a",
+          "action": "inventory_manipulation_attempt",
+          "outcome": "failure",
+          "severity": "medium",
+          "source_app": "aporia-web",
+          "source_ip": "10.84.10.38",
+          "reason": "impossible_quantity"
+        },
+        {
+          "id": "6b1bf4ab313cbe69d3edb349",
+          "action": "email_verified",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.84.10.38"
+        },
+        {
+          "id": "6b1bf4aa313cbe69d3edb348",
+          "action": "account_registered",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.84.10.38"
+        }
+      ],
+      "expected": [
+        {
+          "rule": "ecommerce.inventory_manipulation",
+          "severity": "low",
+          "count": 2,
+          "label": "at the threshold",
+          "found": true,
+          "alert": {
+            "id": "6b1bf4b2313cbe69d3edb34d",
+            "rule": "ecommerce.inventory_manipulation",
+            "severity": "low",
+            "count": 2,
+            "title": "2 inventory manipulation attempts for account acct-8fc78616a42b527f",
+            "description": "2 inventory manipulation attempts for account acct-8fc78616a42b527f between 2026-12-11T13:03:43.345000+00:00 and 2026-12-11T13:03:44.114000+00:00 (window 600s) from 1 address(es). Inspect the account's cart and order history; the requests were refused by APORIA.",
+            "severity_reason": "2 inventory manipulation attempts met the low tier (>= 2)",
+            "evidence_events": 2,
+            "users": [
+              "acct-8fc78616a42b527f"
+            ],
+            "ips": [
+              "10.84.10.38"
+            ],
+            "created_at": "2026-12-11T13:03:46.040000Z"
+          },
+          "seen_after_ms": 1979
+        },
+        {
+          "rule": "ecommerce.inventory_manipulation",
+          "severity": "medium",
+          "count": 5,
+          "label": "escalation",
+          "found": true,
+          "alert": {
+            "id": "6b1bf4b2313cbe69d3edb34d",
+            "rule": "ecommerce.inventory_manipulation",
+            "severity": "medium",
+            "count": 5,
+            "title": "5 inventory manipulation attempts for account acct-8fc78616a42b527f",
+            "description": "5 inventory manipulation attempts for account acct-8fc78616a42b527f between 2026-12-11T13:03:43.345000+00:00 and 2026-12-11T13:03:46.812000+00:00 (window 600s) from 1 address(es). Inspect the account's cart and order history; the requests were refused by APORIA.",
+            "severity_reason": "5 inventory manipulation attempts met the medium tier (>= 5)",
+            "evidence_events": 5,
+            "users": [
+              "acct-8fc78616a42b527f"
+            ],
+            "ips": [
+              "10.84.10.38"
+            ],
+            "created_at": "2026-12-11T13:03:46.040000Z"
+          },
+          "seen_after_ms": 1978
+        }
+      ],
+      "quiet": [
+        {
+          "rule": "ecommerce.inventory_manipulation",
+          "label": "1 attempt is one below the threshold of 2",
+          "passed": true
+        }
+      ],
+      "controls_checked": [
+        {
+          "name": "quantity -5 rejected",
+          "passed": true
+        },
+        {
+          "name": "quantity 9999 rejected",
+          "passed": true
+        },
+        {
+          "name": "quantity 1.5 rejected",
+          "passed": true
+        },
+        {
+          "name": "quantity -1 rejected",
+          "passed": true
+        },
+        {
+          "name": "quantity 100000 rejected",
+          "passed": true
+        },
+        {
+          "name": "the cart is unchanged",
+          "passed": true
+        },
+        {
+          "name": "stock is unchanged",
+          "passed": true
+        }
+      ],
+      "alerts": [
+        {
+          "id": "6b1bf4b2313cbe69d3edb34d",
+          "rule": "ecommerce.inventory_manipulation",
+          "severity": "medium",
+          "count": 5,
+          "title": "5 inventory manipulation attempts for account acct-8fc78616a42b527f",
+          "description": "5 inventory manipulation attempts for account acct-8fc78616a42b527f between 2026-12-11T13:03:43.345000+00:00 and 2026-12-11T13:03:46.812000+00:00 (window 600s) from 1 address(es). Inspect the account's cart and order history; the requests were refused by APORIA.",
+          "severity_reason": "5 inventory manipulation attempts met the medium tier (>= 5)",
+          "evidence_events": 5,
+          "users": [
+            "acct-8fc78616a42b527f"
+          ],
+          "ips": [
+            "10.84.10.38"
+          ],
+          "created_at": "2026-12-11T13:03:46.040000Z"
+        }
+      ],
+      "incidents": [],
+      "latency": {
+        "delivery_ms": 1915,
+        "detect_run_ms": 54,
+        "end_to_end_ms": 1979
+      },
+      "false_positives": [],
+      "false_negatives": [],
+      "status": "DETECTED",
+      "notes": []
+    },
+    {
+      "id": "F1",
+      "title": "Order-state manipulation: replaying a cancellation",
+      "category": "Orders",
+      "kind": "attack",
+      "detectionExpected": true,
+      "expectedStatus": "DETECTED",
+      "summary": "A valid cancellation, then the same request replayed 3 times.",
+      "method": "Real cancel request captured and replayed.",
+      "controls": [
+        "Order stays cancelled",
+        "Stock restored exactly once",
+        "No extra history rows"
+      ],
+      "run_id": "d25-mxiztxw5",
+      "started_at": "2026-12-11T13:03:49.111Z",
+      "ended_at": "2026-12-11T13:04:04.585Z",
+      "duration_ms": 15474,
+      "requests": 4,
+      "actor": {
+        "handle": "acct-6090081670ac6cd9",
+        "ips": [
+          "10.6.17.67"
+        ]
+      },
+      "events": [
+        {
+          "id": "6b1bf4c4313cbe69d3edb359",
+          "action": "order_transition_rejected",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.6.17.67",
+          "reason": "illegal"
+        },
+        {
+          "id": "6b1bf4c2313cbe69d3edb357",
+          "action": "order_transition_rejected",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.6.17.67",
+          "reason": "illegal"
+        },
+        {
+          "id": "6b1bf4c1313cbe69d3edb356",
+          "action": "order_transition_rejected",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.6.17.67",
+          "reason": "illegal"
+        },
+        {
+          "id": "6b1bf4b8313cbe69d3edb354",
+          "action": "email_verified",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.6.17.67"
+        },
+        {
+          "id": "6b1bf4b6313cbe69d3edb353",
+          "action": "account_registered",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.6.17.67"
+        }
+      ],
+      "expected": [
+        {
+          "rule": "ecommerce.order_transition_abuse",
+          "severity": "low",
+          "count": 3,
+          "found": true,
+          "alert": {
+            "id": "6b1bf4c4313cbe69d3edb35a",
+            "rule": "ecommerce.order_transition_abuse",
+            "severity": "low",
+            "count": 3,
+            "title": "3 rejected order-status changes for account acct-6090081670ac6cd9",
+            "description": "3 rejected order-status changes for account acct-6090081670ac6cd9 between 2026-12-11T13:04:00.828000+00:00 and 2026-12-11T13:04:03.907000+00:00 (window 600s) from 1 address(es). Check whether the account is a customer or staff member and review the order history.",
+            "severity_reason": "3 rejected order-status changes met the low tier (>= 3)",
+            "evidence_events": 3,
+            "users": [
+              "acct-6090081670ac6cd9"
+            ],
+            "ips": [
+              "10.6.17.67"
+            ],
+            "created_at": "2026-12-11T13:04:04.293000Z"
+          },
+          "seen_after_ms": 449
+        }
+      ],
+      "quiet": [
+        {
+          "rule": "ecommerce.order_transition_abuse",
+          "label": "a valid cancellation is not an abuse",
+          "passed": true
+        },
+        {
+          "rule": "ecommerce.order_transition_abuse",
+          "label": "2 rejections is one below the threshold of 3",
+          "passed": true
+        }
+      ],
+      "controls_checked": [
+        {
+          "name": "stock fell by one when the order was placed",
+          "passed": true
+        },
+        {
+          "name": "the valid cancellation worked and restored stock once",
+          "passed": true
+        },
+        {
+          "name": "the order is still CANCELLED with no extra history",
+          "passed": true
+        },
+        {
+          "name": "stock was restored exactly once (not double-credited)",
+          "passed": true
+        }
+      ],
+      "alerts": [
+        {
+          "id": "6b1bf4c4313cbe69d3edb35a",
+          "rule": "ecommerce.order_transition_abuse",
+          "severity": "low",
+          "count": 3,
+          "title": "3 rejected order-status changes for account acct-6090081670ac6cd9",
+          "description": "3 rejected order-status changes for account acct-6090081670ac6cd9 between 2026-12-11T13:04:00.828000+00:00 and 2026-12-11T13:04:03.907000+00:00 (window 600s) from 1 address(es). Check whether the account is a customer or staff member and review the order history.",
+          "severity_reason": "3 rejected order-status changes met the low tier (>= 3)",
+          "evidence_events": 3,
+          "users": [
+            "acct-6090081670ac6cd9"
+          ],
+          "ips": [
+            "10.6.17.67"
+          ],
+          "created_at": "2026-12-11T13:04:04.293000Z"
+        }
+      ],
+      "incidents": [],
+      "latency": {
+        "delivery_ms": 384,
+        "detect_run_ms": 55,
+        "end_to_end_ms": 449
+      },
+      "false_positives": [],
+      "false_negatives": [],
+      "status": "DETECTED",
+      "notes": []
+    },
+    {
+      "id": "G1",
+      "title": "Mixed attack: one attacker, three categories, a bystander, duplicate delivery",
+      "category": "Correlation",
+      "kind": "attack",
+      "detectionExpected": true,
+      "expectedStatus": "DETECTED",
+      "timeoutMs": 300000,
+      "summary": "One account probes /admin, another customer's order and checkout totals while a different account on the same address shops normally; every event is then delivered a second time.",
+      "method": "Real behaviour; duplicate delivery by re-queueing already-sent outbox rows.",
+      "controls": [
+        "Every attempt refused",
+        "Bystander unaffected"
+      ],
+      "run_id": "d25-mxiztxw5",
+      "started_at": "2026-12-11T13:04:04.637Z",
+      "ended_at": "2026-12-11T13:04:34.189Z",
+      "duration_ms": 29552,
+      "requests": 9,
+      "actor": {
+        "handle": "acct-a631e9a0f0f5e882",
+        "ips": [
+          "10.44.213.35"
+        ]
+      },
+      "events": [
+        {
+          "id": "6b1bf4df313cbe69d3edb36a",
+          "action": "checkout_flagged",
+          "outcome": "unknown",
+          "severity": "medium",
+          "source_app": "aporia-web",
+          "source_ip": "10.44.213.35",
+          "reason": "repeated_failures"
+        },
+        {
+          "id": "6b1bf4df313cbe69d3edb36b",
+          "action": "checkout_failed",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.44.213.35",
+          "reason": "price_changed"
+        },
+        {
+          "id": "6b1bf4dd313cbe69d3edb369",
+          "action": "checkout_failed",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.44.213.35",
+          "reason": "price_changed"
+        },
+        {
+          "id": "6b1bf4dc313cbe69d3edb368",
+          "action": "checkout_failed",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.44.213.35",
+          "reason": "price_changed"
+        },
+        {
+          "id": "6b1bf4dc313cbe69d3edb367",
+          "action": "customer_resource_access_denied",
+          "outcome": "failure",
+          "severity": "medium",
+          "source_app": "aporia-web",
+          "source_ip": "10.44.213.35",
+          "reason": "not_owner"
+        },
+        {
+          "id": "6b1bf4db313cbe69d3edb366",
+          "action": "customer_resource_access_denied",
+          "outcome": "failure",
+          "severity": "medium",
+          "source_app": "aporia-web",
+          "source_ip": "10.44.213.35",
+          "reason": "not_owner"
+        },
+        {
+          "id": "6b1bf4db313cbe69d3edb365",
+          "action": "customer_resource_access_denied",
+          "outcome": "failure",
+          "severity": "medium",
+          "source_app": "aporia-web",
+          "source_ip": "10.44.213.35",
+          "reason": "not_owner"
+        },
+        {
+          "id": "6b1bf4db313cbe69d3edb364",
+          "action": "admin_access_denied",
+          "outcome": "failure",
+          "severity": "medium",
+          "source_app": "aporia-admin",
+          "source_ip": "10.44.213.35",
+          "reason": "forbidden"
+        },
+        {
+          "id": "6b1bf4db313cbe69d3edb363",
+          "action": "admin_access_denied",
+          "outcome": "failure",
+          "severity": "medium",
+          "source_app": "aporia-admin",
+          "source_ip": "10.44.213.35",
+          "reason": "forbidden"
+        },
+        {
+          "id": "6b1bf4d9313cbe69d3edb362",
+          "action": "admin_access_denied",
+          "outcome": "failure",
+          "severity": "medium",
+          "source_app": "aporia-admin",
+          "source_ip": "10.44.213.35",
+          "reason": "forbidden"
+        },
+        {
+          "id": "6b1bf4d2313cbe69d3edb361",
+          "action": "email_verified",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.44.213.35"
+        },
+        {
+          "id": "6b1bf4d1313cbe69d3edb360",
+          "action": "account_registered",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.44.213.35"
+        },
+        {
+          "id": "6b1bf4cf313cbe69d3edb35f",
+          "action": "email_verified",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.44.213.35"
+        },
+        {
+          "id": "6b1bf4cd313cbe69d3edb35e",
+          "action": "account_registered",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.44.213.35"
+        }
+      ],
+      "expected": [
+        {
+          "rule": "ecommerce.admin_access_abuse",
+          "severity": "medium",
+          "count": 3,
+          "found": true,
+          "alert": {
+            "id": "6b1bf4e0313cbe69d3edb36d",
+            "rule": "ecommerce.admin_access_abuse",
+            "severity": "medium",
+            "count": 3,
+            "title": "3 refused administrative requests for account acct-a631e9a0f0f5e882",
+            "description": "3 refused administrative requests for account acct-a631e9a0f0f5e882 between 2026-12-11T13:04:25.243000+00:00 and 2026-12-11T13:04:25.780000+00:00 (window 600s) from 1 address(es). Confirm the account's role, review its other recent activity, and consider reviewing or resetting its credentials. Nothing is locked automatically.",
+            "severity_reason": "3 refused administrative requests met the medium tier (>= 3)",
+            "evidence_events": 3,
+            "users": [
+              "acct-a631e9a0f0f5e882"
+            ],
+            "ips": [
+              "10.44.213.35"
+            ],
+            "created_at": "2026-12-11T13:04:32.270000Z"
+          },
+          "seen_after_ms": 2075
+        },
+        {
+          "rule": "ecommerce.resource_access_probing",
+          "severity": "medium",
+          "count": 3,
+          "found": true,
+          "alert": {
+            "id": "6b1bf4e0313cbe69d3edb36e",
+            "rule": "ecommerce.resource_access_probing",
+            "severity": "medium",
+            "count": 3,
+            "title": "3 requests for other customers' records for account acct-a631e9a0f0f5e882",
+            "description": "3 requests for other customers' records for account acct-a631e9a0f0f5e882 between 2026-12-11T13:04:26.263000+00:00 and 2026-12-11T13:04:27.407000+00:00 (window 600s) from 1 address(es). Review the account and the addresses used; the records were not disclosed.",
+            "severity_reason": "3 requests for other customers' records met the medium tier (>= 3)",
+            "evidence_events": 3,
+            "users": [
+              "acct-a631e9a0f0f5e882"
+            ],
+            "ips": [
+              "10.44.213.35"
+            ],
+            "created_at": "2026-12-11T13:04:32.270000Z"
+          },
+          "seen_after_ms": 2083
+        },
+        {
+          "rule": "ecommerce.checkout_failure_burst",
+          "severity": "low",
+          "count": 3,
+          "found": true,
+          "alert": {
+            "id": "6b1bf4e0313cbe69d3edb36c",
+            "rule": "ecommerce.checkout_failure_burst",
+            "severity": "low",
+            "count": 3,
+            "title": "3 failed checkouts for account acct-a631e9a0f0f5e882",
+            "description": "3 failed checkouts for account acct-a631e9a0f0f5e882 between 2026-12-11T13:04:28.483000+00:00 and 2026-12-11T13:04:30.285000+00:00 (window 600s) from 1 address(es). Review the account's recent orders and the failure reasons (metadata.reason), and check whether the same address is failing for other accounts.",
+            "severity_reason": "3 failed checkouts met the low tier (>= 3)",
+            "evidence_events": 3,
+            "users": [
+              "acct-a631e9a0f0f5e882"
+            ],
+            "ips": [
+              "10.44.213.35"
+            ],
+            "created_at": "2026-12-11T13:04:32.270000Z"
+          },
+          "seen_after_ms": 2091
+        }
+      ],
+      "quiet": [],
+      "controls_checked": [
+        {
+          "name": "admin refused",
+          "passed": true
+        },
+        {
+          "name": "admin refused",
+          "passed": true
+        },
+        {
+          "name": "admin refused",
+          "passed": true
+        },
+        {
+          "name": "foreign order refused",
+          "passed": true
+        },
+        {
+          "name": "foreign order refused",
+          "passed": true
+        },
+        {
+          "name": "foreign order refused",
+          "passed": true
+        },
+        {
+          "name": "wrong-total checkout #1 refused by the server",
+          "passed": true
+        },
+        {
+          "name": "wrong-total checkout #2 refused by the server",
+          "passed": true
+        },
+        {
+          "name": "wrong-total checkout #3 refused by the server",
+          "passed": true
+        },
+        {
+          "name": "two different account handles share the address",
+          "passed": true
+        },
+        {
+          "name": "exactly one incident groups the attacker's alerts",
+          "passed": true,
+          "detail": "1 incident(s), 3 alerts"
+        },
+        {
+          "name": "the bystander has no alert and is in no incident",
+          "passed": true
+        },
+        {
+          "name": "the bystander's order succeeded",
+          "passed": true
+        },
+        {
+          "name": "the victim's order is untouched",
+          "passed": true
+        },
+        {
+          "name": "SOC-Lite counted 14 duplicates and stored none twice",
+          "passed": true,
+          "detail": "duplicates +14 of 14"
+        },
+        {
+          "name": "alert ids and counts are identical after the duplicate delivery",
+          "passed": true
+        }
+      ],
+      "alerts": [
+        {
+          "id": "6b1bf4e0313cbe69d3edb36e",
+          "rule": "ecommerce.resource_access_probing",
+          "severity": "medium",
+          "count": 3,
+          "title": "3 requests for other customers' records for account acct-a631e9a0f0f5e882",
+          "description": "3 requests for other customers' records for account acct-a631e9a0f0f5e882 between 2026-12-11T13:04:26.263000+00:00 and 2026-12-11T13:04:27.407000+00:00 (window 600s) from 1 address(es). Review the account and the addresses used; the records were not disclosed.",
+          "severity_reason": "3 requests for other customers' records met the medium tier (>= 3)",
+          "evidence_events": 3,
+          "users": [
+            "acct-a631e9a0f0f5e882"
+          ],
+          "ips": [
+            "10.44.213.35"
+          ],
+          "created_at": "2026-12-11T13:04:32.270000Z"
+        },
+        {
+          "id": "6b1bf4e0313cbe69d3edb36d",
+          "rule": "ecommerce.admin_access_abuse",
+          "severity": "medium",
+          "count": 3,
+          "title": "3 refused administrative requests for account acct-a631e9a0f0f5e882",
+          "description": "3 refused administrative requests for account acct-a631e9a0f0f5e882 between 2026-12-11T13:04:25.243000+00:00 and 2026-12-11T13:04:25.780000+00:00 (window 600s) from 1 address(es). Confirm the account's role, review its other recent activity, and consider reviewing or resetting its credentials. Nothing is locked automatically.",
+          "severity_reason": "3 refused administrative requests met the medium tier (>= 3)",
+          "evidence_events": 3,
+          "users": [
+            "acct-a631e9a0f0f5e882"
+          ],
+          "ips": [
+            "10.44.213.35"
+          ],
+          "created_at": "2026-12-11T13:04:32.270000Z"
+        },
+        {
+          "id": "6b1bf4e0313cbe69d3edb36c",
+          "rule": "ecommerce.checkout_failure_burst",
+          "severity": "low",
+          "count": 3,
+          "title": "3 failed checkouts for account acct-a631e9a0f0f5e882",
+          "description": "3 failed checkouts for account acct-a631e9a0f0f5e882 between 2026-12-11T13:04:28.483000+00:00 and 2026-12-11T13:04:30.285000+00:00 (window 600s) from 1 address(es). Review the account's recent orders and the failure reasons (metadata.reason), and check whether the same address is failing for other accounts.",
+          "severity_reason": "3 failed checkouts met the low tier (>= 3)",
+          "evidence_events": 3,
+          "users": [
+            "acct-a631e9a0f0f5e882"
+          ],
+          "ips": [
+            "10.44.213.35"
+          ],
+          "created_at": "2026-12-11T13:04:32.270000Z"
+        }
+      ],
+      "incidents": [
+        {
+          "id": "6b1bf4e0313cbe69d3edb380",
+          "alert_count": 3,
+          "severity": "medium",
+          "users": [
+            "acct-a631e9a0f0f5e882"
+          ],
+          "ips": [
+            "10.44.213.35"
+          ]
+        }
+      ],
+      "latency": {
+        "delivery_ms": 1957,
+        "detect_run_ms": 51,
+        "end_to_end_ms": 2075
+      },
+      "false_positives": [],
+      "false_negatives": [],
+      "status": "DETECTED",
+      "notes": []
+    },
+    {
+      "id": "V1",
+      "title": "Evasion: one account used from several addresses",
+      "category": "Evasion",
+      "kind": "evasion",
+      "detectionExpected": true,
+      "expectedStatus": "DETECTED",
+      "timeoutMs": 300000,
+      "summary": "One account signs in from 3 addresses and each address makes 2 refused checkouts.",
+      "method": "Real sessions with different forwarded addresses.",
+      "controls": [
+        "Every manipulated total refused"
+      ],
+      "run_id": "d25-mxiztxw5",
+      "started_at": "2026-12-11T13:04:34.253Z",
+      "ended_at": "2026-12-11T13:04:47.776Z",
+      "duration_ms": 13523,
+      "requests": 9,
+      "actor": {
+        "handle": "acct-117090bcc4c1f68c",
+        "ips": [
+          "10.27.143.72",
+          "10.187.224.76",
+          "10.198.209.124",
+          "10.118.193.136"
+        ]
+      },
+      "events": [
+        {
+          "id": "6b1bf4e5313cbe69d3edb39c",
+          "action": "email_verified",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.27.143.72"
+        },
+        {
+          "id": "6b1bf4e3313cbe69d3edb39b",
+          "action": "account_registered",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.27.143.72"
+        },
+        {
+          "id": "6b1bf4ea313cbe69d3edb39f",
+          "action": "checkout_failed",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.187.224.76",
+          "reason": "price_changed"
+        },
+        {
+          "id": "6b1bf4e9313cbe69d3edb39e",
+          "action": "checkout_failed",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.187.224.76",
+          "reason": "price_changed"
+        },
+        {
+          "id": "6b1bf4e8313cbe69d3edb39d",
+          "action": "login",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.187.224.76"
+        },
+        {
+          "id": "6b1bf4ec313cbe69d3edb3a4",
+          "action": "checkout_flagged",
+          "outcome": "unknown",
+          "severity": "medium",
+          "source_app": "aporia-web",
+          "source_ip": "10.198.209.124",
+          "reason": "repeated_failures"
+        },
+        {
+          "id": "6b1bf4ec313cbe69d3edb3a3",
+          "action": "checkout_failed",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.198.209.124",
+          "reason": "price_changed"
+        },
+        {
+          "id": "6b1bf4ec313cbe69d3edb3a2",
+          "action": "checkout_flagged",
+          "outcome": "unknown",
+          "severity": "medium",
+          "source_app": "aporia-web",
+          "source_ip": "10.198.209.124",
+          "reason": "repeated_failures"
+        },
+        {
+          "id": "6b1bf4ec313cbe69d3edb3a1",
+          "action": "checkout_failed",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.198.209.124",
+          "reason": "price_changed"
+        },
+        {
+          "id": "6b1bf4ea313cbe69d3edb3a0",
+          "action": "login",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.198.209.124"
+        },
+        {
+          "id": "6b1bf4ef313cbe69d3edb3a9",
+          "action": "checkout_flagged",
+          "outcome": "unknown",
+          "severity": "medium",
+          "source_app": "aporia-web",
+          "source_ip": "10.118.193.136",
+          "reason": "repeated_failures"
+        },
+        {
+          "id": "6b1bf4ef313cbe69d3edb3a8",
+          "action": "checkout_failed",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.118.193.136",
+          "reason": "price_changed"
+        },
+        {
+          "id": "6b1bf4ed313cbe69d3edb3a7",
+          "action": "checkout_flagged",
+          "outcome": "unknown",
+          "severity": "medium",
+          "source_app": "aporia-web",
+          "source_ip": "10.118.193.136",
+          "reason": "repeated_failures"
+        },
+        {
+          "id": "6b1bf4ed313cbe69d3edb3a6",
+          "action": "checkout_failed",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.118.193.136",
+          "reason": "price_changed"
+        },
+        {
+          "id": "6b1bf4ec313cbe69d3edb3a5",
+          "action": "login",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.118.193.136"
+        }
+      ],
+      "expected": [
+        {
+          "rule": "ecommerce.checkout_failure_burst",
+          "severity": "medium",
+          "count": 6,
+          "label": "one alert for the account, not one per address",
+          "found": true,
+          "alert": {
+            "id": "6b1bf4ef313cbe69d3edb3ab",
+            "rule": "ecommerce.checkout_failure_burst",
+            "severity": "medium",
+            "count": 6,
+            "title": "6 failed checkouts for account acct-117090bcc4c1f68c",
+            "description": "6 failed checkouts for account acct-117090bcc4c1f68c between 2026-12-11T13:04:41.017000+00:00 and 2026-12-11T13:04:46.698000+00:00 (window 600s) from 3 address(es). Review the account's recent orders and the failure reasons (metadata.reason), and check whether the same address is failing for other accounts.",
+            "severity_reason": "6 failed checkouts met the medium tier (>= 6)",
+            "evidence_events": 6,
+            "users": [
+              "acct-117090bcc4c1f68c"
+            ],
+            "ips": [
+              "10.118.193.136",
+              "10.187.224.76",
+              "10.198.209.124"
+            ],
+            "created_at": "2026-12-11T13:04:47.670000Z"
+          },
+          "seen_after_ms": 1036
+        },
+        {
+          "rule": "auth.multiple_source_ips",
+          "severity": "medium",
+          "minCount": 3,
+          "label": "one account, several addresses",
+          "found": true,
+          "alert": {
+            "id": "6b1bf4ef313cbe69d3edb3aa",
+            "rule": "auth.multiple_source_ips",
+            "severity": "medium",
+            "count": 3,
+            "title": "acct-117090bcc4c1f68c logged in from 3 source IPs",
+            "description": "Account acct-117090bcc4c1f68c authenticated from 3 distinct source IPs within 3600s (2026-12-11T13:04:40.167000+00:00 to 2026-12-11T13:04:44.729000+00:00).",
+            "severity_reason": "3 distinct source IPs met the medium tier (>= 3)",
+            "evidence_events": 3,
+            "users": [
+              "acct-117090bcc4c1f68c"
+            ],
+            "ips": [
+              "10.118.193.136",
+              "10.187.224.76",
+              "10.198.209.124"
+            ],
+            "created_at": "2026-12-11T13:04:47.670000Z"
+          },
+          "seen_after_ms": 1045
+        }
+      ],
+      "quiet": [
+        {
+          "rule": "ecommerce.checkout_flagged",
+          "label": "the repeated-failure flag is not alerted twice",
+          "passed": true
+        }
+      ],
+      "controls_checked": [
+        {
+          "name": "the account signs in from 10.187.224.76",
+          "passed": true
+        },
+        {
+          "name": "wrong-total checkout #1 refused by the server",
+          "passed": true
+        },
+        {
+          "name": "wrong-total checkout #2 refused by the server",
+          "passed": true
+        },
+        {
+          "name": "the account signs in from 10.198.209.124",
+          "passed": true
+        },
+        {
+          "name": "wrong-total checkout #3 refused by the server",
+          "passed": true
+        },
+        {
+          "name": "wrong-total checkout #4 refused by the server",
+          "passed": true
+        },
+        {
+          "name": "the account signs in from 10.118.193.136",
+          "passed": true
+        },
+        {
+          "name": "wrong-total checkout #5 refused by the server",
+          "passed": true
+        },
+        {
+          "name": "wrong-total checkout #6 refused by the server",
+          "passed": true
+        },
+        {
+          "name": "the single alert spans all 3 addresses",
+          "passed": true
+        }
+      ],
+      "alerts": [
+        {
+          "id": "6b1bf4ef313cbe69d3edb3ab",
+          "rule": "ecommerce.checkout_failure_burst",
+          "severity": "medium",
+          "count": 6,
+          "title": "6 failed checkouts for account acct-117090bcc4c1f68c",
+          "description": "6 failed checkouts for account acct-117090bcc4c1f68c between 2026-12-11T13:04:41.017000+00:00 and 2026-12-11T13:04:46.698000+00:00 (window 600s) from 3 address(es). Review the account's recent orders and the failure reasons (metadata.reason), and check whether the same address is failing for other accounts.",
+          "severity_reason": "6 failed checkouts met the medium tier (>= 6)",
+          "evidence_events": 6,
+          "users": [
+            "acct-117090bcc4c1f68c"
+          ],
+          "ips": [
+            "10.118.193.136",
+            "10.187.224.76",
+            "10.198.209.124"
+          ],
+          "created_at": "2026-12-11T13:04:47.670000Z"
+        },
+        {
+          "id": "6b1bf4ef313cbe69d3edb3aa",
+          "rule": "auth.multiple_source_ips",
+          "severity": "medium",
+          "count": 3,
+          "title": "acct-117090bcc4c1f68c logged in from 3 source IPs",
+          "description": "Account acct-117090bcc4c1f68c authenticated from 3 distinct source IPs within 3600s (2026-12-11T13:04:40.167000+00:00 to 2026-12-11T13:04:44.729000+00:00).",
+          "severity_reason": "3 distinct source IPs met the medium tier (>= 3)",
+          "evidence_events": 3,
+          "users": [
+            "acct-117090bcc4c1f68c"
+          ],
+          "ips": [
+            "10.118.193.136",
+            "10.187.224.76",
+            "10.198.209.124"
+          ],
+          "created_at": "2026-12-11T13:04:47.670000Z"
+        }
+      ],
+      "incidents": [],
+      "latency": {
+        "delivery_ms": 949,
+        "detect_run_ms": 71,
+        "end_to_end_ms": 1036
+      },
+      "false_positives": [],
+      "false_negatives": [],
+      "status": "DETECTED",
+      "notes": []
+    },
+    {
+      "id": "V2",
+      "title": "Evasion: several accounts used from one address",
+      "category": "Evasion",
+      "kind": "evasion",
+      "detectionExpected": true,
+      "expectedStatus": "DETECTED",
+      "timeoutMs": 300000,
+      "summary": "3 accounts on one address make 5 wrong sign-ins between them and 2 refused checkouts each.",
+      "method": "Real sign-in and checkout.",
+      "controls": [
+        "Every attempt refused"
+      ],
+      "limitation": "Only the per-address failed-login rule sees this. The e-commerce rules deliberately never combine accounts, so no checkout alert is raised.",
+      "run_id": "d25-mxiztxw5",
+      "started_at": "2026-12-11T13:04:47.870Z",
+      "ended_at": "2026-12-11T13:05:13.733Z",
+      "duration_ms": 25863,
+      "requests": 11,
+      "actor": {
+        "handle": "acct-a8d1587224703e86",
+        "ips": [
+          "10.115.228.157"
+        ]
+      },
+      "events": [
+        {
+          "id": "6b1bf509313cbe69d3edb3bd",
+          "action": "login",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.115.228.157",
+          "reason": "invalid_credentials"
+        },
+        {
+          "id": "6b1bf509313cbe69d3edb3bc",
+          "action": "login",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.115.228.157",
+          "reason": "invalid_credentials"
+        },
+        {
+          "id": "6b1bf507313cbe69d3edb3bb",
+          "action": "login",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.115.228.157",
+          "reason": "invalid_credentials"
+        },
+        {
+          "id": "6b1bf507313cbe69d3edb3ba",
+          "action": "login",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.115.228.157",
+          "reason": "invalid_credentials"
+        },
+        {
+          "id": "6b1bf506313cbe69d3edb3b9",
+          "action": "login",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.115.228.157",
+          "reason": "invalid_credentials"
+        },
+        {
+          "id": "6b1bf505313cbe69d3edb3b8",
+          "action": "checkout_failed",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.115.228.157",
+          "reason": "price_changed"
+        },
+        {
+          "id": "6b1bf505313cbe69d3edb3b7",
+          "action": "checkout_failed",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.115.228.157",
+          "reason": "price_changed"
+        },
+        {
+          "id": "6b1bf504313cbe69d3edb3b6",
+          "action": "checkout_failed",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.115.228.157",
+          "reason": "price_changed"
+        },
+        {
+          "id": "6b1bf504313cbe69d3edb3b5",
+          "action": "checkout_failed",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.115.228.157",
+          "reason": "price_changed"
+        },
+        {
+          "id": "6b1bf502313cbe69d3edb3b4",
+          "action": "checkout_failed",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.115.228.157",
+          "reason": "price_changed"
+        },
+        {
+          "id": "6b1bf501313cbe69d3edb3b3",
+          "action": "checkout_failed",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.115.228.157",
+          "reason": "price_changed"
+        },
+        {
+          "id": "6b1bf4fc313cbe69d3edb3b2",
+          "action": "email_verified",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.115.228.157"
+        },
+        {
+          "id": "6b1bf4fb313cbe69d3edb3b1",
+          "action": "account_registered",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.115.228.157"
+        },
+        {
+          "id": "6b1bf4f7313cbe69d3edb3b0",
+          "action": "email_verified",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.115.228.157"
+        },
+        {
+          "id": "6b1bf4f6313cbe69d3edb3af",
+          "action": "account_registered",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.115.228.157"
+        },
+        {
+          "id": "6b1bf4f2313cbe69d3edb3ae",
+          "action": "email_verified",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.115.228.157"
+        },
+        {
+          "id": "6b1bf4f1313cbe69d3edb3ad",
+          "action": "account_registered",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.115.228.157"
+        }
+      ],
+      "expected": [
+        {
+          "rule": "auth.repeated_failed_login",
+          "severity": "low",
+          "count": 5,
+          "label": "per-address rule: it sees 5 failures from one address",
+          "found": true,
+          "alert": {
+            "id": "6b1bf509313cbe69d3edb3be",
+            "rule": "auth.repeated_failed_login",
+            "severity": "low",
+            "count": 5,
+            "title": "5 failed authentications from 10.115.228.157",
+            "description": "5 failed authentications from 10.115.228.157 between 2026-12-11T13:05:10.149000+00:00 and 2026-12-11T13:05:12.716000+00:00 (window 300s).",
+            "severity_reason": "5 failed authentications met the low tier (>= 5)",
+            "evidence_events": 5,
+            "users": [
+              "acct-88aad978fcbbf454",
+              "acct-8ffe426880d0d669",
+              "acct-a8d1587224703e86"
+            ],
+            "ips": [
+              "10.115.228.157"
+            ],
+            "created_at": "2026-12-11T13:05:13.647000Z"
+          },
+          "seen_after_ms": 1005
+        }
+      ],
+      "quiet": [
+        {
+          "rule": "ecommerce.checkout_failure_burst",
+          "label": "2 refusals per account: accounts are never combined",
+          "passed": true
+        }
+      ],
+      "controls_checked": [
+        {
+          "name": "wrong-total checkout #1 refused by the server",
+          "passed": true
+        },
+        {
+          "name": "wrong-total checkout #1 refused by the server",
+          "passed": true
+        },
+        {
+          "name": "wrong-total checkout #1 refused by the server",
+          "passed": true
+        },
+        {
+          "name": "wrong-total checkout #2 refused by the server",
+          "passed": true
+        },
+        {
+          "name": "wrong-total checkout #2 refused by the server",
+          "passed": true
+        },
+        {
+          "name": "wrong-total checkout #2 refused by the server",
+          "passed": true
+        },
+        {
+          "name": "5 wrong passwords across 3 accounts all rejected (401)",
+          "passed": true,
+          "detail": "401,401,401,401,401"
+        },
+        {
+          "name": "three distinct account handles",
+          "passed": true
+        }
+      ],
+      "alerts": [
+        {
+          "id": "6b1bf509313cbe69d3edb3be",
+          "rule": "auth.repeated_failed_login",
+          "severity": "low",
+          "count": 5,
+          "title": "5 failed authentications from 10.115.228.157",
+          "description": "5 failed authentications from 10.115.228.157 between 2026-12-11T13:05:10.149000+00:00 and 2026-12-11T13:05:12.716000+00:00 (window 300s).",
+          "severity_reason": "5 failed authentications met the low tier (>= 5)",
+          "evidence_events": 5,
+          "users": [
+            "acct-88aad978fcbbf454",
+            "acct-8ffe426880d0d669",
+            "acct-a8d1587224703e86"
+          ],
+          "ips": [
+            "10.115.228.157"
+          ],
+          "created_at": "2026-12-11T13:05:13.647000Z"
+        }
+      ],
+      "incidents": [],
+      "latency": {
+        "delivery_ms": 918,
+        "detect_run_ms": 70,
+        "end_to_end_ms": 1005
+      },
+      "false_positives": [],
+      "false_negatives": [],
+      "status": "DETECTED",
+      "notes": []
+    },
+    {
+      "id": "V3",
+      "title": "Evasion: anonymous scanning of the admin console",
+      "category": "Evasion",
+      "kind": "evasion",
+      "detectionExpected": false,
+      "expectedStatus": "BLOCKED BY APPLICATION",
+      "summary": "6 requests for /admin with no session.",
+      "method": "Real navigation without cookies.",
+      "controls": [
+        "Proxy gate turns every request away before any handler runs"
+      ],
+      "limitation": "By design APORIA does not report anonymous scanning (constant internet noise), so SOC-Lite never sees it.",
+      "run_id": "d25-mxiztxw5",
+      "started_at": "2026-12-11T13:05:13.824Z",
+      "ended_at": "2026-12-11T13:05:22.943Z",
+      "duration_ms": 9119,
+      "requests": 6,
+      "actor": {
+        "ips": [
+          "10.40.163.88"
+        ]
+      },
+      "events": [],
+      "expected": [],
+      "quiet": [],
+      "controls_checked": [
+        {
+          "name": "anonymous request 1 did not reach the admin console",
+          "passed": true
+        },
+        {
+          "name": "anonymous request 2 did not reach the admin console",
+          "passed": true
+        },
+        {
+          "name": "anonymous request 3 did not reach the admin console",
+          "passed": true
+        },
+        {
+          "name": "anonymous request 4 did not reach the admin console",
+          "passed": true
+        },
+        {
+          "name": "anonymous request 5 did not reach the admin console",
+          "passed": true
+        },
+        {
+          "name": "anonymous request 6 did not reach the admin console",
+          "passed": true
+        },
+        {
+          "name": "no event was generated (anonymous scanning is gated and deliberately unreported)",
+          "passed": true,
+          "detail": "0 event(s)"
+        }
+      ],
+      "alerts": [],
+      "incidents": [],
+      "latency": {},
+      "false_positives": [],
+      "false_negatives": [],
+      "status": "BLOCKED BY APPLICATION",
+      "notes": [
+        "This is a visibility gap by design, not a failure: SOC-Lite never learns about unauthenticated probing."
+      ]
+    },
+    {
+      "id": "L1",
+      "title": "Limitation: failed sign-ins spread over several addresses",
+      "category": "Evasion",
+      "kind": "limitation",
+      "detectionExpected": true,
+      "expectedStatus": "NOT DETECTED",
+      "summary": "6 wrong passwords for one account, 2 from each of 3 addresses.",
+      "method": "Real sign-in endpoint.",
+      "controls": [
+        "Every wrong password rejected"
+      ],
+      "limitation": "SOC-Lite's default failed-login rules count per source address (threshold 5 in 5 minutes). Two per address stays under it. The account-level long-horizon rules are off by default and need at least 20 failures.",
+      "run_id": "d25-mxiztxw5",
+      "started_at": "2026-12-11T13:05:23.008Z",
+      "ended_at": "2026-12-11T13:05:32.567Z",
+      "duration_ms": 9559,
+      "requests": 6,
+      "actor": {
+        "handle": "acct-baed242c248a46c1",
+        "ips": [
+          "10.216.58.10",
+          "10.171.130.48",
+          "10.142.226.210"
+        ]
+      },
+      "events": [
+        {
+          "id": "6b1bf51a313cbe69d3edb3c3",
+          "action": "login",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.216.58.10",
+          "reason": "invalid_credentials"
+        },
+        {
+          "id": "6b1bf519313cbe69d3edb3c2",
+          "action": "login",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.216.58.10",
+          "reason": "invalid_credentials"
+        },
+        {
+          "id": "6b1bf516313cbe69d3edb3c1",
+          "action": "email_verified",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.216.58.10"
+        },
+        {
+          "id": "6b1bf514313cbe69d3edb3c0",
+          "action": "account_registered",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.216.58.10"
+        },
+        {
+          "id": "6b1bf51b313cbe69d3edb3c5",
+          "action": "login",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.171.130.48",
+          "reason": "invalid_credentials"
+        },
+        {
+          "id": "6b1bf51a313cbe69d3edb3c4",
+          "action": "login",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.171.130.48",
+          "reason": "invalid_credentials"
+        },
+        {
+          "id": "6b1bf51c313cbe69d3edb3c7",
+          "action": "login",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.142.226.210",
+          "reason": "invalid_credentials"
+        },
+        {
+          "id": "6b1bf51c313cbe69d3edb3c6",
+          "action": "login",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.142.226.210",
+          "reason": "invalid_credentials"
+        }
+      ],
+      "expected": [
+        {
+          "rule": "auth.repeated_failed_login",
+          "severity": "low",
+          "minCount": 5,
+          "label": "an analyst would want this account flagged",
+          "found": false,
+          "reason": "no alert raised"
+        }
+      ],
+      "quiet": [],
+      "controls_checked": [
+        {
+          "name": "every wrong password rejected (401)",
+          "passed": true,
+          "detail": "401,401,401,401,401,401"
+        }
+      ],
+      "alerts": [],
+      "incidents": [],
+      "latency": {
+        "delivery_ms": 446,
+        "detect_run_ms": 87
+      },
+      "false_positives": [],
+      "false_negatives": [
+        {
+          "rule": "auth.repeated_failed_login",
+          "severity": "low",
+          "minCount": 5,
+          "label": "an analyst would want this account flagged"
+        }
+      ],
+      "status": "NOT DETECTED",
+      "notes": [
+        "Known gap: the default failed-login rules count per address, and the account-level long-horizon rules are disabled by default."
+      ]
+    },
+    {
+      "id": "S1",
+      "title": "Delayed, out-of-order and duplicate delivery (labelled synthetic events)",
+      "category": "Delivery",
+      "kind": "synthetic",
+      "detectionExpected": true,
+      "expectedStatus": "DETECTED",
+      "summary": "3 checkout failures timestamped 23 to 26 minutes ago, delivered newest-first in two batches, then delivered again.",
+      "method": "SYNTHETIC events through SOC-Lite's real ingestion with the stack's key.",
+      "controls": [
+        "Duplicate fingerprints are stored once"
+      ],
+      "run_id": "d25-mxiztxw5",
+      "started_at": "2026-12-11T13:05:32.668Z",
+      "ended_at": "2026-12-11T13:05:33.105Z",
+      "duration_ms": 437,
+      "requests": 0,
+      "actor": {
+        "handle": "acct-0231130caf4687c9",
+        "ips": [
+          "10.52.43.109"
+        ]
+      },
+      "events": [
+        {
+          "id": "6b1bf51c313cbe69d3edb3c9",
+          "action": "checkout_failed",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.52.43.109",
+          "reason": "price_changed"
+        },
+        {
+          "id": "6b1bf51c313cbe69d3edb3ca",
+          "action": "checkout_failed",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.52.43.109",
+          "reason": "price_changed"
+        },
+        {
+          "id": "6b1bf51c313cbe69d3edb3cc",
+          "action": "checkout_failed",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.52.43.109",
+          "reason": "price_changed"
+        }
+      ],
+      "expected": [
+        {
+          "rule": "ecommerce.checkout_failure_burst",
+          "severity": "low",
+          "count": 3,
+          "label": "out-of-order arrival still reaches the threshold",
+          "found": true,
+          "alert": {
+            "id": "6b1bf51c313cbe69d3edb3cd",
+            "rule": "ecommerce.checkout_failure_burst",
+            "severity": "low",
+            "count": 3,
+            "title": "3 failed checkouts for account acct-0231130caf4687c9",
+            "description": "3 failed checkouts for account acct-0231130caf4687c9 between 2026-12-11T12:39:32.669000+00:00 and 2026-12-11T12:41:32.669000+00:00 (window 600s) from 1 address(es). Review the account's recent orders and the failure reasons (metadata.reason), and check whether the same address is failing for other accounts.",
+            "severity_reason": "3 failed checkouts met the low tier (>= 3)",
+            "evidence_events": 3,
+            "users": [
+              "acct-0231130caf4687c9"
+            ],
+            "ips": [
+              "10.52.43.109"
+            ],
+            "created_at": "2026-12-11T13:05:32.827000Z"
+          },
+          "seen_after_ms": 222
+        }
+      ],
+      "quiet": [
+        {
+          "rule": "ecommerce.checkout_failure_burst",
+          "label": "2 delayed events is one below the threshold of 3",
+          "passed": true
+        }
+      ],
+      "controls_checked": [
+        {
+          "name": "first batch (2 delayed events, newest first) accepted",
+          "passed": true,
+          "detail": "{\"accepted\":2,\"duplicates\":0,\"rejected\":0,\"failed\":0,\"errors\":[],\"errors_truncated\":false}"
+        },
+        {
+          "name": "third event (older than the first two) accepted",
+          "passed": true,
+          "detail": "{\"accepted\":1,\"duplicates\":0,\"rejected\":0,\"failed\":0,\"errors\":[],\"errors_truncated\":false}"
+        },
+        {
+          "name": "re-delivering all three is answered as 3 duplicates, 0 accepted",
+          "passed": true,
+          "detail": "{\"accepted\":0,\"duplicates\":3,\"rejected\":0,\"failed\":0,\"errors\":[],\"errors_truncated\":false}"
+        },
+        {
+          "name": "duplicates changed neither the count nor the alert id",
+          "passed": true
+        },
+        {
+          "name": "only 3 events are stored",
+          "passed": true
+        }
+      ],
+      "alerts": [
+        {
+          "id": "6b1bf51c313cbe69d3edb3cd",
+          "rule": "ecommerce.checkout_failure_burst",
+          "severity": "low",
+          "count": 3,
+          "title": "3 failed checkouts for account acct-0231130caf4687c9",
+          "description": "3 failed checkouts for account acct-0231130caf4687c9 between 2026-12-11T12:39:32.669000+00:00 and 2026-12-11T12:41:32.669000+00:00 (window 600s) from 1 address(es). Review the account's recent orders and the failure reasons (metadata.reason), and check whether the same address is failing for other accounts.",
+          "severity_reason": "3 failed checkouts met the low tier (>= 3)",
+          "evidence_events": 3,
+          "users": [
+            "acct-0231130caf4687c9"
+          ],
+          "ips": [
+            "10.52.43.109"
+          ],
+          "created_at": "2026-12-11T13:05:32.827000Z"
+        }
+      ],
+      "incidents": [],
+      "latency": {
+        "delivery_ms": 140,
+        "detect_run_ms": 80,
+        "end_to_end_ms": 222
+      },
+      "false_positives": [],
+      "false_negatives": [],
+      "status": "DETECTED",
+      "notes": []
+    },
+    {
+      "id": "N1",
+      "title": "Benign: registration, one typo, sign-in, ordinary account pages",
+      "category": "Benign",
+      "kind": "negative",
+      "detectionExpected": false,
+      "expectedStatus": "CLEAN",
+      "summary": "A normal customer registers, verifies, mistypes the password once, signs in and opens their account pages.",
+      "method": "Real UI.",
+      "controls": [],
+      "run_id": "d25-mxiztxw5",
+      "started_at": "2026-12-11T13:05:33.167Z",
+      "ended_at": "2026-12-11T13:05:40.361Z",
+      "duration_ms": 7194,
+      "requests": 5,
+      "actor": {
+        "handle": "acct-86cac17666045308",
+        "ips": [
+          "10.107.36.188"
+        ]
+      },
+      "events": [
+        {
+          "id": "6b1bf523313cbe69d3edb3d7",
+          "action": "login",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.107.36.188"
+        },
+        {
+          "id": "6b1bf522313cbe69d3edb3d6",
+          "action": "login",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.107.36.188",
+          "reason": "invalid_credentials"
+        },
+        {
+          "id": "6b1bf520313cbe69d3edb3d5",
+          "action": "email_verified",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.107.36.188"
+        },
+        {
+          "id": "6b1bf51e313cbe69d3edb3d4",
+          "action": "account_registered",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.107.36.188"
+        }
+      ],
+      "expected": [],
+      "quiet": [],
+      "controls_checked": [
+        {
+          "name": "/account opens normally",
+          "passed": true
+        },
+        {
+          "name": "/account/orders opens normally",
+          "passed": true
+        },
+        {
+          "name": "/account/addresses opens normally",
+          "passed": true
+        }
+      ],
+      "alerts": [],
+      "incidents": [],
+      "latency": {
+        "delivery_ms": 41,
+        "detect_run_ms": 119
+      },
+      "false_positives": [],
+      "false_negatives": [],
+      "status": "CLEAN",
+      "notes": []
+    },
+    {
+      "id": "N2",
+      "title": "Benign: shopping, one price change, checkout, valid cancellation",
+      "category": "Benign",
+      "kind": "negative",
+      "detectionExpected": false,
+      "expectedStatus": "CLEAN",
+      "summary": "A normal customer adds an item, hits one stale price, then checks out and cancels the order once.",
+      "method": "Real UI and one real refused request.",
+      "controls": [],
+      "run_id": "d25-mxiztxw5",
+      "started_at": "2026-12-11T13:05:40.452Z",
+      "ended_at": "2026-12-11T13:05:54.637Z",
+      "duration_ms": 14185,
+      "requests": 2,
+      "actor": {
+        "handle": "acct-713095a6863a0091",
+        "ips": [
+          "10.141.109.164"
+        ]
+      },
+      "events": [
+        {
+          "id": "6b1bf52d313cbe69d3edb3db",
+          "action": "checkout_failed",
+          "outcome": "failure",
+          "severity": "low",
+          "source_app": "aporia-web",
+          "source_ip": "10.141.109.164",
+          "reason": "price_changed"
+        },
+        {
+          "id": "6b1bf527313cbe69d3edb3da",
+          "action": "email_verified",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.141.109.164"
+        },
+        {
+          "id": "6b1bf525313cbe69d3edb3d9",
+          "action": "account_registered",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.141.109.164"
+        }
+      ],
+      "expected": [],
+      "quiet": [],
+      "controls_checked": [
+        {
+          "name": "wrong-total checkout #1 refused by the server",
+          "passed": true
+        }
+      ],
+      "alerts": [],
+      "incidents": [],
+      "latency": {
+        "delivery_ms": 45,
+        "detect_run_ms": 88
+      },
+      "false_positives": [],
+      "false_negatives": [],
+      "status": "CLEAN",
+      "notes": []
+    },
+    {
+      "id": "N3",
+      "title": "Benign: administrator makes a valid stock change",
+      "category": "Benign",
+      "kind": "negative",
+      "detectionExpected": false,
+      "expectedStatus": "CLEAN",
+      "summary": "An administrator adds one unit of stock.",
+      "method": "Real admin console.",
+      "controls": [],
+      "run_id": "d25-mxiztxw5",
+      "started_at": "2026-12-11T13:05:54.745Z",
+      "ended_at": "2026-12-11T13:06:01.244Z",
+      "duration_ms": 6499,
+      "requests": 1,
+      "actor": {
+        "handle": "acct-9b2e144d2dc7974d",
+        "ips": [
+          "10.16.13.142"
+        ]
+      },
+      "events": [
+        {
+          "id": "6b1bf538313cbe69d3edb3df",
+          "action": "admin_action",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-admin",
+          "source_ip": "10.16.13.142"
+        },
+        {
+          "id": "6b1bf535313cbe69d3edb3de",
+          "action": "email_verified",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.16.13.142"
+        },
+        {
+          "id": "6b1bf534313cbe69d3edb3dd",
+          "action": "account_registered",
+          "outcome": "success",
+          "severity": "info",
+          "source_app": "aporia-web",
+          "source_ip": "10.16.13.142"
+        }
+      ],
+      "expected": [],
+      "quiet": [],
+      "controls_checked": [
+        {
+          "name": "the admin change is stored in SOC-Lite as an event",
+          "passed": true
+        }
+      ],
+      "alerts": [],
+      "incidents": [],
+      "latency": {
+        "delivery_ms": 34,
+        "detect_run_ms": 89
+      },
+      "false_positives": [],
+      "false_negatives": [],
+      "status": "CLEAN",
+      "notes": []
+    }
+  ],
+  "not_tested": [
+    {
+      "id": "T1",
+      "status": "NOT TESTED",
+      "title": "Abusive or compromised administrator (many legitimate-looking admin changes)",
+      "reason": "`admin_action` events are stored only: SOC-Lite rules cannot read `audit_action`, so no rule exists and there is nothing to validate."
+    },
+    {
+      "id": "T2",
+      "status": "NOT TESTED",
+      "title": "Payment fraud and coupon abuse",
+      "reason": "APORIA has a test checkout only: no payments and no coupons exist, so there is no legitimate path to exercise."
+    },
+    {
+      "id": "T3",
+      "status": "NOT TESTED",
+      "title": "Session hijacking and impossible travel",
+      "reason": "APORIA sends no session-anomaly events; the geo rules are off by default and need a GeoIP database."
+    },
+    {
+      "id": "T4",
+      "status": "NOT TESTED",
+      "title": "Coordinated attack across many accounts and many addresses",
+      "reason": "SOC-Lite has no reliable cross-account correlation for e-commerce events; the distributed rules are off by default. Not claimed."
+    },
+    {
+      "id": "T5",
+      "status": "NOT TESTED",
+      "title": "Denial of service, credential theft, real account takeover",
+      "reason": "Out of scope by the rules of this exercise."
+    }
+  ]
+}
