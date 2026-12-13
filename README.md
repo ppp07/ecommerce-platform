@@ -16,7 +16,8 @@ social-handle checks are done.
 
 | | |
 |---|---|
-| Framework | Next.js 16 (App Router), React 19, TypeScript (strict) |
+| Framework | Next.js 16 (App Router), React 19 and
+TypeScript (strict) |
 | Styling | Tailwind CSS 4 with design tokens in `src/app/globals.css`, shadcn/ui (Base UI), selectively |
 | Motion | Motion for React (GSAP deferred until a page needs it) |
 | Data | Neon PostgreSQL + Prisma 7 (catalogue only), see `docs/DATABASE.md` |
