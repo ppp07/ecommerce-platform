@@ -80,3 +80,46 @@ jobs:
             test-results/
             playwright-report/
           retention-days: 7
+
+  # Secret scan over the whole Git history (every ref). The repository is public, so anything committed is public.
+  # Default gitleaks rules plus .gitleaks.toml, which only silences four reviewed test fixtures. Findings are redacted.
+  secrets:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # The official container avoids the gitleaks-action licence requirement.
+      - name: Scan history
+        run: |
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 \
+            git /repo --config /repo/.gitleaks.toml --no-banner --redact --verbose
+
+  # Dependency audit. No database and no secrets needed.
+  # `pnpm audit` only knows what the npm registry's advisory feed knows: on 2026-12-19 it reported nothing for
+  # Next.js 16.5.1 although GitHub's advisory database listed five high-severity and three moderate advisories (fixed in 16.5.2).
+  # So this job is a backstop, not the only line: Dependabot alerts and security updates must be on in the repository
+  # settings, and framework versions are reviewed against the vendor's release notes (see docs/DAY-38-REPORT.md).
+  dependencies:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Production dependencies (blocking at high or critical)
+        run: pnpm audit --prod --audit-level=high
+      # Development tooling. Currently reports effect <= 3.22.0 (ReDoS), reached only through the Prisma CLI's config
+      # loader; it is not in the production dependency graph or the build output and Prisma pins the version exactly.
+      # Shown for visibility, not blocking, until Prisma ships a fixed release.
+      - name: All dependencies including tooling (informational)
+        continue-on-error: true
+        run: pnpm audit --audit-level=high
