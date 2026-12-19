@@ -152,6 +152,12 @@ model User {
   image         String?
   /// CUSTOMER | STAFF | ADMIN (CHECK constraint in the migration). Never settable from the client.
   role          String   @default("CUSTOMER")
+  /// ACTIVE | DISABLED (CHECK constraint in the migration SQL). Never settable from the client. A DISABLED account
+  /// cannot sign in, loses every session when disabled, and is refused on every authenticated request.
+  status         String    @default("ACTIVE")
+  disabledAt     DateTime?
+  /// Short operator note (max 200 characters, enforced by the action). Never shown to the account holder.
+  disabledReason String?
   phone         String?
   /// Optional marketing consent: OFF by default, timestamped when granted.
   marketingConsent   Boolean   @default(false)
@@ -168,6 +174,7 @@ model User {
   orders    Order[]
   accounts Account[]
 
+  @@index([role, status])
   @@map("users")
 }
 

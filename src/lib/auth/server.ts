@@ -68,6 +68,8 @@ function createAuth() {
     user: {
       additionalFields: {
         role: { type: "string", required: false, defaultValue: "CUSTOMER", input: false },
+        // ACTIVE | DISABLED. Read on every request (lib/auth/session.ts); never settable by a client.
+        status: { type: "string", required: false, defaultValue: "ACTIVE", input: false },
         phone: { type: "string", required: false, input: true },
         marketingConsent: { type: "boolean", required: false, defaultValue: false, input: true },
         marketingConsentAt: { type: "date", required: false, input: false },
@@ -113,6 +115,17 @@ function createAuth() {
     },
 
     databaseHooks: {
+      // A disabled account can never obtain a session, by any route (sign-in, sign-up, anything else that creates
+      // one). This runs after the password has been verified, so it reveals nothing to someone who does not
+      // already hold valid credentials. Existing sessions are deleted when the account is disabled.
+      session: {
+        create: {
+          before: async (session) => {
+            const owner = await getDb().user.findUnique({ where: { id: session.userId }, select: { status: true } });
+            if (owner?.status !== "ACTIVE") throw new APIError("FORBIDDEN", { message: "This account is disabled.", code: "ACCOUNT_DISABLED" });
+          },
+        },
+      },
       user: {
         create: {
           before: async (user) => {

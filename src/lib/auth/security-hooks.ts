@@ -28,6 +28,8 @@ export const authSecurityHook = createAuthMiddleware(async (ctx) => {
         if (failed) {
           // 400 = malformed input (not a credential guess); 401 = wrong credentials. Only guesses are reported.
           if (status === 401 && email) reportSecurityEvent("login_failed", { ctx: base, attemptedEmail: email, reason: "invalid_credentials" });
+          // 403 here only happens after the password was verified: valid credentials presented to a DISABLED account.
+          if (status === 403 && email) reportSecurityEvent("login_failed", { ctx: base, attemptedEmail: email, reason: "account_disabled" });
         } else {
           const session = ctx.context.newSession;
           reportSecurityEvent("login_succeeded", { ctx: base, userId: session?.user.id, attemptedEmail: session?.user.email ?? email, sessionId: session?.session.id });
