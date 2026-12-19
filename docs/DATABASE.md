@@ -22,6 +22,8 @@ Prisma 8 is only a release candidate, so the stable 7.10 line is pinned.
 | `20261208110000_admin` | `ProductStatus` + `products.status`, `inventory_movements`, `audit_logs` |
 | `20261208120000_shopping` | carts, cart_items, wishlist_items, addresses (quantity 1-10, pincode and phone CHECKs, one default address per user) |
 | `20261208130000_orders` | orders, order_items, order_events, `OrderStatus` (TEST payment mode and total arithmetic enforced by CHECKs) |
+| `20261208140000_security_outbox` | `security_event_outbox` (durable queue for SOC-Lite events) |
+| `20261219000000_user_status` | `users.status` (`ACTIVE`/`DISABLED`), `disabledAt`, `disabledReason`, two CHECK constraints and an index. Additive: every existing account becomes `ACTIVE`, nothing is rewritten (Day 38) |
 
 ## Schema (`prisma/schema.prisma`)
 

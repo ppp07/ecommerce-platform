@@ -2,7 +2,7 @@
 
 Persistent context for the roughly 75-day Phase 7 roadmap. Written on 2026-12-19 from the repositories as they stood
 that day (APORIA `main` at `6b50d9d`, SOC-Lite `main` at `089bb86`). It points at existing reports instead of
-repeating them. **Where this file and a dated report disagree, the code wins; check before relying on either.**
+repeating them. **Updated for Day 38.** **Where this file and a dated report disagree, the code wins; check before relying on either.**
 Nothing here is a claim that a planned item exists.
 
 ## 1. The two projects (never mix their changes)
@@ -21,7 +21,7 @@ One stage at a time. A stage name is not permission to build the next one.
 | Stage | Days | Goal | State |
 |---|---|---|---|
 | 1. SOC-Lite login experience | 31-36 | Standalone analyst/admin sign-in, RBAC and session review, accessibility, Playwright in CI | **Complete, merged** (PR #57, merge commit `089bb86`) |
-| 2. APORIA security audit and launch preparation | 37-44 | Audit, secrets and history, database and migrations, email and domain, Vercel preview, tests on the preview, rollback plan, deployment, smoke tests | **Next; not started** |
+| 2. APORIA security audit and launch preparation | 37-44 | Audit, secrets and history, database and migrations, email and domain, Vercel preview, tests on the preview, rollback plan, deployment, smoke tests | **In progress.** Day 37 audit committed (`c3ff8c8`, `DAY-37-PRODUCTION-READINESS-REPORT.md`). Day 38 done locally and **uncommitted, unpushed** (`DAY-38-REPORT.md`): history scan, account disable, CI and dependency hygiene, Neon check. Days 39 to 44 not started |
 | 3. SOC-Lite production deployment | 45-53 | Hosting decision, production images, managed MongoDB (private), deploy, domains/HTTPS/CORS/cookies, monitoring, backups, remote acceptance | Not started |
 | 4. SOC-Lite SaaS transformation | 54-69 | Multi-tenancy designed in from the start, organizations and RBAC, tenant isolation tests, API-key lifecycle, ingestion protection and queues, retention/export, SDK, onboarding, metering, notifications | Not started |
 | 5. Business validation | 70-75 | Market, ICP, pricing hypotheses, 2-3 pilots, feedback | Not started |
@@ -81,6 +81,13 @@ suites against a throwaway `postgres:17`, with no cloud credentials. It has no s
 - Validation record: `docs/FINAL-PROJECT-VALIDATION-REPORT.md` (2026-12-11): 18 attack scenarios, 13 detected, 1 blocked
   by the application, 1 not detected, 3 benign, 5 not tested; 18 incident-lifecycle scenarios (15 passed, 3 partial).
 
+**Added on Day 38 (local, uncommitted, not yet on GitHub):** account disable (`users.status`, admin-only `user:disable`,
+sessions deleted atomically, never the last active administrator; migration `20261219000000_user_status`); Next.js
+16.5.3; a gitleaks job, a dependency-audit job and Dependabot config; `.mcp.json` ignored. The Neon `dev` branch does
+**not** yet have the new migration, so this code cannot sign anyone in against it until it is applied (needs approval).
+History was scanned clean (4 reviewed test fixtures, allow-listed narrowly). `pnpm audit` is **not** a reliable
+vulnerability check (it missed eight Next.js 16.5.1 advisories); Dependabot alerts are disabled on the repository.
+
 **Not implemented or not verified:**
 - No deployment of any kind: no `vercel.json`, no Vercel project, no domain, no HTTPS. `docs/DEPLOYMENT.md` says
   "preparation only".
@@ -104,8 +111,7 @@ suites against a throwaway `postgres:17`, with no cloud credentials. It has no s
   default allow-list `dev`). Production migrations belong in the release pipeline after a Neon restore point.
 - SOC-Lite: the admin entrance is a UX distinction, not a security boundary; separate sign-in pages never replace
   backend authorization.
-- Secrets: `.env*`, `.neon` and `.data` are git-ignored in APORIA; `.mcp.json` is **not** in APORIA's `.gitignore`
-  (the file does not exist there today, but if one is created it could be committed; SOC-Lite ignores it).
+- Secrets: `.env*`, `.neon`, `.data` and (since Day 38) `.mcp.json` are git-ignored in APORIA. The repository is public.
 - The installed Next.js 16 differs from older versions; `AGENTS.md` (untracked) requires reading
   `node_modules/next/dist/docs/` before changing framework-level code.
 
@@ -116,7 +122,7 @@ suites against a throwaway `postgres:17`, with no cloud credentials. It has no s
 2. `docs/ADMIN.md` says admin orders pages show sample data "until Stage 22.9"; orders are implemented (`ORDERS.md`).
 3. `docs/ARCHITECTURE.md` lists a "Today" route set and "(planned)" folders that now exist.
 4. `docs/DATABASE.md`: the Neon `dev` branch was created 2026-12-08 with a 7-day TTL, so it was due to expire on
-   2026-12-15. Whether it was extended, exempted or recreated is **unknown** (no Neon query was made). Verify first on Day 37.
+   2026-12-15. **Resolved on Day 38:** it expired and was recreated on 2026-12-15 (`br-long-surf-bit74idx`); it expires **2026-12-22** unless extended or exempted. `production` (default, never expires) exists and was not contacted.
 5. `docs/DEPLOYMENT.md` mentions Razorpay test keys "later", which sits next to the no-real-payments rule; Stage 2 does
    not include a payment integration.
 6. APORIA's `docs/FINAL-PROJECT-VALIDATION-REPORT.md` (limitation 9) says SOC-Lite UI sessions are in memory and a

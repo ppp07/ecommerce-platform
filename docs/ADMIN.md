@@ -12,6 +12,7 @@ Reachable at `/admin` for signed-in **STAFF** and **ADMIN** accounts only. `/adm
 | Set/adjust inventory | yes | yes |
 | View orders / update status | yes | yes |
 | Customers list, audit trail | no | yes |
+| Disable or re-enable an account (`user:disable`) | no | yes |
 
 Customers get a **404** on every admin URL (the area's existence is not confirmed). Authorization is enforced on the server in each page and each Server Action (`src/lib/auth/session.ts`, `src/lib/permissions.ts`); hiding a button is never the control.
 
@@ -26,6 +27,17 @@ pnpm admin:promote someone@example.com STAFF      # or ADMIN / CUSTOMER
 - `bootstrap` refuses if any ADMIN already exists, applies the app's password policy, creates a verified account and an audit record.
 - `promote` ends the user's sessions and refuses to demote the last ADMIN.
 - Do not commit passwords. `ADMIN_PASSWORD` may be set in the shell for automation, but prefer the prompt.
+
+## Disabling accounts (Day 38)
+
+On **Customers** an administrator can disable any account except their own, with an optional note (max 200 characters, kept in the audit log, never shown to the account holder), and re-enable it later. Orders and data are kept; nothing is deleted.
+
+- **Immediate:** the account's sessions are deleted in the same transaction that sets `status = 'DISABLED'`. A copied session cookie stops working at once. If a session ever survived (for example one created in the instant of disabling), the next request refuses it and removes it.
+- **Sign-in:** right credentials on a disabled account get "This account has been disabled" (only after the password verified); wrong credentials and unknown emails still get the one generic message. The attempt is reported to SOC-Lite as `login_failed` with reason `account_disabled`.
+- **Last administrator:** the last *active* administrator can never be disabled. The check locks every active administrator row in one ordered statement, so two administrators disabling each other at the same moment cannot both succeed (proved by `tests/db/account-status.spec.ts`; removing the lock makes that test fail). `pnpm admin:promote` applies the same rule when demoting.
+- **Audit:** `user.disable` / `user.enable` in `audit_logs` (actor, target, role, from/to, note) and an `admin_action` security event.
+- **Not included:** account deletion, a reason shown to the user, scheduled or automatic disabling, a self-service "close my account", and bulk actions.
+- Re-enabling does not restore sessions; the person signs in again. If every administrator were ever lost (for example by direct database changes), recovery needs a database operator, not this screen.
 
 ## Catalogue behaviour
 

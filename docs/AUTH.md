@@ -14,6 +14,7 @@ Self-hosted **Better Auth 1.7** on Prisma + Neon. No third-party identity provid
 - Session cookie `aporia.session_token`: HttpOnly, SameSite=Lax, Secure when the base URL is https; 7-day expiry, refreshed daily; revoked server-side on sign-out and on password reset.
 - Rate limits stored in the database (`rate_limits`): sign-in and sign-up 5/min, reset and verification emails 3/5 min.
 - Sign-in errors and password-reset responses are identical for known and unknown emails.
+- **Disabled accounts (Day 38).** `users.status` is `ACTIVE` or `DISABLED`; `status` is `input: false` like `role`. A disabled account cannot obtain a session by any route (a Better Auth `session.create.before` hook refuses it, after the password verified, so nothing is revealed to someone without valid credentials), loses every session the moment it is disabled, and is treated as signed out by `getCurrentUser()` on every page, Server Action and Route Handler (any status other than `ACTIVE` fails closed). Only an ADMIN holding `user:disable` can change it, never one's own account, and never the last active administrator. See `ADMIN.md`.
 - `role` is `input: false`: clients can never set it. Roles change only through the bootstrap/promote scripts or an admin action.
 - `?next=` is restricted to same-origin relative paths.
 - Privacy notice acceptance is required at registration and timestamped; marketing consent is optional, off by default, and timestamped when given.
