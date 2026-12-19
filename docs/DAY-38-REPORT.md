@@ -1,10 +1,12 @@
 # Day 38 report: secrets, account disable, CI and dependency hygiene, Neon
 
-Date: 2026-12-19. Branch `feat/day-37-production-readiness-audit`. Day 37's documents are committed as `c3ff8c8`.
-**Nothing from Day 38 is committed, pushed, merged or deployed.** The Neon `dev` database was read (migration status
-only) and not changed; `production` was not contacted; no Neon branch was created, changed or deleted.
+Date: 2026-12-19. Branch `feat/day-37-production-readiness-audit`. Day 37's documents are `c3ff8c8`; the Day 38 commits
+are listed in section 11. **Nothing is pushed, merged or deployed.** Sections 1 to 10 record the first pass (before the
+follow-up authorization); **section 11 records the finalization and supersedes any "pending" or "uncommitted" statement
+above**: the work is committed, Dependabot is enabled, the Neon `dev` branch is extended and the migration is applied to
+`dev` only. `production` was never contacted or changed.
 
-**Verdict: Day 38 closed the items it was scoped to, and the application is still not ready to deploy.** What remains is
+**Verdict (first pass): Day 38 closed the items it was scoped to, and the application is still not ready to deploy.** What remains is
 listed in section 8. Local checks passing is not deployment readiness.
 
 ## 1. Phase 1: Day 37 documentation
@@ -123,7 +125,7 @@ optimistic gate, with every protected path re-checked on the server), but the fr
 
 The new workflow file passes `actionlint`; the two new jobs have not run on GitHub yet (nothing was pushed).
 
-## 5. Phase 5: Neon and deployment readiness
+## 5. Phase 5: Neon and deployment readiness (first pass; see section 11 for what was then done)
 
 Method: the committed `neon.ts` (branch policy), the Neon CLI's `branches list` (control-plane metadata, no connection
 strings), and the project's own guarded `pnpm db:status` against the allow-listed `dev` branch (migration status only,
@@ -208,3 +210,113 @@ migration to `dev` (and later to any other branch) before the code is used with 
 2. Extend, exempt or let `dev` expire before 2026-12-22, and authorize applying the pending migration to `dev`.
 3. Authorize committing the Day 38 work; it is currently uncommitted on this branch.
 4. Whether `dev` should keep a 7-day TTL at all while the database work (Day 39) is under way.
+
+## 11. Finalization (second authorization)
+
+### 11.1 Commits (nothing pushed)
+
+| Commit | Contents |
+|---|---|
+| `c3ff8c8` | (Day 37, preserved) audit report and Phase 7 context |
+| `fa6ea6c` | `chore(security)`: `.gitignore` (`.mcp.json`), `.gitleaks.toml` |
+| `c7c299c` | `ci(deps)`: `ci.yml` (gitleaks and dependency-audit jobs), `dependabot.yml`, Next.js 16.5.3 in `package.json` and the lockfile |
+| `92ddb86` | `feat(auth)`: account disable: schema, migration `20261219000000_user_status`, permission, auth hook/session/service/action, Customers UI, sign-in forms, `admin:promote`, and both new test specs |
+| `caeb5a6` | `test(db)`: `NEON_BRANCH` restore fix in `catalogue.db.spec.ts` |
+| `4063b54` | `docs`: this report (first pass), `SECURITY.md`, `ADMIN.md`, `AUTH.md`, `DATABASE.md`, `PHASE-7-CONTEXT.md` |
+| (the commit containing this section) | `docs`: finalization results |
+
+Before committing: the full diff was read; `.gitignore` and `.gitleaks.toml` were checked; no env file, `.neon`,
+`.mcp.json`, `.data`, `.next`, test output or other generated artifact was untracked or staged; the migration and both
+specs are included. One report statement was corrected (the 390 px layout was measured, not reviewed by eye).
+No amend, rebase or history rewrite.
+
+### 11.2 Dependabot (public repository `ppp07/ecommerce-platform`)
+
+Enabled and verified with the GitHub API: **Dependabot alerts: enabled** (not paused); **Dependabot security updates:
+enabled**; secret scanning and push protection were already enabled. The committed `.github/dependabot.yml` (version
+updates, grouped minor/patch, framework majors excluded) was preserved but is **not active until it reaches the default
+branch**. Nothing is auto-merged and no update was applied. When security-update PRs appear they are to be read against
+release notes and tested, not merged blindly (section 4: `pnpm audit` is not a reliable check). No alerts had populated
+yet when checked a few seconds after enabling; alerts are computed asynchronously from the default branch, which still
+has Next.js 16.5.1, so expect Next.js alerts to appear until this branch is merged.
+
+### 11.3 Branch protection on `main`: current state and proposal (not changed)
+
+**Current state: none.** `main` reports `protected: false`, no branch-protection rule exists and there are no rulesets.
+Anyone with write access can push to `main`, force-push it or delete it, and CI is advisory only.
+
+Proposed configuration (to be reported and approved before it is applied):
+- Require a pull request before merging; **0 required approvals while the project has one maintainer** (raise to 1 when
+  there is a second reviewer); dismiss stale approvals; require conversation resolution.
+- Required status checks, **strict (branch must be up to date)**: `check` (the main job has no display name, so its
+  context is `check`), `Secret scan (gitleaks)`, `Dependency audit`. These names only become selectable after the jobs
+  have run once on GitHub, so this has to follow the first push of this branch.
+- Block force pushes and branch deletion. Do **not** require linear history (merge commits are the project's convention).
+- Include administrators once the checks are stable, so the rules apply to the owner too.
+
+### 11.4 Neon `dev` branch
+
+| Item | Result |
+|---|---|
+| Branch identified | `dev`, ID `br-long-surf-bit74idx`, state ready, created 2026-12-15 07:52 UTC; it is **not** the default branch (`[default]` is `production`, `br-bitter-lab-binuyft7`) |
+| Action | expiration changed by branch **ID** to **2027-01-17T23:59:59Z** (29 days, covering Stage 2 and keeping an expiry as hygiene; was 2026-12-22). Not removed entirely; to exempt it instead, run `neon branches set-expiration br-long-surf-bit74idx` with no date |
+| Verified afterwards | `neon branches list`: `dev` expires 2027-01-17; `production` unchanged, never expires |
+| Production | not modified, not connected to; its connection string was never requested |
+
+### 11.5 Migration `20261219000000_user_status` applied to `dev` only
+
+- **Target verification (no secret printed):** the app's configured `DATABASE_URL` and `DATABASE_URL_UNPOOLED` hosts were
+  compared in memory against the host of `dev` (obtained by branch ID) and both match it; `NEON_BRANCH` is `dev`; the
+  project's guard accepted branch `dev`. Production was not the target.
+- **Pre-checks:** the migration files were identical to the committed ones; the SQL contains no `DROP`, `TRUNCATE`,
+  `DELETE` or `ALTER COLUMN`; `prisma migrate status` showed it was the single pending migration of 7.
+- **Result:** applied successfully; `prisma migrate status`: "Database schema is up to date".
+- **Data integrity (counts only, before and after, same query):** 4 users (all CUSTOMER, no administrator exists on `dev`),
+  5 sessions, 4 accounts, 5 categories, 25 products, 50 images, 125 specs, 25 inventory rows, 1 cart, 0 orders. **Every
+  count was identical after the migration.** All 4 users are `ACTIVE` with no disable markers.
+- **Behaviour against `dev`:** `pnpm test:db`: 65 passed, 1 skipped (the concurrent-disable test, which by design only
+  runs on a throwaway database); journeys `account-disable` (5) and `auth` (12): **17 passed** (sign-in, session persistence
+  across reloads, sign-out revocation, wrong-password and unknown-email messages, password reset, rate limiting, and a
+  disabled customer, staff member and administrator, using disposable `@aporia-test.example` accounts and promotion done
+  directly in the database). No real account was touched and no administrator account was created. After the runs the
+  4 original users were unchanged and the test accounts were gone.
+- **Side effect to know about:** the `dev` environment has a SOC-Lite receiver configured (13 events were already marked
+  `SENT` before today), so the journeys' test-account activity produced **56 more security events, all `SENT`**, to
+  that receiver. I did not read the configuration, so I cannot say which SOC-Lite instance that is. If it is your local
+  one, its dataset now contains events from `aporia-test.example` accounts (pseudonymised handles, no emails or
+  passwords). `rate_limits` also grew by 69 counters. Nothing on `dev` was deleted to tidy this up. To avoid repeating it,
+  set `SOC_LITE_ENABLED=0` in the shell when running suites against `dev`; all remaining validation used a throwaway database.
+- **Recovery path (not needed):** the migration is purely additive. If it ever had to be undone on a branch, the safe
+  route is a Neon restore point or `neon branches restore`, then re-applying; do not hand-edit `_prisma_migrations`.
+
+### 11.6 Final validation
+
+Run on a fresh checkout of the committed `HEAD` (no `.env.local`), throwaway Postgres 17, integration off. The e2e
+(127 passed, 5 skipped) and SOC mock (6 passed) suites were not repeated: nothing they cover changed after their passing
+run in section 7, and the committed code is the code that passed.
+
+| Step | Result |
+|---|---|
+| install (frozen lockfile), Prisma generate, migrate (all 7), seed | pass |
+| `pnpm lint` | pass |
+| `pnpm typecheck` | pass |
+| `pnpm build` (Next.js 16.5.3) | pass |
+| `pnpm test:db` | **66 passed** (includes the concurrent-disable race test, which runs here because the database is local and empty) |
+| journeys `account-disable` | **5 passed** |
+| `pnpm audit --prod --audit-level=high` | pass (the registry feed does not know the Next.js advisories; see section 9) |
+| Gitleaks, all refs, with `.gitleaks.toml` | 63 commits scanned, **no leaks found** |
+| Against Neon `dev` (11.5) | `test:db` 65 passed / 1 skipped; journeys `account-disable` + `auth` 17 passed |
+
+### 11.7 Remaining limitations and blockers
+
+- **Not pushed:** the new CI jobs and Dependabot version updates have not run on GitHub; they cannot be seen working
+  until this branch is pushed (needs your authorization).
+- **Branch protection is off** (proposal above).
+- The Day 37 blockers F1 to F4 and F8 to F13 are unchanged (section 8). Highest impact: F1 (build needs a seeded
+  database), F2 (auth base URL and secure cookies), F3 (no environment validation), F4 (no error pages or monitoring),
+  F13 (no SOC-Lite monitoring at launch).
+- `dev` has **no administrator account**, so the admin console cannot be used on it until one is created with
+  `pnpm admin:bootstrap` (needs your decision and a password you choose; not done).
+- The `dev` branch now expires 2027-01-17; it is a development branch and still carries a TTL.
+- The SOC-Lite events sent during the `dev` test run (11.5).
+- Real email, real payments and any deployment remain unverified or absent.

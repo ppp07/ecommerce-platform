@@ -122,7 +122,7 @@ vulnerability check (it missed eight Next.js 16.5.1 advisories); Dependabot aler
 2. `docs/ADMIN.md` says admin orders pages show sample data "until Stage 22.9"; orders are implemented (`ORDERS.md`).
 3. `docs/ARCHITECTURE.md` lists a "Today" route set and "(planned)" folders that now exist.
 4. `docs/DATABASE.md`: the Neon `dev` branch was created 2026-12-08 with a 7-day TTL, so it was due to expire on
-   2026-12-15. **Resolved on Day 38:** it expired and was recreated on 2026-12-15 (`br-long-surf-bit74idx`); it expires **2026-12-22** unless extended or exempted. `production` (default, never expires) exists and was not contacted.
+   2026-12-15. **Resolved on Day 38:** it expired and was recreated on 2026-12-15 (`br-long-surf-bit74idx`); it was extended on 2026-12-19 and now expires **2027-01-17**; the `user_status` migration is applied to it. `production` (default, never expires) exists and was not contacted.
 5. `docs/DEPLOYMENT.md` mentions Razorpay test keys "later", which sits next to the no-real-payments rule; Stage 2 does
    not include a payment integration.
 6. APORIA's `docs/FINAL-PROJECT-VALIDATION-REPORT.md` (limitation 9) says SOC-Lite UI sessions are in memory and a
