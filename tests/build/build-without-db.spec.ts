@@ -181,6 +181,15 @@ test("at RUNTIME the unreachable database fails loudly: no seed data, no fake 20
     const health = await fetch(`http://127.0.0.1:${port}/api/health/catalogue`, { signal: AbortSignal.timeout(60_000) });
     expect(health.status).toBeGreaterThanOrEqual(500);
     expect(await health.text()).not.toContain(CANARY_DB_PASSWORD);
+    // Liveness stays 200 whatever the database does; readiness reports 503 with coarse states and no credential.
+    const live = await fetch(`http://127.0.0.1:${port}/api/health/live`);
+    expect([live.status, await live.json()]).toEqual([200, { status: "ok" }]);
+    const ready = await fetch(`http://127.0.0.1:${port}/api/health/ready`, { signal: AbortSignal.timeout(15_000) });
+    const readyText = await ready.text();
+    expect(ready.status).toBe(503);
+    expect(JSON.parse(readyText)).toMatchObject({ status: "unready", checks: { environment: "ok" } });
+    expect(["fail", "timeout"]).toContain(JSON.parse(readyText).checks.database);
+    expect(readyText).not.toContain(CANARY_DB_PASSWORD);
     // A private page without a session must still redirect (the optimistic gate needs no database).
     const account = await fetch(`http://127.0.0.1:${port}/account`, { redirect: "manual", signal: AbortSignal.timeout(30_000) });
     expect([307, 308]).toContain(account.status);
@@ -200,6 +209,13 @@ test("a strict production server with missing configuration reports the variable
   try {
     // Next logs an instrumentation failure and keeps listening, so the guarantee is per request: nothing is served.
     await waitFor(`http://127.0.0.1:${port}/api/health/catalogue`, 60_000);
+    const live = await fetch(`http://127.0.0.1:${port}/api/health/live`);
+    expect(live.status).toBe(200); // the process is alive even though it must not serve
+    const ready = await fetch(`http://127.0.0.1:${port}/api/health/ready`);
+    const readyText = await ready.text();
+    expect(ready.status).toBe(503);
+    expect(JSON.parse(readyText).checks.environment).toBe("fail");
+    for (const name of ["BETTER_AUTH", "DATABASE_URL", "NEXT_PUBLIC", CANARY_SECRET]) expect(readyText).not.toContain(name); // which variable is for the log, not the response
     for (const path of ["/shop", "/", "/api/auth/get-session", "/api/health/catalogue"]) {
       const res = await fetch(`http://127.0.0.1:${port}${path}`, { signal: AbortSignal.timeout(60_000) });
       const body = await res.text();

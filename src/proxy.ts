@@ -2,7 +2,7 @@ import { getSessionCookie } from "better-auth/cookies";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { envMode } from "@/lib/env/validate";
-import { buildCsp, generateNonce } from "@/lib/security/csp";
+import { REPORTING_ENDPOINTS, buildCsp, generateNonce } from "@/lib/security/csp";
 
 /**
  * Two jobs on every page request:
@@ -28,6 +28,7 @@ export function proxy(request: NextRequest) {
     const redirect = NextResponse.redirect(url);
     redirect.headers.set("Cache-Control", "private, no-store");
     redirect.headers.set("Content-Security-Policy", csp);
+    redirect.headers.set("Reporting-Endpoints", REPORTING_ENDPOINTS);
     return redirect;
   }
 
@@ -37,6 +38,7 @@ export function proxy(request: NextRequest) {
   forwarded.set("x-aporia-path", pathname); // always overwritten, so a client-supplied value never reaches a security event
   const res = NextResponse.next({ request: { headers: forwarded } });
   res.headers.set("Content-Security-Policy", csp);
+  res.headers.set("Reporting-Endpoints", REPORTING_ENDPOINTS);
   if (isPrivate) res.headers.set("Cache-Control", "private, no-store");
   return res;
 }

@@ -2,7 +2,7 @@
 
 Persistent context for the roughly 75-day Phase 7 roadmap. Written on 2026-12-19 from the repositories as they stood
 that day (APORIA `main` at `6b50d9d`, SOC-Lite `main` at `089bb86`). It points at existing reports instead of
-repeating them. **Updated for Day 40.** **Where this file and a dated report disagree, the code wins; check before relying on either.**
+repeating them. **Updated for Day 41.** **Where this file and a dated report disagree, the code wins; check before relying on either.**
 Nothing here is a claim that a planned item exists.
 
 ## 1. The two projects (never mix their changes)
@@ -21,7 +21,7 @@ One stage at a time. A stage name is not permission to build the next one.
 | Stage | Days | Goal | State |
 |---|---|---|---|
 | 1. SOC-Lite login experience | 31-36 | Standalone analyst/admin sign-in, RBAC and session review, accessibility, Playwright in CI | **Complete, merged** (PR #57, merge commit `089bb86`) |
-| 2. APORIA security audit and launch preparation | 37-44 | Audit, secrets and history, database and migrations, email and domain, Vercel preview, tests on the preview, rollback plan, deployment, smoke tests | **In progress.** Day 37 audit committed (`c3ff8c8`, `DAY-37-PRODUCTION-READINESS-REPORT.md`). Day 38 committed locally, **unpushed** (`DAY-38-REPORT.md`): history scan, account disable, CI and dependency hygiene, Neon check. **Day 39 done locally, uncommitted, unpushed** (`DAY-39-REPORT.md`): F1 build without a database closed and tested, F3 central environment validation, F2 auth URL and secure cookies (closed in code; real HTTPS unverified until the preview). The plan's original Day 39 topics (Neon branch policy, pooling, backups, audit-log pruning) were **not** done. **Day 40 done locally, uncommitted, unpushed** (`DAY-40-REPORT.md`): nonce-based CSP, cold catalogue read faster, benchmark script. Days 41 to 44 not started |
+| 2. APORIA security audit and launch preparation | 37-44 | Audit, secrets and history, database and migrations, email and domain, Vercel preview, tests on the preview, rollback plan, deployment, smoke tests | **In progress.** Day 37 audit committed (`c3ff8c8`, `DAY-37-PRODUCTION-READINESS-REPORT.md`). Day 38 committed locally, **unpushed** (`DAY-38-REPORT.md`): history scan, account disable, CI and dependency hygiene, Neon check. **Day 39 done locally, uncommitted, unpushed** (`DAY-39-REPORT.md`): F1 build without a database closed and tested, F3 central environment validation, F2 auth URL and secure cookies (closed in code; real HTTPS unverified until the preview). The plan's original Day 39 topics (Neon branch policy, pooling, backups, audit-log pruning) were **not** done. **Day 40 done locally, uncommitted, unpushed** (`DAY-40-REPORT.md`): nonce-based CSP, cold catalogue read faster, benchmark script. Days 38-40 merged to `main` (PR #11, `05a7603`). **Day 41 done locally, uncommitted** (`DAY-41-REPORT.md`): health endpoints, CSP reporting, preview env handling, Vercel/Neon preparation docs. Days 42 to 44 not started |
 | 3. SOC-Lite production deployment | 45-53 | Hosting decision, production images, managed MongoDB (private), deploy, domains/HTTPS/CORS/cookies, monitoring, backups, remote acceptance | Not started |
 | 4. SOC-Lite SaaS transformation | 54-69 | Multi-tenancy designed in from the start, organizations and RBAC, tenant isolation tests, API-key lifecycle, ingestion protection and queues, retention/export, SDK, onboarding, metering, notifications | Not started |
 | 5. Business validation | 70-75 | Market, ICP, pricing hypotheses, 2-3 pilots, feedback | Not started |
@@ -98,6 +98,8 @@ vulnerability check (it missed eight Next.js 16.5.1 advisories); Dependabot aler
 - Real email delivery has never been tested (`RESEND_API_KEY`, `EMAIL_FROM` and a verified sender domain are not
   configured; without them mail goes to a development outbox that returns 404 in production).
 - Real payments do not exist (Razorpay variables are reserved and unused).
+**Added on Day 41 (local, uncommitted):** `/api/health/live` and `/api/health/ready` (contract in `docs/OPERATIONS.md`), `/api/csp-report` with `report-uri`/`report-to` and `Reporting-Endpoints`, instrumentation logs instead of throwing, preview-aware env (`VERCEL_BRANCH_URL` trusted, site URL optional on previews), `/_global-error` limitation confirmed and documented, `VERCEL-PREVIEW-CHECKLIST.md`, `DATABASE-RELIABILITY.md`. Open: real-browser CSP report delivery, retention pruning (undecided), preview itself (Day 42).
+
 - No MFA, per-account lockout or CAPTCHA; no image uploads; CSP is nonce-based since Day 40 (only `style-src-attr 'unsafe-inline'` remains).
 - `pnpm audit --prod` was last recorded on 2026-12-08. Full test counts in the Day 27 report are from 2026-12-11 and
   were not re-run for this document.

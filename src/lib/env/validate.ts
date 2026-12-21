@@ -122,7 +122,8 @@ export function validateEnv(env: Env): ValidationResult {
       if (strict && u.protocol !== "https:") bad("NEXT_PUBLIC_SITE_URL", "must be https:// in production");
       if (strict && isLoopback(u)) bad("NEXT_PUBLIC_SITE_URL", "must be the public site address, not a loopback address, in production");
     }
-  } else if (strict) {
+  } else if (strict && vercelEnv !== "preview") {
+    // Previews have a per-deployment host, so a fixed canonical URL cannot be required there (the auth base URL falls back to VERCEL_URL).
     bad("NEXT_PUBLIC_SITE_URL", "is required in production (canonical site URL; it must also be present when the app is built)");
   }
 
@@ -190,6 +191,15 @@ export function validateEnv(env: Env): ValidationResult {
       else if (strict && u.protocol !== "https:") bad("AUTH_TRUSTED_ORIGINS", "every entry must be https:// in production");
       else trusted.push(u.origin);
     }
+  }
+
+  // Vercel preview: the branch alias (stable per branch) is a second host for the same deployment, so trust it as an origin.
+  // Only on previews, only https, and only a bare host (validated), never a wildcard.
+  const branchHost = clean(env.VERCEL_BRANCH_URL);
+  if (vercelEnv === "preview" && branchHost) {
+    const u = parseOrigin(`https://${branchHost}`);
+    if (u && !trusted.includes(u.origin)) trusted.push(u.origin);
+    else if (!u) warn("VERCEL_BRANCH_URL", "is not a valid host name; the branch alias was not added to the trusted origins");
   }
 
   // Secure cookies: on whenever the site is https; in production they are on unless the site is a loopback address.
