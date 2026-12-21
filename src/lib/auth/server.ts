@@ -4,6 +4,7 @@ import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 
 import { getDb } from "@/lib/db";
+import { getEnv } from "@/lib/env";
 import { sendEmail } from "@/lib/email";
 import { resetPasswordEmail, verificationEmail } from "@/lib/email/templates";
 import { confirmationLink, issueVerificationToken } from "./email-verification";
@@ -22,22 +23,24 @@ import { authSecurityHook } from "./security-hooks";
  */
 const DEV_SECRET = "dev-only-secret-do-not-use-in-production-0000000000000000";
 
+/** In production the secret is validated (32+ characters, not a placeholder) before this is ever reached; the
+ *  development default exists only for `next dev` and tests and can never be returned when NODE_ENV=production. */
 function secret(): string {
-  const s = process.env.BETTER_AUTH_SECRET;
+  const s = process.env.BETTER_AUTH_SECRET?.trim();
   if (s && s.length >= 32) return s;
   if (process.env.NODE_ENV === "production") throw new Error("BETTER_AUTH_SECRET (32+ characters) must be set in production.");
   return DEV_SECRET;
 }
 
-const baseURL = () => process.env.BETTER_AUTH_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined);
-
-function createAuth() {
-  const url = baseURL();
+export function createAuth() {
+  // Validated, typed settings (src/lib/env): base URL, trusted origins and cookie security are explicit, never guessed.
+  // A production server with a missing or malformed value throws here with the variable NAME (never its value).
+  const { baseURL: url, useSecureCookies, trustedOrigins } = getEnv().auth;
   return betterAuth({
     appName: "APORIA",
     secret: secret(),
     ...(url ? { baseURL: url } : {}),
-    trustedOrigins: (process.env.AUTH_TRUSTED_ORIGINS ?? "").split(",").map((s) => s.trim()).filter(Boolean),
+    trustedOrigins,
     database: prismaAdapter(getDb(), { provider: "postgresql" }),
 
     emailAndPassword: {
@@ -68,6 +71,8 @@ function createAuth() {
     user: {
       additionalFields: {
         role: { type: "string", required: false, defaultValue: "CUSTOMER", input: false },
+        // ACTIVE | DISABLED. Read on every request (lib/auth/session.ts); never settable by a client.
+        status: { type: "string", required: false, defaultValue: "ACTIVE", input: false },
         phone: { type: "string", required: false, input: true },
         marketingConsent: { type: "boolean", required: false, defaultValue: false, input: true },
         marketingConsentAt: { type: "date", required: false, input: false },
@@ -91,7 +96,7 @@ function createAuth() {
 
     advanced: {
       cookiePrefix: "aporia",
-      useSecureCookies: Boolean(url?.startsWith("https://")),
+      useSecureCookies, // true for every production deployment except a loopback address; host-only cookies (no Domain attribute)
       defaultCookieAttributes: { httpOnly: true, sameSite: "lax" },
     },
 
@@ -113,6 +118,17 @@ function createAuth() {
     },
 
     databaseHooks: {
+      // A disabled account can never obtain a session, by any route (sign-in, sign-up, anything else that creates
+      // one). This runs after the password has been verified, so it reveals nothing to someone who does not
+      // already hold valid credentials. Existing sessions are deleted when the account is disabled.
+      session: {
+        create: {
+          before: async (session) => {
+            const owner = await getDb().user.findUnique({ where: { id: session.userId }, select: { status: true } });
+            if (owner?.status !== "ACTIVE") throw new APIError("FORBIDDEN", { message: "This account is disabled.", code: "ACCOUNT_DISABLED" });
+          },
+        },
+      },
       user: {
         create: {
           before: async (user) => {

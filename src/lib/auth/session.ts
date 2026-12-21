@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { can, isRole, isStaffRole, type Permission, type Role } from "@/lib/permissions";
 import { reportSecurityEvent, requestContext } from "@/lib/soc/emit";
+import { getDb } from "@/lib/db";
 import { getAuth } from "./server";
 
 /**
@@ -28,9 +29,19 @@ export class AuthError extends Error {
 }
 
 export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
-  const session = await getAuth().api.getSession({ headers: await headers() });
+  // headers() FIRST: it makes the calling route dynamic, so `next build` never tries to prerender a private page (and
+  // never constructs the auth instance, which needs the database and secrets). Do not reorder.
+  const requestHeaders = await headers();
+  const session = await getAuth().api.getSession({ headers: requestHeaders });
   if (!session) return null;
   const u = session.user as Record<string, unknown>;
+  // Disabled (or any status we do not recognise) means signed out, on every page, Server Action and Route Handler.
+  // Sessions are deleted when an account is disabled; this also covers one created in the instant before that and
+  // removes it, so a disabled account never keeps a usable cookie.
+  if (u.status !== "ACTIVE") {
+    if (u.status === "DISABLED") await getDb().session.deleteMany({ where: { userId: String(u.id) } }).catch(() => undefined);
+    return null;
+  }
   return {
     id: String(u.id),
     name: String(u.name),

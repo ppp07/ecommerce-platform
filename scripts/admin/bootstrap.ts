@@ -67,7 +67,7 @@ async function promote(email: string, role: string) {
   const db = getDb();
   const user = await db.user.findFirst({ where: { email: { equals: email.trim(), mode: "insensitive" } } });
   if (!user) { console.error("No account with that email."); process.exit(1); }
-  if (user.role === "ADMIN" && role !== "ADMIN" && (await db.user.count({ where: { role: "ADMIN" } })) === 1) {
+  if (user.role === "ADMIN" && user.status === "ACTIVE" && role !== "ADMIN" && (await db.user.count({ where: { role: "ADMIN", status: "ACTIVE" } })) === 1) {
     console.error("Refusing to demote the last ADMIN."); process.exit(1);
   }
   await db.$transaction(async (tx) => {

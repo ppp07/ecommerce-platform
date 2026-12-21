@@ -1,0 +1,14 @@
+{
+  "label": "before-cold-1",
+  "mode": "cold-burst",
+  "clients": 1,
+  "statuses": [
+    200
+  ],
+  "ttfbMs": {
+    "min": 1312.1,
+    "max": 1312.1
+  },
+  "wallMs": 1315.5,
+  "dbTransactionsTotal": 7
+}

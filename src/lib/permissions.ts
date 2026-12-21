@@ -15,6 +15,7 @@ export const PERMISSIONS = [
   "order:read",
   "order:update",
   "customer:read",
+  "user:disable", // disable or re-enable an account (ADMIN only; STAFF never has it)
   "audit:read",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];

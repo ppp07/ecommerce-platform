@@ -25,7 +25,7 @@ export function AdminLoginForm({ signedInAsCustomer }: { signedInAsCustomer: boo
         setError("");
         const { data, error: err } = await authClient.signIn.email({ email: String(fd.get("email") ?? "").trim(), password: String(fd.get("password") ?? "") });
         if (err || !data) {
-          setError(err?.status === 429 ? "Too many attempts. Wait a minute and try again." : "Email or password is incorrect.");
+          setError(err?.status === 429 ? "Too many attempts. Wait a minute and try again." : err?.status === 403 && err.code === "ACCOUNT_DISABLED" ? "This account has been disabled." : "Email or password is incorrect.");
           setBusy(false);
           return;
         }

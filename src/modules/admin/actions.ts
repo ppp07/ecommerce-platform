@@ -8,6 +8,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { AuthError, assertPermission, type SessionUser } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { reportAdminAction } from "@/lib/soc/domain";
+import { applyAccountStatus } from "./account-status";
 import { getCollection } from "@/lib/collections";
 import type { Permission } from "@/lib/permissions";
 import { CATALOGUE_TAG } from "@/modules/catalog/repository";
@@ -264,4 +265,17 @@ export async function setLowStockThreshold(_prev: ActionResult | null, fd: FormD
   });
   await reportAdminAction(actor, "inventory.threshold", "product", parsed.data.productId);
   return { ok: true, message: "Low-stock threshold saved." };
+}
+
+/** Disable or re-enable an account (ADMIN only). Revokes the account's sessions immediately when disabling. */
+export async function setAccountStatus(userId: unknown, status: unknown, reason?: unknown): Promise<ActionResult> {
+  const actor = await authorize("user:disable");
+  if (isResult(actor)) return actor;
+  if (typeof userId !== "string" || userId.length === 0 || userId.length > 64) return fail("Unknown account.");
+  if (status !== "ACTIVE" && status !== "DISABLED") return fail("Unknown status.");
+  const result = await getDb().$transaction((tx) => applyAccountStatus(tx, actor, userId, status, typeof reason === "string" ? reason : null));
+  if (!result.ok) return fail(result.error);
+  if (!result.changed) return { ok: true, message: "No change.", id: userId };
+  await reportAdminAction(actor, status === "DISABLED" ? "user.disable" : "user.enable", "user", userId, result.role === "CUSTOMER" ? "medium" : "high");
+  return { ok: true, message: status === "DISABLED" ? "Account disabled. Its sessions were ended." : "Account re-enabled. They can sign in again.", id: userId };
 }

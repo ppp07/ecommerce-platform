@@ -23,7 +23,9 @@ No real payments or production secrets during development; security headers and 
 
 ## Before going live
 
-- `BETTER_AUTH_SECRET` (32+ random chars) and `BETTER_AUTH_URL` (https) per environment.
+- Required configuration is listed in `DAY-39-REPORT.md` section 5 and validated at server start by `src/lib/env` (`pnpm env:check --production --no-file` checks a shell environment; it prints names, never values). A production server refuses to serve without: `DATABASE_URL`, `BETTER_AUTH_SECRET` (32+ random chars, not a placeholder), `BETTER_AUTH_URL` (https, origin only) and `NEXT_PUBLIC_SITE_URL` (https; also at build time).
+- The **build needs no database and no secrets** (Day 39). Do not give the build step production credentials it does not need.
+- On a Vercel Preview, `VERCEL_URL` is used as the base URL only when `BETTER_AUTH_URL` is unset; on Production it is never used. Set `BETTER_AUTH_URL` to the canonical domain for Production.
 - `RESEND_API_KEY` and an `EMAIL_FROM` on a verified sender domain; without them email only goes to the dev outbox.
 - Create the first admin with `pnpm admin:bootstrap` against the right branch.
 - Apply migrations with `prisma migrate deploy` as a release step.

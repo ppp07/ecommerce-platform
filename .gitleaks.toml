@@ -1,0 +1,17 @@
+# Gitleaks configuration. The default rules stay on; the entries below only silence four reviewed test fixtures.
+# Reviewed on 2026-12-19 (Day 38): every value is a fake used to test redaction or to talk to a local mock receiver.
+# Do not add broad path allowlists: a new finding should be reviewed, not hidden.
+title = "APORIA gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Fake API key for the local mock SOC-Lite receiver (unit and journey tests only)"
+targetRules = ["generic-api-key"]
+paths = ['''^tests/helpers/soc-mock\.ts$''', '''^playwright\.config\.ts$''']
+
+[[allowlists]]
+description = "Hostile fake secrets that the redaction test feeds in to prove they are scrubbed"
+targetRules = ["generic-api-key", "jwt"]
+paths = ['''^tests/db/security-events\.spec\.ts$''']

@@ -6,7 +6,7 @@
 
 | Concern | Today (demo) | Future |
 |---|---|---|
-| Catalogue | **Database-backed:** `repository.ts` (Prisma, cached) + async `queries.ts`; `products.ts` is the seed source and static fallback | Admin edits will write through the repository, so the storefront reflects them |
+| Catalogue | **Database-backed:** `repository.ts` (Prisma, cached) + async `queries.ts`; `products.ts` is the seed source and the development-only static fallback | Admin edits will write through the repository, so the storefront reflects them |
 | Cart | `src/modules/cart/store.ts` (localStorage, key `aporia:demo:cart:v1`) | `CartRepository` (`src/modules/cart/types.ts`) keyed by `CartOwner` (anonymous id or customer id) |
 | Wishlist | `src/modules/wishlist/store.ts` (localStorage) | Same owner model, stored server-side |
 | Orders | `src/modules/orders/demo-orders.ts` | `Order` rows with **line-item snapshots** and separate fulfilment/payment status |

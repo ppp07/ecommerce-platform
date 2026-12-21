@@ -5,18 +5,12 @@ import { Breadcrumbs } from "@/components/page/page-header";
 import { FilterBar } from "@/components/store/filter-bar";
 import { ProductGrid } from "@/components/store/product-grid";
 import { ProductVisual } from "@/components/store/product-visual";
-import { collections } from "@/lib/collections";
 import { STUDIO_BG } from "@/lib/renders";
 import { sortProducts } from "@/modules/catalog/helpers";
 import { getProductsByCollection, resolveCollection } from "@/modules/catalog/queries";
 import type { Sort } from "@/modules/catalog/types";
 
-export const dynamicParams = true;
 const SORTS: Sort[] = ["featured", "newest", "price-asc", "price-desc"];
-
-export function generateStaticParams() {
-  return collections.map((c) => ({ slug: c.slug }));
-}
 
 export async function generateMetadata({ params }: PageProps<"/collections/[slug]">): Promise<Metadata> {
   const { slug } = await params;

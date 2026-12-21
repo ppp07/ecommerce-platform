@@ -53,6 +53,9 @@ next-env.d.ts
 /AGENTS.md
 .neon
 
+# MCP client configuration can embed tokens: never commit it
+.mcp.json
+
 # Prisma generated client (rebuilt by `prisma generate` on install/build)
 /src/generated
 

@@ -40,7 +40,10 @@ test("guard refuses production and unknown branches", () => {
     process.env.NEON_BRANCH = "dev";
     expect(assertSafeBranch()).toBe("dev");
   } finally {
-    process.env.NEON_BRANCH = saved;
+    // Assigning undefined to process.env stores the STRING "undefined", which later made the guard refuse every other
+    // database test in this worker (only when no NEON_BRANCH is set, as in CI). Restore by deleting instead.
+    if (saved === undefined) delete process.env.NEON_BRANCH;
+    else process.env.NEON_BRANCH = saved;
   }
 });
 

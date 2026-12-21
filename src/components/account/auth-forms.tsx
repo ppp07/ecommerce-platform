@@ -44,6 +44,9 @@ function Status({ error, info }: { error?: string; info?: string }) {
 
 const field = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 const rateLimited = (e: { status?: number } | null) => e?.status === 429;
+/** Only returned after the password verified, so it tells nobody anything they did not already hold credentials for. */
+const disabledAccount = (e: { status?: number; code?: string } | null) => e?.status === 403 && e.code === "ACCOUNT_DISABLED";
+const DISABLED_MESSAGE = "This account has been disabled. Contact APORIA support to restore access.";
 
 export function LoginForm({ next }: { next?: string }) {
   const router = useRouter();
@@ -59,7 +62,7 @@ export function LoginForm({ next }: { next?: string }) {
         setError("");
         const { error: err } = await authClient.signIn.email({ email: field(fd, "email"), password: String(fd.get("password") ?? "") });
         if (err) {
-          setError(rateLimited(err) ? "Too many attempts. Wait a minute and try again." : "Email or password is incorrect.");
+          setError(rateLimited(err) ? "Too many attempts. Wait a minute and try again." : disabledAccount(err) ? DISABLED_MESSAGE : "Email or password is incorrect.");
           setBusy(false);
           return;
         }

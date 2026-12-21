@@ -8,10 +8,11 @@ import { Price } from "@/components/store/price";
 import { ProductGallery } from "@/components/store/product-gallery";
 import { ProductGrid } from "@/components/store/product-grid";
 import { badgesFor } from "@/modules/catalog/helpers";
-import { getAllProducts, getProductBySlug, relatedProducts, resolveCollection } from "@/modules/catalog/queries";
+import { getProductBySlug, relatedProducts, resolveCollection } from "@/modules/catalog/queries";
 
-export const dynamicParams = true; // products published in the admin render on demand, then are cached
-export const generateStaticParams = async () => (await getAllProducts()).map((p) => ({ slug: p.slug }));
+// No generateStaticParams, on purpose: the catalogue is runtime data (see loadCatalogue), so every slug renders on request
+// and nothing is pre-rendered at build (that would need a live, seeded database: Day 37 F1). An empty generateStaticParams
+// would NOT do: Next then treats the route as ISR and the first request fails with DYNAMIC_SERVER_USAGE.
 
 export async function generateMetadata({ params }: PageProps<"/products/[slug]">): Promise<Metadata> {
   const { slug } = await params;

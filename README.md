@@ -29,7 +29,7 @@ TypeScript (strict) |
 ```bash
 corepack enable pnpm          # once; pnpm version is pinned by "packageManager"
 pnpm install
-cp .env.example .env.local    # optional: without DATABASE_URL the catalogue uses the static seed data
+cp .env.example .env.local    # optional in development: without DATABASE_URL the catalogue uses the static seed data (production requires it; the build needs none)
 pnpm dev                      # http://localhost:3000
 ```
 
