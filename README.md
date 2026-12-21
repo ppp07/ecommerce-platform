@@ -10,7 +10,7 @@ international expansion.
 Catalogue, cart, checkout, accounts, admin and Gadget Match are planned, not built.
 All products shown are **demonstration listings, not real inventory**. APORIA is not an
 authorised reseller of any brand. The name is provisional until domain, trademark and
-social-handle checks are done.
+social-handle checks are done.This website is mainly for frontend demonstration.
 
 ## Stack
 
