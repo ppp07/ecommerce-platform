@@ -29,7 +29,10 @@ export class AuthError extends Error {
 }
 
 export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
-  const session = await getAuth().api.getSession({ headers: await headers() });
+  // headers() FIRST: it makes the calling route dynamic, so `next build` never tries to prerender a private page (and
+  // never constructs the auth instance, which needs the database and secrets). Do not reorder.
+  const requestHeaders = await headers();
+  const session = await getAuth().api.getSession({ headers: requestHeaders });
   if (!session) return null;
   const u = session.user as Record<string, unknown>;
   // Disabled (or any status we do not recognise) means signed out, on every page, Server Action and Route Handler.

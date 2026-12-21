@@ -1,0 +1,150 @@
+{
+  "label": "after",
+  "base": "http://localhost:3200",
+  "n": 30,
+  "date": "2026-12-21T15:25:31.850Z",
+  "node": "v22.23.5",
+  "pages": {
+    "/": {
+      "status": [
+        200
+      ],
+      "ttfbMs": {
+        "p50": 8,
+        "p95": 21.4,
+        "max": 37.6
+      },
+      "ttlbMs": {
+        "p50": 8.3,
+        "p95": 22.1
+      },
+      "htmlBytes": 146036,
+      "htmlGzipBytes": 21066,
+      "dbTransactionsPerRequest": 0
+    },
+    "/shop": {
+      "status": [
+        200
+      ],
+      "ttfbMs": {
+        "p50": 9.7,
+        "p95": 21.5,
+        "max": 29.6
+      },
+      "ttlbMs": {
+        "p50": 10,
+        "p95": 22
+      },
+      "htmlBytes": 236142,
+      "htmlGzipBytes": 21258,
+      "dbTransactionsPerRequest": 0
+    },
+    "/products/wireless-anc-headphones": {
+      "status": [
+        200
+      ],
+      "ttfbMs": {
+        "p50": 6,
+        "p95": 13.7,
+        "max": 25
+      },
+      "ttlbMs": {
+        "p50": 6.2,
+        "p95": 14
+      },
+      "htmlBytes": 102089,
+      "htmlGzipBytes": 17100,
+      "dbTransactionsPerRequest": 0
+    },
+    "/collections/audio": {
+      "status": [
+        200
+      ],
+      "ttfbMs": {
+        "p50": 5.7,
+        "p95": 15,
+        "max": 23.1
+      },
+      "ttlbMs": {
+        "p50": 6.2,
+        "p95": 15.3
+      },
+      "htmlBytes": 98149,
+      "htmlGzipBytes": 16059,
+      "dbTransactionsPerRequest": 0
+    },
+    "/search?q=keyboard": {
+      "status": [
+        200
+      ],
+      "ttfbMs": {
+        "p50": 5,
+        "p95": 11.8,
+        "max": 18.6
+      },
+      "ttlbMs": {
+        "p50": 5.1,
+        "p95": 12.1
+      },
+      "htmlBytes": 72035,
+      "htmlGzipBytes": 14455,
+      "dbTransactionsPerRequest": 0
+    },
+    "/gadget-match": {
+      "status": [
+        200
+      ],
+      "ttfbMs": {
+        "p50": 4.8,
+        "p95": 16.2,
+        "max": 16.8
+      },
+      "ttlbMs": {
+        "p50": 4.9,
+        "p95": 16.4
+      },
+      "htmlBytes": 62312,
+      "htmlGzipBytes": 13413,
+      "dbTransactionsPerRequest": 0
+    },
+    "/login": {
+      "status": [
+        200
+      ],
+      "ttfbMs": {
+        "p50": 5,
+        "p95": 11.5,
+        "max": 23.3
+      },
+      "ttlbMs": {
+        "p50": 5.1,
+        "p95": 11.7
+      },
+      "htmlBytes": 57809,
+      "htmlGzipBytes": 13109,
+      "dbTransactionsPerRequest": 0
+    },
+    "/privacy": {
+      "status": [
+        200
+      ],
+      "ttfbMs": {
+        "p50": 4.9,
+        "p95": 11,
+        "max": 15.8
+      },
+      "ttlbMs": {
+        "p50": 5.1,
+        "p95": 11.2
+      },
+      "htmlBytes": 59838,
+      "htmlGzipBytes": 13398,
+      "dbTransactionsPerRequest": 0
+    }
+  },
+  "concurrent": {
+    "requests": 48,
+    "clients": 8,
+    "requestsPerSecond": 104.3
+  }
+}

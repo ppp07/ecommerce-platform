@@ -13,7 +13,8 @@ export default defineConfig({
   use: { baseURL: `http://localhost:${PORT}`, trace: "on-first-retry" },
   // Tests run against the production build, the same artefact Vercel serves.
   // PW_DB_ONLY: the database project talks to Postgres directly and needs no web server.
-  webServer: process.env.PW_DB_ONLY
+  // PW_NO_SERVER: the `unit` and `build` projects need neither a web server nor a database (they run with no secrets).
+  webServer: process.env.PW_DB_ONLY || process.env.PW_NO_SERVER
     ? undefined
     : {
         // The persisted data cache is cleared so a previous run (e.g. journeys that created temporary products) cannot leak stale catalogue data.
@@ -36,6 +37,9 @@ export default defineConfig({
     // Stateful end-to-end journeys (accounts, admin, cart, checkout). Real database, desktop browser.
     // Assertions may wait longer: every step is a real round trip to a remote database shared by four workers.
     { name: "journeys", testDir: "./tests/journeys", expect: { timeout: 15_000 }, use: { ...devices["Desktop Chrome"] } },
+    // Pure logic and build-independence tests: no web server, no database, no credentials. `pnpm test:unit`, `pnpm test:build`.
+    { name: "unit", testDir: "./tests/unit" },
+    { name: "build", testDir: "./tests/build", timeout: 600_000 },
     // Database-backed catalogue tests: `pnpm test:db` (Neon dev branch only; skipped without DATABASE_URL).
     { name: "db", testDir: "./tests/db" },
   ],

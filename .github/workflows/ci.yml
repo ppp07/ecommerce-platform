@@ -81,6 +81,25 @@ jobs:
             playwright-report/
           retention-days: 7
 
+  # Day 39 (F1/F3/F2): needs NO database, NO secrets and NO Neon credentials, by design. Unit tests cover environment
+  # validation and the Better Auth cookie/URL settings; the build tests copy the project WITHOUT any .env file into a
+  # temporary directory and prove that `pnpm build` succeeds with no environment at all and with an unreachable database,
+  # that nothing from the catalogue is pre-rendered, and that no secret reaches the build output.
+  build-independence:
+    name: Build without a database, environment validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:unit
+      - run: pnpm test:build
+
   # Secret scan over the whole Git history (every ref). The repository is public, so anything committed is public.
   # Default gitleaks rules plus .gitleaks.toml, which only silences four reviewed test fixtures. Findings are redacted.
   secrets:

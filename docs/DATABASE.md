@@ -44,8 +44,9 @@ The tables above are described in `AUTH.md`, `ADMIN.md`, `SHOPPING.md` and `ORDE
 
 `src/modules/catalog/repository.ts` (server-only) loads the whole catalogue (25 products) in one query, cached with `unstable_cache` (tag `catalogue`, 5 minutes). `queries.ts` derives everything from it in memory. Client components (cart, wishlist, recommendations) read it from `<CatalogueProvider>` in the store layout. Pure helpers (badges, sorting) live in `helpers.ts`.
 
-- `DATABASE_URL` set: reads Postgres. If it is unreachable the request/build **fails loudly**; there is no silent fallback.
-- `DATABASE_URL` unset (CI, offline): serves the seed data in `src/modules/catalog/products.ts`, which is also what the database is seeded from. `GET /api/health/catalogue` reports `{ source: "database" | "static", products, categories }` and no connection details.
+- **The build never reads the catalogue** (Day 39, F1). `loadCatalogue()` calls `connection()`, so every route that shows the catalogue renders per request; nothing is pre-rendered from a database or from the seed, whether or not `DATABASE_URL` is set at build time. `pnpm build` needs no reachable, migrated or seeded database (`pnpm test:build` proves it).
+- `DATABASE_URL` set: reads Postgres at request time. If it is unreachable the request **fails loudly** (HTTP 5xx); there is no silent fallback.
+- `DATABASE_URL` unset, development or local tests only: serves the seed data in `src/modules/catalog/products.ts`, which is also what the database is seeded from. A **production** server without `DATABASE_URL` refuses (src/lib/env), so seed data can never mask a misconfigured deployment. `GET /api/health/catalogue` reports `{ source: "database" | "static", products, categories }` and no connection details.
 - Refresh after a data change: `revalidateTag("catalogue")`, or wait for the 5-minute window.
 
 ## Local setup
@@ -92,7 +93,7 @@ pnpm dev
 
 ## Deployment (Vercel)
 
-Set per environment: `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED` (direct). Production and Preview should point at **different Neon branches**. `pnpm build` runs `prisma generate` first. Run `prisma migrate deploy` as a release step, not at runtime. CI (`.github/workflows/ci.yml`) has no database secret and exercises the static fallback; run `pnpm test:db` locally or in a job that has a dev-branch connection.
+Set per environment: `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED` (direct). Production and Preview should point at **different Neon branches**. `pnpm build` runs `prisma generate` first. Run `prisma migrate deploy` as a release step, not at runtime. CI (`.github/workflows/ci.yml`) never receives Neon credentials (it uses a throwaway Postgres), and a separate job builds with no database at all; run `pnpm test:db` locally or in a job that has a dev-branch connection.
 
 ## Pool size
 

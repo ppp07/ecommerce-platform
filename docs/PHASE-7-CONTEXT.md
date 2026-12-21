@@ -2,7 +2,7 @@
 
 Persistent context for the roughly 75-day Phase 7 roadmap. Written on 2026-12-19 from the repositories as they stood
 that day (APORIA `main` at `6b50d9d`, SOC-Lite `main` at `089bb86`). It points at existing reports instead of
-repeating them. **Updated for Day 38.** **Where this file and a dated report disagree, the code wins; check before relying on either.**
+repeating them. **Updated for Day 40.** **Where this file and a dated report disagree, the code wins; check before relying on either.**
 Nothing here is a claim that a planned item exists.
 
 ## 1. The two projects (never mix their changes)
@@ -21,7 +21,7 @@ One stage at a time. A stage name is not permission to build the next one.
 | Stage | Days | Goal | State |
 |---|---|---|---|
 | 1. SOC-Lite login experience | 31-36 | Standalone analyst/admin sign-in, RBAC and session review, accessibility, Playwright in CI | **Complete, merged** (PR #57, merge commit `089bb86`) |
-| 2. APORIA security audit and launch preparation | 37-44 | Audit, secrets and history, database and migrations, email and domain, Vercel preview, tests on the preview, rollback plan, deployment, smoke tests | **In progress.** Day 37 audit committed (`c3ff8c8`, `DAY-37-PRODUCTION-READINESS-REPORT.md`). Day 38 done locally and **uncommitted, unpushed** (`DAY-38-REPORT.md`): history scan, account disable, CI and dependency hygiene, Neon check. Days 39 to 44 not started |
+| 2. APORIA security audit and launch preparation | 37-44 | Audit, secrets and history, database and migrations, email and domain, Vercel preview, tests on the preview, rollback plan, deployment, smoke tests | **In progress.** Day 37 audit committed (`c3ff8c8`, `DAY-37-PRODUCTION-READINESS-REPORT.md`). Day 38 committed locally, **unpushed** (`DAY-38-REPORT.md`): history scan, account disable, CI and dependency hygiene, Neon check. **Day 39 done locally, uncommitted, unpushed** (`DAY-39-REPORT.md`): F1 build without a database closed and tested, F3 central environment validation, F2 auth URL and secure cookies (closed in code; real HTTPS unverified until the preview). The plan's original Day 39 topics (Neon branch policy, pooling, backups, audit-log pruning) were **not** done. **Day 40 done locally, uncommitted, unpushed** (`DAY-40-REPORT.md`): nonce-based CSP, cold catalogue read faster, benchmark script. Days 41 to 44 not started |
 | 3. SOC-Lite production deployment | 45-53 | Hosting decision, production images, managed MongoDB (private), deploy, domains/HTTPS/CORS/cookies, monitoring, backups, remote acceptance | Not started |
 | 4. SOC-Lite SaaS transformation | 54-69 | Multi-tenancy designed in from the start, organizations and RBAC, tenant isolation tests, API-key lifecycle, ingestion protection and queues, retention/export, SDK, onboarding, metering, notifications | Not started |
 | 5. Business validation | 70-75 | Market, ICP, pricing hypotheses, 2-3 pilots, feedback | Not started |
@@ -88,13 +88,17 @@ sessions deleted atomically, never the last active administrator; migration `202
 History was scanned clean (4 reviewed test fixtures, allow-listed narrowly). `pnpm audit` is **not** a reliable
 vulnerability check (it missed eight Next.js 16.5.1 advisories); Dependabot alerts are disabled on the repository.
 
+**Added on Day 39 (local, uncommitted, not on GitHub):** `pnpm build` needs no database or secrets (the catalogue renders per request: `loadCatalogue()` calls `connection()`; no `generateStaticParams` on catalogue routes; `getCurrentUser()` awaits `headers()` before building auth); `src/lib/env` validates configuration (modes: development, local-production, production; names only, never values) at server start and on use; `BETTER_AUTH_URL` and `NEXT_PUBLIC_SITE_URL` are required in production, `VERCEL_URL` only on previews, Secure host-only cookies, no wildcard trusted origins, no seed data or file outbox in production. New: `pnpm test:unit` (42), `pnpm test:build` (6, hermetic copy, no env file), `pnpm env:check`, a CI job `build-independence` (not yet run on GitHub). Trade-off: the storefront is no longer static HTML (not benchmarked). Next.js keeps serving after an instrumentation error, so fail-closed is per request.
+
+**Added on Day 40 (local, uncommitted, not on GitHub):** per-request nonce CSP built in `src/proxy.ts` from `src/lib/security/csp.ts` (scripts nonce-only with `strict-dynamic`, no `unsafe-inline`/`unsafe-eval`; styles by nonce, with `style-src-attr 'unsafe-inline'` as the one documented exception; Motion receives the nonce through `<MotionConfig nonce>`; every page including the 404 is dynamic so it can carry a nonce; API routes carry the policy too). The catalogue cache miss now issues five parallel flat reads joined in memory (`catalog/map.ts`), cold ~1.3 s to ~0.8-1.0 s; warm pages were already 5-10 ms with ~0 DB transactions and were not changed. `pnpm perf:bench` (raw numbers in `docs/day-40-evidence/`). Tests: 70 unit, 6 build, 155 e2e (28 CSP), 66 db, 62 journeys, 6 SOC, all passing. Open: `/_global-error` cannot hydrate under the policy, no CSP reporting endpoint, cold starts on Vercel unmeasured, real HTTPS still Day 42.
+
 **Not implemented or not verified:**
 - No deployment of any kind: no `vercel.json`, no Vercel project, no domain, no HTTPS. `docs/DEPLOYMENT.md` says
   "preparation only".
 - Real email delivery has never been tested (`RESEND_API_KEY`, `EMAIL_FROM` and a verified sender domain are not
   configured; without them mail goes to a development outbox that returns 404 in production).
 - Real payments do not exist (Razorpay variables are reserved and unused).
-- No MFA, per-account lockout or CAPTCHA; no image uploads; CSP still allows `'unsafe-inline'`.
+- No MFA, per-account lockout or CAPTCHA; no image uploads; CSP is nonce-based since Day 40 (only `style-src-attr 'unsafe-inline'` remains).
 - `pnpm audit --prod` was last recorded on 2026-12-08. Full test counts in the Day 27 report are from 2026-12-11 and
   were not re-run for this document.
 - The integration was validated against SOC-Lite `9825730`. SOC-Lite has since changed (Stage 1: login Origin guard,
@@ -112,6 +116,7 @@ vulnerability check (it missed eight Next.js 16.5.1 advisories); Dependabot aler
 - SOC-Lite: the admin entrance is a UX distinction, not a security boundary; separate sign-in pages never replace
   backend authorization.
 - Secrets: `.env*`, `.neon`, `.data` and (since Day 38) `.mcp.json` are git-ignored in APORIA. The repository is public.
+- `origin/main` is at `4690f9d` (a one-line README edit made on GitHub after the Day 38 branch point); the feature branch has not been pushed, and nothing has been merged or rebased.
 - The installed Next.js 16 differs from older versions; `AGENTS.md` (untracked) requires reading
   `node_modules/next/dist/docs/` before changing framework-level code.
 
