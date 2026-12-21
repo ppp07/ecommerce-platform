@@ -4,8 +4,11 @@ import { expect, test, type APIRequestContext } from "@playwright/test";
  * The CSP report endpoint over HTTP (Day 41). Parsing and redaction are in tests/unit/csp-report.spec.ts. Each test uses its own
  * client address (x-forwarded-for) so the per-client rate limit of one test cannot affect another.
  */
+// Projects (desktop, mobile) and retries share one server and its in-memory limiter, so addresses must be unique per call, not per name.
+const runId = Math.floor(Math.random() * 60000) + 1;
 let n = 0;
-const ip = () => `198.51.100.${(++n % 250) + 1}`;
+const ip = () => `198.51.${(runId + ++n) % 256}.${Math.floor((runId + n) / 256) % 254 + 1}`;
+const unique = () => ip();
 const legacy = { "csp-report": { "violated-directive": "script-src-elem", "blocked-uri": "https://evil.example.test/x.js?secret=1", "document-uri": "http://localhost:3100/shop?q=1", disposition: "enforce" } };
 const post = (r: APIRequestContext, data: string | object, type = "application/csp-report", from = ip()) =>
   r.post("/api/csp-report", { data: typeof data === "string" ? data : JSON.stringify(data), headers: { "content-type": type, "x-forwarded-for": from } });
@@ -59,7 +62,7 @@ test.describe("rejects", () => {
 
 test.describe("abuse limits", () => {
   test("one client is limited to 20 per minute (429 with Retry-After); other clients are unaffected", async ({ request }) => {
-    const abuser = "203.0.113.77";
+    const abuser = unique();
     const statuses: number[] = [];
     for (let i = 0; i < 30; i++) statuses.push((await post(request, legacy, "application/csp-report", abuser)).status());
     expect(statuses.slice(0, 20).every((s) => s === 204)).toBe(true);
@@ -67,10 +70,10 @@ test.describe("abuse limits", () => {
     const limited = await post(request, legacy, "application/csp-report", abuser);
     expect(limited.status()).toBe(429);
     expect(limited.headers()["retry-after"]).toBe("60");
-    expect((await post(request, legacy, "application/csp-report", "203.0.113.78")).status()).toBe(204);
+    expect((await post(request, legacy, "application/csp-report", unique())).status()).toBe(204);
   });
   test("malformed and oversized requests count against the limit too (rejecting is not free)", async ({ request }) => {
-    const abuser = "203.0.113.90";
+    const abuser = unique();
     for (let i = 0; i < 20; i++) await post(request, "{bad", "application/csp-report", abuser);
     expect((await post(request, legacy, "application/csp-report", abuser)).status()).toBe(429);
   });
