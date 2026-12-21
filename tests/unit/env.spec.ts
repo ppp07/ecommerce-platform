@@ -96,6 +96,18 @@ test.describe("production requires configuration", () => {
     expect(preview.value.auth.useSecureCookies).toBe(true);
   });
 
+  test("preview: no NEXT_PUBLIC_SITE_URL needed, branch alias trusted; production still requires the site URL", () => {
+    const rest: Record<string, string | undefined> = { ...GOOD };
+    delete rest.NEXT_PUBLIC_SITE_URL;
+    delete rest.BETTER_AUTH_URL;
+    const preview = validateEnv({ ...rest, VERCEL_ENV: "preview", VERCEL_URL: "aporia-abc123.vercel.app", VERCEL_BRANCH_URL: "aporia-git-feat-x.vercel.app" });
+    expect(preview.issues).toEqual([]);
+    expect(preview.value.auth.trustedOrigins).toContain("https://aporia-git-feat-x.vercel.app");
+    const prod = validateEnv({ ...rest, VERCEL_ENV: "production", VERCEL_URL: "aporia-abc123.vercel.app", VERCEL_BRANCH_URL: "aporia-git-feat-x.vercel.app" });
+    expect(prod.issues.map((x) => x.name)).toContain("NEXT_PUBLIC_SITE_URL");
+    expect(prod.value.auth.trustedOrigins).not.toContain("https://aporia-git-feat-x.vercel.app");
+  });
+
   test("an explicit BETTER_AUTH_URL beats VERCEL_URL on a preview", () => {
     const r = validateEnv({ ...GOOD, VERCEL_ENV: "preview", VERCEL_URL: "aporia-abc123.vercel.app" });
     expect(r.value.auth.baseURL).toBe("https://shop.example.test");

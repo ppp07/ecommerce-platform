@@ -21,11 +21,19 @@
  *    used by inline SVG images, `blob:` by image previews.)
  *  - object-src 'none', base-uri 'self', form-action 'self', frame-ancestors 'none', frame-src 'none',
  *    worker-src 'self', manifest-src 'self', media-src 'self'.
+ *  - report-uri / report-to: violations go to our own endpoint (src/app/api/csp-report), which redacts and rate-limits them.
+ *    No `'report-sample'`: report samples can contain page content.
  *  - upgrade-insecure-requests: only on a real HTTPS deployment, never on a loopback http server (it would break local
  *    production testing).
  * Development additionally needs 'unsafe-eval' (React's debugging), inline styles and websockets (hot reload); those are
  * added only when NODE_ENV is not production.
  */
+/** Where violations are reported. `report-uri` is the legacy mechanism (Firefox, Safari); `report-to` names the group declared in the
+ *  `Reporting-Endpoints` response header (Chromium). Same-origin and relative, so no new origin is ever allowed. */
+export const REPORT_PATH = "/api/csp-report";
+export const REPORT_GROUP = "csp-endpoint";
+export const REPORTING_ENDPOINTS = `${REPORT_GROUP}="${REPORT_PATH}"`;
+
 export type CspOptions = {
   nonce: string;
   /** `next dev`: relaxes exactly what development tooling needs. */
@@ -61,6 +69,8 @@ export function buildCsp({ nonce, dev = false, upgradeInsecure = false }: CspOpt
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
+    `report-uri ${REPORT_PATH}`,
+    `report-to ${REPORT_GROUP}`,
   ];
   if (upgradeInsecure && !dev) directives.push("upgrade-insecure-requests");
   return directives.join("; ");

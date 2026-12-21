@@ -29,3 +29,5 @@ No real payments or production secrets during development; security headers and 
 - `RESEND_API_KEY` and an `EMAIL_FROM` on a verified sender domain; without them email only goes to the dev outbox.
 - Create the first admin with `pnpm admin:bootstrap` against the right branch.
 - Apply migrations with `prisma migrate deploy` as a release step.
+
+- Health probes: `/api/health/live` and `/api/health/ready` (contract in `OPERATIONS.md`). Vercel preview variables and checks: `VERCEL-PREVIEW-CHECKLIST.md`. Neon branches, pooling, restore and retention: `DATABASE-RELIABILITY.md`.
