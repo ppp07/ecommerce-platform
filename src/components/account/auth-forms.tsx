@@ -49,7 +49,6 @@ const disabledAccount = (e: { status?: number; code?: string } | null) => e?.sta
 const DISABLED_MESSAGE = "This account has been disabled. Contact APORIA support to restore access.";
 
 export function LoginForm({ next }: { next?: string }) {
-  const router = useRouter();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   return (
@@ -66,8 +65,11 @@ export function LoginForm({ next }: { next?: string }) {
           setBusy(false);
           return;
         }
-        router.replace(safeNext(next));
-        router.refresh();
+        // A full navigation, not router.replace(): the signed-out header prefetches /account, and the client router cache keeps that
+        // answer (a redirect to /login). Reusing it after sign-in left the visitor on /login in a refresh loop (found on the Day 42
+        // preview, regression test in tests/journeys/auth.spec.ts). A real page load always starts from the new session. safeNext
+        // still restricts the target to a same-origin path.
+        window.location.assign(safeNext(next));
       }}
     >
       <Field label="Email" name="email" type="email" autoComplete="email" />

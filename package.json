@@ -30,7 +30,8 @@
     "test:incidents": "PW_INCIDENT_LAB=1 playwright test --project=journeys incident-lifecycle",
     "incident:report": "tsx tests/incident-lifecycle/report.ts",
     "soc:check": "tsx scripts/soc/check.ts",
-    "soc:handle": "tsx scripts/soc/handle.ts"
+    "soc:handle": "tsx scripts/soc/handle.ts",
+    "test:preview": "playwright test -c playwright.preview.config.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

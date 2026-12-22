@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-22",
+  "method": "curl from one macOS laptop in India, new TLS connection per request, 20 sequential samples per path, 0.3 s apart, time to first byte, bypass header sent (value not recorded). Edge served by bom1; function region reported by x-vercel-id was iad1.",
+  "ttfb_ms": {
+    "/api/health/live": {"n": 20, "p50": 490, "p95": 552, "max": 562},
+    "/api/health/ready": {"n": 20, "p50": 512, "p95": 2147, "max": 3714},
+    "/": {"n": 20, "p50": 539, "p95": 579, "max": 1836},
+    "/shop": {"n": 20, "p50": 539, "p95": 609, "max": 637},
+    "/products/wireless-anc-headphones": {"n": 20, "p50": 519, "p95": 602, "max": 721},
+    "/collections/audio": {"n": 20, "p50": 519, "p95": 569, "max": 577},
+    "/search?q=keyboard": {"n": 20, "p50": 517, "p95": 639, "max": 967}
+  },
+  "connection_setup_ms": {"tcp": "15-29", "tls_done": "27-44"},
+  "first_requests_seen_after_idle_ms": {"/api/health/live": 1214, "/api/health/ready": 2558, "note": "single samples, total time; probable cold start but not proven"},
+  "csp_report_delivery": ["added:csp-violation", "updated:csp-violation Pending", "updated:csp-violation Success"],
+  "csp_report_endpoint_status": {"valid": 204, "malformed": 400, "wrong_content_type": 415, "get": 405, "oversized_20KB": 413, "rate_limited": 429}
+}

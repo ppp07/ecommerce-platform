@@ -42,6 +42,21 @@ test.describe("registration, verification, sessions", () => {
     await ctx.close();
   });
 
+  test("signing in with next=/account lands on the account page (no redirect loop with the client router cache)", async ({ browser }) => {
+    // Found on the Day 42 preview: the signed-out header prefetches /account, whose answer is a redirect to /login; reusing that
+    // cached answer after sign-in left the visitor on /login (and looping). A hard navigation after sign-in avoids stale client state.
+    const ctx = await newContext(browser);
+    const page = await ctx.newPage();
+    const { email } = await register(page);
+    await page.goto("/account");
+    await page.getByRole("button", { name: "Sign out" }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await signIn(page, email, PASSWORD, "/account");
+    await expect(page).toHaveURL(/\/account$/);
+    await expect(page.getByRole("heading", { name: "My account" })).toBeVisible();
+    await ctx.close();
+  });
+
   test("the session cookie is http-only and SameSite=Lax, and is revoked server-side on sign-out", async ({ browser }) => {
     const ctx = await newContext(browser);
     const page = await ctx.newPage();
