@@ -103,7 +103,7 @@ test.describe.serial("account, session, cart, wishlist", () => {
     test.setTimeout(240_000);
     // The app limits sign-in to 5 per 60 s per client address (src/lib/auth/server.ts); earlier tests used some, so let the window pass.
     await new Promise((r) => setTimeout(r, 65_000));
-    const headers = process.env.VERCEL_AUTOMATION_BYPASS_SECRET ? { "x-vercel-protection-bypass": process.env.VERCEL_AUTOMATION_BYPASS_SECRET } : {};
+    const headers: Record<string, string> = process.env.VERCEL_AUTOMATION_BYPASS_SECRET ? { "x-vercel-protection-bypass": process.env.VERCEL_AUTOMATION_BYPASS_SECRET } : {};
     for (const [next, expected] of [["/account", /\/account$/], [undefined, /\/account$/], ["/account/orders", /\/account\/orders$/]] as const) {
       const ctx = await browser.newContext({ extraHTTPHeaders: headers });
       const page = await ctx.newPage();
