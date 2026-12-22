@@ -1,0 +1,70 @@
+=== run 1 start 08:52:11Z
+$ playwright test -c playwright.preview.config.ts
+
+Running 7 tests using 1 worker
+
+  ✓  1 tests/preview/smoke.spec.ts:36:1 › storefront pages render and hydrate (6.7s)
+  ✓  2 tests/preview/smoke.spec.ts:50:1 › unknown page is a 404 and protected routes redirect to login (3.1s)
+cookie: prefix=__Secure- secure=true httpOnly=true sameSite=Lax path=/ session=false
+  ✓  3 tests/preview/smoke.spec.ts:59:3 › account, session, cart, wishlist › register -> unverified account, session cookie attributes (8.0s)
+  ✓  4 tests/preview/smoke.spec.ts:83:3 › account, session, cart, wishlist › logout, protected route, login again, wrong password (22.9s)
+  sign-in API for next=/account -> 200
+  sign-in API for next=(default) -> 200
+  sign-in API for next=/account/orders -> 200
+  ✓  5 tests/preview/smoke.spec.ts:102:3 › account, session, cart, wishlist › sign-in redirect: next=/account, the default target and another destination all land correctly (no loop back to /login) (1.9m)
+checkout (unverified) shows: verification prompt
+  ✓  6 tests/preview/smoke.spec.ts:128:3 › account, session, cart, wishlist › cart and wishlist persist for the account; checkout is gated on email verification (39.4s)
+reporting events: [{"type":"added:csp-violation"},{"type":"updated:csp-violation","status":"Pending"},{"type":"updated:csp-violation","status":"Success"}]; endpoint responses seen by page: []
+CSP/console violations seen: 1
+  - Loading the image 'https://csp-probe.invalid/x.png' violates the following Content Security Policy directive: "img-src 'self' data: blob:". The action has been blocked.
+  ✓  7 tests/preview/smoke.spec.ts:164:1 › nonce differs per request and violations are reported by a real browser (11.3s)
+
+  7 passed (3.5m)
+=== run 1 exit=0 end 08:55:40Z
+=== run 2 start 08:56:50Z
+$ playwright test -c playwright.preview.config.ts
+
+Running 7 tests using 1 worker
+
+  ✓  1 tests/preview/smoke.spec.ts:36:1 › storefront pages render and hydrate (6.6s)
+  ✓  2 tests/preview/smoke.spec.ts:50:1 › unknown page is a 404 and protected routes redirect to login (3.3s)
+cookie: prefix=__Secure- secure=true httpOnly=true sameSite=Lax path=/ session=false
+  ✓  3 tests/preview/smoke.spec.ts:59:3 › account, session, cart, wishlist › register -> unverified account, session cookie attributes (16.9s)
+  ✓  4 tests/preview/smoke.spec.ts:83:3 › account, session, cart, wishlist › logout, protected route, login again, wrong password (21.2s)
+  sign-in API for next=/account -> 200
+  sign-in API for next=(default) -> 200
+  sign-in API for next=/account/orders -> 200
+  ✓  5 tests/preview/smoke.spec.ts:102:3 › account, session, cart, wishlist › sign-in redirect: next=/account, the default target and another destination all land correctly (no loop back to /login) (1.9m)
+checkout (unverified) shows: verification prompt
+  ✓  6 tests/preview/smoke.spec.ts:128:3 › account, session, cart, wishlist › cart and wishlist persist for the account; checkout is gated on email verification (36.5s)
+reporting events: [{"type":"added:csp-violation"},{"type":"updated:csp-violation","status":"Pending"},{"type":"updated:csp-violation","status":"Success"}]; endpoint responses seen by page: []
+CSP/console violations seen: 1
+  - Loading the image 'https://csp-probe.invalid/x.png' violates the following Content Security Policy directive: "img-src 'self' data: blob:". The action has been blocked.
+  ✓  7 tests/preview/smoke.spec.ts:164:1 › nonce differs per request and violations are reported by a real browser (11.4s)
+
+  7 passed (3.5m)
+=== run 2 exit=0 end 09:00:21Z
+=== run 3 start 09:01:31Z
+$ playwright test -c playwright.preview.config.ts
+
+Running 7 tests using 1 worker
+
+  ✓  1 tests/preview/smoke.spec.ts:36:1 › storefront pages render and hydrate (6.6s)
+  ✓  2 tests/preview/smoke.spec.ts:50:1 › unknown page is a 404 and protected routes redirect to login (3.3s)
+cookie: prefix=__Secure- secure=true httpOnly=true sameSite=Lax path=/ session=false
+  ✓  3 tests/preview/smoke.spec.ts:59:3 › account, session, cart, wishlist › register -> unverified account, session cookie attributes (14.0s)
+  ✓  4 tests/preview/smoke.spec.ts:83:3 › account, session, cart, wishlist › logout, protected route, login again, wrong password (20.7s)
+  sign-in API for next=/account -> 200
+  sign-in API for next=(default) -> 200
+  sign-in API for next=/account/orders -> 200
+  ✓  5 tests/preview/smoke.spec.ts:102:3 › account, session, cart, wishlist › sign-in redirect: next=/account, the default target and another destination all land correctly (no loop back to /login) (1.9m)
+checkout (unverified) shows: verification prompt
+  ✓  6 tests/preview/smoke.spec.ts:128:3 › account, session, cart, wishlist › cart and wishlist persist for the account; checkout is gated on email verification (39.7s)
+reporting events: [{"type":"added:csp-violation"},{"type":"updated:csp-violation","status":"Pending"},{"type":"updated:csp-violation","status":"Success"}]; endpoint responses seen by page: []
+CSP/console violations seen: 1
+  - Loading the image 'https://csp-probe.invalid/x.png' violates the following Content Security Policy directive: "img-src 'self' data: blob:". The action has been blocked.
+  ✓  7 tests/preview/smoke.spec.ts:164:1 › nonce differs per request and violations are reported by a real browser (12.0s)
+
+  7 passed (3.6m)
+=== run 3 exit=0 end 09:05:05Z
+=== ALL DONE

@@ -1,0 +1,28 @@
+import { assertSafeBranch } from "./db/guard";
+import { getDb } from "../src/lib/db";
+process.loadEnvFile(".env.local");
+assertSafeBranch(); // Neon dev branch only; refuses anything else
+const db = getDb();
+const apply = process.argv.includes("--apply");
+const where = { email: { startsWith: "preview-smoke-", endsWith: "@example.com" } };
+const users = await db.user.findMany({ where, include: { _count: { select: { orders: true, addresses: true, accounts: true, sessions: true, wishlist: true } }, cart: { select: { _count: { select: { items: true } } } } }, orderBy: { createdAt: "asc" } });
+console.log(`found: ${users.length}`);
+let deleted = 0, skipped = 0;
+for (const u of users) {
+  const reasons: string[] = [];
+  if (!/^preview-smoke-[a-z0-9]+@example\.com$/.test(u.email)) reasons.push("email shape");
+  if (u.name !== "Preview Smoke") reasons.push("name");
+  if (u.role !== "CUSTOMER") reasons.push("role");
+  if (u.emailVerified) reasons.push("verified");
+  if (u.status !== "ACTIVE") reasons.push("status");
+  if (u._count.orders > 0) reasons.push("has orders");
+  if (u._count.addresses > 0) reasons.push("has addresses");
+  const age = (Date.now() - u.createdAt.getTime()) / 86400000;
+  if (age > 3) reasons.push("older than 3 days");
+  const ok = reasons.length === 0;
+  console.log(`${u.email.slice(14, 26).padEnd(12)} created=${u.createdAt.toISOString().slice(0, 16)} sessions=${u._count.sessions} cartItems=${u.cart?._count.items ?? 0} wishlist=${u._count.wishlist} -> ${ok ? (apply ? "DELETE" : "eligible") : "SKIP: " + reasons.join(",")}`);
+  if (!ok) { skipped++; continue; }
+  if (apply) { const r = await db.user.deleteMany({ where: { id: u.id, orders: { none: {} } } }); deleted += r.count; }
+}
+console.log(`summary: found=${users.length} ${apply ? `deleted=${deleted}` : "deleted=0 (dry run)"} skipped=${skipped}`);
+await db.$disconnect();
